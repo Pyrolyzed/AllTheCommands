@@ -21,9 +21,12 @@ public sealed class ServerModTests
         public TaskCompletionSource? Gate { get; set; }
 
         public bool HasItem { get; set; } = true;
+        public bool Throws { get; set; }
 
-        // The Gateway's own, the modules' (Atlas) and the mods' (gm-commands, this mod), with one name registered twice.
-        public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) => InGame
+﻿        // The Gateway's own, the modules' (Atlas) and the mods' (gm-commands, this mod), with one name registered twice.
+        public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) =>
+            Throws ? throw new InvalidOperationException("broken")
+            : InGame
             ? ([new CommandInfo("reload", "/reload", []), .. HasItem ? new[] { new CommandInfo("item", "/item <name>", ["item"]) } : [],
                 new CommandInfo("heal", "/heal", []),
                 new CommandInfo("atlas_complete", "/atlas_complete <map | all>", []), new CommandInfo("atlas_scry", "/atlas_scry", []),
@@ -37,7 +40,7 @@ public sealed class ServerModTests
             return new CommandRunResult(true, Replies);
         }
 
-        public IEnumerable<ValueOption>? GetValues(string kind) => kind == "item"
+        public IEnumerable<ValueOption>? GetValues(string kind) => kind == "broken" ? throw new InvalidOperationException("broken") : kind == "item"
             ? [new("Iron Ring", "Metadata/Items/Rings/Ring1"), new("Ring of Iron", "x"), new("Mageblood", "unique"), new("Gold Ring", "iron-ish")]
             : null;
     }
@@ -208,5 +211,29 @@ public sealed class ServerModTests
         host.HasItem = true;
         Assert.True((await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(2, "Mageblood", []), default)).Success);
         Assert.Equal(1, rolls.Built);
+    }
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("  ")]
+    public void Values_of_no_kind_are_empty(string? kind)
+    {
+        var (mod, _) = Create();
+        ValuesResponse r = mod.BuildValues("c1", new ValuesRequest(1, kind!, "iron", 10));
+        Assert.Empty(r.Values);
+        Assert.Equal(kind ?? string.Empty, r.Kind);
+    }
+
+    [Fact]
+    public void A_failing_host_still_gets_an_answer()
+    {
+        var (mod, host) = Create();
+        Assert.Empty(mod.BuildValues("c1", new ValuesRequest(1, "broken", "", 10)).Values);
+
+        host.Throws = true;
+        CatalogResponse catalog = mod.BuildCatalog("c1", 2);
+        Assert.False(catalog.Available);
+        Assert.Equal("The server could not list the commands.", catalog.Error);
+        Assert.Empty(mod.BuildValues("c1", new ValuesRequest(3, "item", "", 10)).Values);
     }
 }

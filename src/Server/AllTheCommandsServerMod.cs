@@ -81,20 +81,43 @@ public sealed class AllTheCommandsServerMod : IDisposable
 
     public CatalogResponse BuildCatalog(string connectionId, int requestId)
     {
-        var (commands, error) = OfferedCommands(connectionId);
-        return commands is null
-            ? new CatalogResponse(requestId, false, error ?? "The commands are not available.", [])
-            : new CatalogResponse(requestId, true, null, commands);
+﻿        try
+        {
+            var (commands, error) = OfferedCommands(connectionId);
+            return commands is null
+                ? new CatalogResponse(requestId, false, error ?? "The commands are not available.", [])
+                : new CatalogResponse(requestId, true, null, commands);
+        }
+        catch (Exception ex)
+        {
+            _log($"[all-the-commands] listing commands failed: {ex.Message}");
+            return new CatalogResponse(requestId, false, "The server could not list the commands.", []);
+        }
     }
 
     public ValuesResponse BuildValues(string connectionId, ValuesRequest request)
     {
-        if (_access.Refusal(connectionId) is not null)
-            return new ValuesResponse(request.RequestId, request.Kind, request.Query ?? string.Empty, [], 0);
-        int limit = Math.Clamp(request.Limit, 1, AllTheCommandsProtocol.MaxValuesPerRequest);
+        string kind = request.Kind ?? string.Empty;
         string query = (request.Query ?? string.Empty).Trim();
-        if (_host.GetValues(request.Kind) is not { } all)
-            return new ValuesResponse(request.RequestId, request.Kind, query, [], 0);
+        ValuesResponse None() => new(request.RequestId, kind, query, [], 0);
+        if (string.IsNullOrWhiteSpace(kind))
+            return None();
+        try
+        {
+            return _access.Refusal(connectionId) is null ? RankValues(request, kind, query) : None();
+        }
+        catch (Exception ex)
+        {
+            _log($"[all-the-commands] values of '{kind}' failed: {ex.Message}");
+            return None();
+        }
+    }
+
+    private ValuesResponse RankValues(ValuesRequest request, string kind, string query)
+    {
+        int limit = Math.Clamp(request.Limit, 1, AllTheCommandsProtocol.MaxValuesPerRequest);
+        if (_host.GetValues(kind) is not { } all)
+            return new ValuesResponse(request.RequestId, kind, query, [], 0);
 
         // Best first: exact, then prefix, then contains (value or detail); alphabetical inside each rank.
         var ranked = all
@@ -103,7 +126,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
             .OrderBy(x => x.Rank)
             .ThenBy(x => x.Value.Value, StringComparer.OrdinalIgnoreCase)
             .ToList();
-        return new ValuesResponse(request.RequestId, request.Kind, query,
+        return new ValuesResponse(request.RequestId, kind, query,
             [.. ranked.Take(limit).Select(x => x.Value)], ranked.Count);
     }
 
