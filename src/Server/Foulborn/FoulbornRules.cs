@@ -345,6 +345,9 @@ public static class FoulbornRules
             if (choice.Fractured && !isExplicit) problems.Add($"{Label(mod)}: only an explicit can be fractured.");
             planned.Add(new PlannedMod(mod, choice.Role, [.. choice.Values], choice.Slot, choice.Fractured && isExplicit, choice.Empowered));
         }
+        long effect = planned.Sum(p => p.Mod.Stats.Select((s, i) => FoulbornProtocol.IsEffectStat(s.Stat) ? Math.Abs((long)p.Values[i]) : 0L).Sum());
+        if (effect > FoulbornProtocol.MaxFreeEffectPercent)
+            problems.Add($"Modifier effect stats may add up to {FoulbornProtocol.MaxFreeEffectPercent}% at most, not {effect:N0}%.");
         if (problems.Count > 0) return null;
         bool foulborn = spec.Foulborn ?? planned.Any(p => p.Role == FoulbornRole.Mutated
             || p.Mod.Id.StartsWith("MutatedUnique", StringComparison.Ordinal));

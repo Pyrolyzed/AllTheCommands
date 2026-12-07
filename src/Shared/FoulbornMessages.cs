@@ -45,10 +45,19 @@ public static class FoulbornProtocol
     /// <summary>Longest item code the server parses.</summary>
     public const int MaxCodeLength = 16 * 1024;
 
-    /// <summary>The widest value free mode lets a stat take, on the client and on the server: small enough that one stat
-    /// summed over <see cref="MaxFreeSpecMods"/> modifiers on each of <see cref="FreeStackedItems"/> items still fits the
-    /// Gateway's int stat totals (ItemModStats sums them unchecked, so a wider value wraps to a negative stat).</summary>
-    public const int FreeValueLimit = 1_000_000;
+    /// <summary>The widest value free mode lets a stat take, on the client and on the server: small enough that one stat,
+    /// raised by the item's modifier effect (at most <see cref="MaxFreeEffectPercent"/>, so doubled) and summed over
+    /// <see cref="MaxFreeSpecMods"/> modifiers on each of <see cref="FreeStackedItems"/> items, still fits the Gateway's int
+    /// stat totals (ItemModStats sums them unchecked, so a wider value wraps to a negative stat).</summary>
+    public const int FreeValueLimit = 500_000;
+
+    /// <summary>Most a free-mode item's modifier-effect stats (explicit, prefix, suffix, unveiled "+% effect") may add up
+    /// to, counted without sign: the Gateway multiplies the item's explicit values by (100 + their sum) / 100.</summary>
+    public const int MaxFreeEffectPercent = 100;
+
+    /// <summary>The stats the Gateway reads as the item's modifier effect (ItemModStats.Effect).</summary>
+    public static bool IsEffectStat(string? stat) => stat is "local_explicit_mod_effect_+%" or "local_prefix_mod_effect_+%"
+        or "local_suffix_mod_effect_+%" or "unveiled_mod_effect_+%";
 
     /// <summary>How many free-mode items <see cref="FreeValueLimit"/> allows to stack one stat: every equipment slot and
     /// flask, with room to spare.</summary>

@@ -86,24 +86,45 @@ public sealed class FoulbornFreeModeTests
             Explicit("Pre1", -FoulbornProtocol.FreeValueLimit)), BaseContext(), Any, out _));
     }
 
-    [Fact]
-    public void One_stat_at_the_free_limit_on_every_modifier_of_every_stacked_item_fits_an_int()
+    static readonly FbModInfo Effect = Mod("Eff", 2, 40, ("local_explicit_mod_effect_+%", 10, 20));
+    static readonly FbModInfo PrefixEffect = Mod("PEff", 1, 41, ("local_prefix_mod_effect_+%", 10, 20));
+
+    static FbModInfo? AnyWithEffect(string id) => id == Effect.Id ? Effect : id == PrefixEffect.Id ? PrefixEffect : Any(id);
+
+    // ItemModStats.Scale, the Gateway's increased-effect multiplication of one explicit value (clamped to int).
+    static int Scale(int value, long percent) =>
+        (int)Math.Clamp(Math.Floor((decimal)value * (100 + percent) / 100), int.MinValue, int.MaxValue);
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void One_stat_at_the_free_limit_raised_by_the_most_effect_on_every_stacked_item_fits_an_int(int sign)
     {
-        // The Gateway sums a stat over the equipped items' modifiers in int (ItemModStats.Global, unchecked): the limit
-        // must keep the widest free-mode stack from wrapping around.
-        var full = Free("rare", [.. Enumerable.Repeat(Explicit("Suf1", FoulbornProtocol.FreeValueLimit), FoulbornProtocol.MaxFreeSpecMods)]);
-        var plan = FoulbornRules.CheckFree(full, BaseContext(), Any, out var errors);
+        // The Gateway raises every explicit by the item's effect stats (ItemModStats.Scale) and sums a stat over the
+        // equipped items' modifiers in int (ItemModStats.Global, unchecked): the limits must keep the widest stack whole.
+        int value = sign * FoulbornProtocol.FreeValueLimit;
+        var full = Free("rare", [Explicit("Eff", FoulbornProtocol.MaxFreeEffectPercent),
+            .. Enumerable.Repeat(Explicit("Suf1", value), FoulbornProtocol.MaxFreeSpecMods - 1)]);
+        var plan = FoulbornRules.CheckFree(full, BaseContext(), AnyWithEffect, out var errors);
         Assert.Empty(errors);
-        int high = 0, low = 0;
+        long percent = plan!.Explicits.Where(m => m.Mod == Effect).Sum(m => (long)m.Values[0]);
+        int sum = 0;
         for (int item = 0; item < FoulbornProtocol.FreeStackedItems; item++)
-            foreach (var mod in plan!.Explicits)
-                checked
-                {
-                    high += mod.Values[0];
-                    low -= mod.Values[0];
-                }
-        Assert.Equal((long)FoulbornProtocol.FreeValueLimit * FoulbornProtocol.MaxFreeSpecMods * FoulbornProtocol.FreeStackedItems, high);
-        Assert.Equal(-high, low);
+            for (int m = 0; m < FoulbornProtocol.MaxFreeSpecMods; m++) // every modifier as wide as the widest, to spare
+                checked { sum += Scale(value, percent); }
+        Assert.Equal((long)value * 2 * FoulbornProtocol.MaxFreeSpecMods * FoulbornProtocol.FreeStackedItems, sum);
+    }
+
+    [Fact]
+    public void Free_mode_caps_the_modifier_effect_stats_together()
+    {
+        var over = Free("rare", Explicit("Eff", 60), Explicit("PEff", -41));
+        Assert.Null(FoulbornRules.CheckFree(over, BaseContext(), AnyWithEffect, out var errors));
+        Assert.Contains(errors, e => e.Contains("Modifier effect", StringComparison.Ordinal));
+
+        var fits = Free("rare", Explicit("Eff", 60), Explicit("PEff", -40));
+        Assert.NotNull(FoulbornRules.CheckFree(fits, BaseContext(), AnyWithEffect, out errors));
+        Assert.Empty(errors);
     }
 
     [Theory]
