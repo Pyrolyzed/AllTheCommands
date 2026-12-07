@@ -115,6 +115,30 @@ public sealed class FoulbornFreeModeTests
         Assert.Equal((long)value * 2 * FoulbornProtocol.MaxFreeSpecMods * FoulbornProtocol.FreeStackedItems, sum);
     }
 
+    [Theory]
+    [InlineData("local_item_quality_+")]
+    [InlineData("local_implicit_modifier_magnitudes_doubled")]
+    [InlineData("local_implicit_modifier_magnitudes_tripled")]
+    [InlineData("local_implicit_stat_magnitude_+%")]
+    [InlineData("local_enchant_stat_magnitude_+%")]
+    [InlineData("heist_enchantment_defence_mod_effect_+%")]
+    [InlineData("local_maximum_life_per_2%_quality")]
+    [InlineData("local_attack_speed_+%_per_8%_quality")]
+    public void Free_mode_refuses_stats_that_scale_other_values_or_the_quality(string stat)
+    {
+        var scaling = Mod("Scaling", 2, 50, (stat, 1, 2));
+        var spec = Free("rare", Explicit("Scaling", 1));
+        Assert.Null(FoulbornRules.CheckFree(spec, BaseContext(), id => id == scaling.Id ? scaling : Any(id), out var errors));
+        Assert.Contains(errors, e => e.Contains(stat, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("local_explicit_mod_effect_+%")]
+    [InlineData("base_maximum_life")]
+    [InlineData("local_quality_does_not_increase_defences")]
+    public void Ordinary_and_effect_stats_are_not_scaling_stats(string stat) =>
+        Assert.False(FoulbornProtocol.IsScalingStat(stat));
+
     [Fact]
     public void Free_mode_caps_the_modifier_effect_stats_together()
     {

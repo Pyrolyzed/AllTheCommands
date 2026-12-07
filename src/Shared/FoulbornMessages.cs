@@ -59,6 +59,14 @@ public static class FoulbornProtocol
     public static bool IsEffectStat(string? stat) => stat is "local_explicit_mod_effect_+%" or "local_prefix_mod_effect_+%"
         or "local_suffix_mod_effect_+%" or "unveiled_mod_effect_+%";
 
+    /// <summary>Stats free mode refuses because the Gateway multiplies other values or the quality by them, unchecked:
+    /// Heist enchant/implicit magnitudes, doubled/tripled implicits, Harvest "per N% quality" stats and added quality.</summary>
+    public static bool IsScalingStat(string? stat) => stat is not null
+        && (stat is "local_item_quality_+" or "local_implicit_modifier_magnitudes_doubled" or "local_implicit_modifier_magnitudes_tripled"
+            || stat.EndsWith("_stat_magnitude_+%", StringComparison.Ordinal)
+            || (stat.StartsWith("heist_enchantment_", StringComparison.Ordinal) && stat.EndsWith("_mod_effect_+%", StringComparison.Ordinal))
+            || (stat.Contains("_per_", StringComparison.Ordinal) && stat.EndsWith("%_quality", StringComparison.Ordinal)));
+
     /// <summary>How many free-mode items <see cref="FreeValueLimit"/> allows to stack one stat: every equipment slot and
     /// flask, with room to spare.</summary>
     public const int FreeStackedItems = 32;

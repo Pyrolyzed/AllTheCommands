@@ -341,6 +341,11 @@ public static class FoulbornRules
                 problems.Add($"{Label(mod)}: values must be {-FoulbornProtocol.FreeValueLimit:N0} to {FoulbornProtocol.FreeValueLimit:N0}.");
                 continue;
             }
+            if (mod.Stats.FirstOrDefault(s => FoulbornProtocol.IsScalingStat(s.Stat)) is { } scaling)
+            {
+                problems.Add($"{Label(mod)}: free mode does not take {scaling.Stat}, which scales other values or the quality.");
+                continue;
+            }
             bool isExplicit = FoulbornRole.IsExplicit(choice.Role);
             if (choice.Fractured && !isExplicit) problems.Add($"{Label(mod)}: only an explicit can be fractured.");
             planned.Add(new PlannedMod(mod, choice.Role, [.. choice.Values], choice.Slot, choice.Fractured && isExplicit, choice.Empowered));
