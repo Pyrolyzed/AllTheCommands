@@ -16,14 +16,29 @@ public sealed class FoulbornServer : IDisposable
     private readonly Action<string> _log;
     private readonly List<IDisposable> _subscriptions = [];
     private readonly ConcurrentDictionary<string, byte> _building = new(StringComparer.Ordinal);
+    private readonly ServerAccess _access;
+    private readonly bool _allowFree;
 
-    public FoulbornServer(ClientBridgeHost bridge, IFoulbornHost host, Action<string>? log = null)
+    /// <param name="allowFree">The server's freeMode setting: whether free-mode specs (no game rules) are built at all.</param>
+    public FoulbornServer(ClientBridgeHost bridge, IFoulbornHost host, ServerAccess access, bool allowFree, Action<string>? log = null)
     {
         ArgumentNullException.ThrowIfNull(bridge);
         ArgumentNullException.ThrowIfNull(host);
+        ArgumentNullException.ThrowIfNull(access);
         _bridge = bridge;
         _host = host;
+        _access = access;
+        _allowFree = allowFree;
         _log = log ?? (_ => { });
+    }
+
+    /// <summary>The player's catalog, or null with why: also when the player may not use the window.</summary>
+    private const string FreeModeOff = "Free mode is off on this server (all-the-commands setting freeMode).";
+
+    private IFoulbornCatalog? Catalog(string connectionId, out string? error)
+    {
+        error = _access.Refusal(connectionId);
+        return error is null ? _host.CatalogFor(connectionId, out error) : null;
     }
 
     public void Attach()
@@ -52,7 +67,7 @@ public sealed class FoulbornServer : IDisposable
     }
 
     public FbClassesResponse Classes(string connectionId, FbClassesRequest request) =>
-        Guard(() => _host.CatalogFor(connectionId, out string? error) is { } catalog
+        Guard(() => Catalog(connectionId, out string? error) is { } catalog
                 ? new FbClassesResponse(request.RequestId, true, null, catalog.Classes)
                 : new FbClassesResponse(request.RequestId, false, error ?? "The game data is not loaded.", []),
             ex => new FbClassesResponse(request.RequestId, false, ex.Message, []));
@@ -60,7 +75,7 @@ public sealed class FoulbornServer : IDisposable
     public FbBasesResponse Bases(string connectionId, FbBasesRequest request) =>
         Guard(() =>
         {
-            if (_host.CatalogFor(connectionId, out _) is not { } catalog) return new FbBasesResponse(request.RequestId, [], 0, 0);
+            if (Catalog(connectionId, out _) is not { } catalog) return new FbBasesResponse(request.RequestId, [], 0, 0);
             var matches = Ranked(catalog.Bases.Where(b => request.ClassId.Length == 0 || b.ClassId == request.ClassId),
                 request.Query, b => b.Name, b => b.ClassName);
             var (page, offset) = Page(matches, request.Offset, request.Limit);
@@ -70,7 +85,7 @@ public sealed class FoulbornServer : IDisposable
     public FbUniquesResponse Uniques(string connectionId, FbUniquesRequest request) =>
         Guard(() =>
         {
-            if (_host.CatalogFor(connectionId, out _) is not { } catalog) return new FbUniquesResponse(request.RequestId, [], 0, 0);
+            if (Catalog(connectionId, out _) is not { } catalog) return new FbUniquesResponse(request.RequestId, [], 0, 0);
             var matches = Ranked(catalog.Uniques.Where(u => (request.ClassId.Length == 0 || u.ClassId == request.ClassId)
                     && u.Legacy == request.Legacy && (!request.FoulbornOnly || u.Mutations > 0)),
                 request.Query, u => u.Name, u => u.BaseName);
@@ -81,7 +96,7 @@ public sealed class FoulbornServer : IDisposable
     public FbBaseDetailResponse BaseDetail(string connectionId, FbBaseDetailRequest request) =>
         Guard(() =>
         {
-            if (_host.CatalogFor(connectionId, out string? error) is not { } catalog)
+            if (Catalog(connectionId, out string? error) is not { } catalog)
                 return new FbBaseDetailResponse(request.RequestId, null, [], 0, 0, error);
             return catalog.BaseDetail(request.BaseId) is { } detail
                 ? new FbBaseDetailResponse(request.RequestId, detail.Base, detail.Implicits, detail.MaxPrefixes, detail.MaxSuffixes, null)
@@ -91,7 +106,7 @@ public sealed class FoulbornServer : IDisposable
     public FbUniqueDetailResponse UniqueDetail(string connectionId, FbUniqueDetailRequest request) =>
         Guard(() =>
         {
-            if (_host.CatalogFor(connectionId, out string? error) is not { } catalog)
+            if (Catalog(connectionId, out string? error) is not { } catalog)
                 return new FbUniqueDetailResponse(request.RequestId, null, null, 0, [], [], [], error);
             return (catalog.UniqueDetail(request.Name) ?? new FbUniqueDetailResponse(0, null, null, 0, [], [], [],
                 $"The server cannot create \"{request.Name}\".")) with { RequestId = request.RequestId };
@@ -100,7 +115,7 @@ public sealed class FoulbornServer : IDisposable
     public FbModsResponse Mods(string connectionId, FbModsRequest request) =>
         Guard(() =>
         {
-            if (_host.CatalogFor(connectionId, out string? error) is not { } catalog)
+            if (Catalog(connectionId, out string? error) is not { } catalog)
                 return new FbModsResponse(request.RequestId, request.Pool, [], 0, 0, [], error);
             if (catalog.Pool(request.Pool, request.BaseId, request.Unique, Math.Clamp(request.ItemLevel, 1, 100), out error) is not { } pool)
                 return new FbModsResponse(request.RequestId, request.Pool, [], 0, 0, [], error);
@@ -127,6 +142,9 @@ public sealed class FoulbornServer : IDisposable
         IFoulbornCatalog catalog;
         try
         {
+            // Every code is a free-mode item (CheckFree below), so Import needs what free-mode Generate needs.
+            if (_access.ItemRefusal(connectionId) is { } refusal) return Refused(refusal);
+            if (!_allowFree) return Refused(FreeModeOff);
             if (_host.CatalogFor(connectionId, out string? error) is not { } found) return Refused(error ?? "The game data is not loaded.");
             catalog = found;
         }
@@ -197,7 +215,9 @@ public sealed class FoulbornServer : IDisposable
 
     /// <summary>The item on the cursor as a code, to edit it.</summary>
     public FbHeldItemResponse HeldItem(string connectionId, FbHeldItemRequest request) =>
-        Guard(() => _host.Held(connectionId, out uint id, out string? error) is { } code
+        Guard(() => _access.Refusal(connectionId) is { } refusal
+                ? new FbHeldItemResponse(request.RequestId, null, 0, refusal)
+                : _host.Held(connectionId, out uint id, out string? error) is { } code
                 ? new FbHeldItemResponse(request.RequestId, code.Write(), id, null)
                 : new FbHeldItemResponse(request.RequestId, null, 0, error ?? "Nothing is held."),
             ex => new FbHeldItemResponse(request.RequestId, null, 0, ex.Message));
@@ -206,7 +226,7 @@ public sealed class FoulbornServer : IDisposable
     public FbModLookupResponse ModLookup(string connectionId, FbModLookupRequest request) =>
         Guard(() =>
         {
-            if (_host.CatalogFor(connectionId, out string? error) is not { } catalog)
+            if (Catalog(connectionId, out string? error) is not { } catalog)
                 return new FbModLookupResponse(request.RequestId, [], [], error ?? "The game data is not loaded.");
             var all = request.Ids ?? [];
             var ids = all.Take(FoulbornProtocol.MaxFreeSpecMods).ToList();
@@ -228,7 +248,10 @@ public sealed class FoulbornServer : IDisposable
             new(request.RequestId, false, false, message, errors ?? [message], null);
 
         if (request.Spec is not { } spec) return Fail("No item was described.");
-        if (_host.CatalogFor(connectionId, out string? error) is not { } catalog) return Fail(error ?? "The game data is not loaded.");
+        if (_access.ItemRefusal(connectionId) is { } refusal) return Fail(refusal);
+        if (spec.Free && !_allowFree)
+            return Fail(FreeModeOff);
+        if (Catalog(connectionId, out string? error) is not { } catalog) return Fail(error ?? "The game data is not loaded.");
         RuleContext? context;
         try { context = catalog.Context(spec, out error); }
         catch (Exception ex) { _log($"Foulborn context failed: {ex}"); return Fail(ex.Message); }

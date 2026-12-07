@@ -6,6 +6,12 @@
       "default": true,
       "label": "Enable All The Commands",
       "description": "Enables All The Commands client and server features."
+    },
+    "freeMode": {
+      "type": "bool",
+      "default": false,
+      "label": "Allow Item Creator free mode",
+      "description": "Lets players build Item Creator items in free mode: any modifier of the game data, any count, values far past their ranges. Off: only items the game's rules allow."
     }
   }
 }

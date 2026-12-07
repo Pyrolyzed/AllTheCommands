@@ -14,6 +14,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
 {
     private readonly ClientBridgeHost _bridge;
     private readonly ICommandHost _host;
+    private readonly ServerAccess _access;
     private readonly Action<string> _log;
     private readonly List<IDisposable> _subscriptions = [];
     private readonly ConcurrentDictionary<string, byte> _running = new(StringComparer.Ordinal);
@@ -24,6 +25,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
         ArgumentNullException.ThrowIfNull(host);
         _bridge = bridge;
         _host = host;
+        _access = new ServerAccess(host);
         _log = log ?? (_ => { });
     }
 
@@ -33,7 +35,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
         _subscriptions.Add(_bridge.On<CatalogRequest>(channel, async (session, request, ct) =>
             await session.SendAsync(channel, BuildCatalog(session.ConnectionId, request.RequestId), cancellationToken: ct)));
         _subscriptions.Add(_bridge.On<ValuesRequest>(channel, async (session, request, ct) =>
-            await session.SendAsync(channel, BuildValues(request), cancellationToken: ct)));
+            await session.SendAsync(channel, BuildValues(session.ConnectionId, request), cancellationToken: ct)));
         _subscriptions.Add(_bridge.On<ExecuteRequest>(channel, async (session, request, ct) =>
             await session.SendAsync(channel, await ExecuteAsync(session.ConnectionId, request, ct), cancellationToken: ct)));
     }
@@ -49,8 +51,10 @@ public sealed class AllTheCommandsServerMod : IDisposable
             await session.SendAsync(channel, await BuildRollsAsync(rolls, session.ConnectionId, request, ct), cancellationToken: ct)));
     }
 
-    private RollsResponse DescribeRolls(IUniqueRollsHost rolls, string connectionId, RollsRequest request)
+    public RollsResponse DescribeRolls(IUniqueRollsHost rolls, string connectionId, RollsRequest request)
     {
+        if (_access.Refusal(connectionId) is { } refusal)
+            return new RollsResponse(request.RequestId, request.Unique, false, refusal, []);
         try { return rolls.Describe(connectionId, request); }
         catch (Exception ex)
         {
@@ -59,8 +63,10 @@ public sealed class AllTheCommandsServerMod : IDisposable
         }
     }
 
-    private async Task<RollsBuildResponse> BuildRollsAsync(IUniqueRollsHost rolls, string connectionId, RollsBuildRequest request, CancellationToken ct)
+    public async Task<RollsBuildResponse> BuildRollsAsync(IUniqueRollsHost rolls, string connectionId, RollsBuildRequest request, CancellationToken ct)
     {
+        if (_access.ItemRefusal(connectionId) is { } refusal)
+            return new RollsBuildResponse(request.RequestId, request.Unique, false, refusal);
         // One item build per player at a time, as with commands.
         if (!_running.TryAdd(connectionId, 0))
             return new RollsBuildResponse(request.RequestId, request.Unique, false, "Another command is still running.");
@@ -81,8 +87,10 @@ public sealed class AllTheCommandsServerMod : IDisposable
             : new CatalogResponse(requestId, true, null, commands);
     }
 
-    public ValuesResponse BuildValues(ValuesRequest request)
+    public ValuesResponse BuildValues(string connectionId, ValuesRequest request)
     {
+        if (_access.Refusal(connectionId) is not null)
+            return new ValuesResponse(request.RequestId, request.Kind, request.Query ?? string.Empty, [], 0);
         int limit = Math.Clamp(request.Limit, 1, AllTheCommandsProtocol.MaxValuesPerRequest);
         string query = (request.Query ?? string.Empty).Trim();
         if (_host.GetValues(request.Kind) is not { } all)

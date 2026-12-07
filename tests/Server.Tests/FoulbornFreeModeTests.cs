@@ -87,6 +87,38 @@ public sealed class FoulbornFreeModeTests
     }
 
     [Fact]
+    public void One_stat_at_the_free_limit_on_every_modifier_of_every_stacked_item_fits_an_int()
+    {
+        // The Gateway sums a stat over the equipped items' modifiers in int (ItemModStats.Global, unchecked): the limit
+        // must keep the widest free-mode stack from wrapping around.
+        var full = Free("rare", [.. Enumerable.Repeat(Explicit("Suf1", FoulbornProtocol.FreeValueLimit), FoulbornProtocol.MaxFreeSpecMods)]);
+        var plan = FoulbornRules.CheckFree(full, BaseContext(), Any, out var errors);
+        Assert.Empty(errors);
+        int high = 0, low = 0;
+        for (int item = 0; item < FoulbornProtocol.FreeStackedItems; item++)
+            foreach (var mod in plan!.Explicits)
+                checked
+                {
+                    high += mod.Values[0];
+                    low -= mod.Values[0];
+                }
+        Assert.Equal((long)FoulbornProtocol.FreeValueLimit * FoulbornProtocol.MaxFreeSpecMods * FoulbornProtocol.FreeStackedItems, high);
+        Assert.Equal(-high, low);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("prefix")]
+    [InlineData(null)]
+    public void Free_mode_refuses_an_unknown_role(string? role)
+    {
+        var spec = Free("rare", new FbModChoice("Suf1", role!, [1]), Explicit("Pre1", 1));
+        Assert.Null(FoulbornRules.CheckFree(spec, BaseContext(), Any, out var errors));
+        Assert.Single(errors);
+        Assert.Contains("unknown role", errors[0]);
+    }
+
+    [Fact]
     public void Free_mode_still_needs_known_modifiers_and_one_value_per_stat()
     {
         var spec = Free("rare", Explicit("NoSuchMod", 1), Explicit("Hybrid", 1));

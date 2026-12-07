@@ -54,7 +54,8 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
                 builder.WithAdapter(adapter);
         });
 
-        _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, new GatewayCommandHost(_gatewayHost), mod.Log);
+        var commandHost = new GatewayCommandHost(_gatewayHost);
+        _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, commandHost, mod.Log);
         _serverMod.Attach();
 
         // This mod's own chat commands, listed in the window with every other (VoidstonesGatewayCommand.cs, AtlasAllGatewayCommand.cs).
@@ -62,18 +63,25 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id);
 
         // The Foulborn Creator tab (FoulbornGatewayHost.cs): the item data and the item itself come from the live Gateway.
+        // Free mode (no game rules) only when the server's owner turned it on.
+        bool allowFree = false;
+        try { allowFree = mod.Settings<Settings>().FreeMode; }
+        catch (Exception ex) { mod.Log($"[all-the-commands] settings unreadable, free mode stays off: {ex.Message}"); }
         LocalExileGatewayHost host = _gatewayHost;
         _foulborn = new FoulbornServer(_gatewayHost.Bridge, new FoulbornGatewayHost(
             connectionId => host.TryGetPlayer(connectionId, out object? obj) && obj is Player p && !p.Closed ? p : null,
-            mod.Log), mod.Log);
+            mod.Log), new ServerAccess(commandHost), allowFree, mod.Log);
         _foulborn.Attach();
 
         // The unique roll editor (UniqueRollsGatewayHost.cs), on the GM Commands channel.
         _serverMod.AttachRolls(new UniqueRollsGatewayHost(
             connectionId => host.TryGetPlayer(connectionId, out object? obj) && obj is Player p && !p.Closed ? p : null,
             mod.Log));
-        mod.Log("Loaded 'all-the-commands' (GM Commands window bridge, Item Creator).");
+        mod.Log($"Loaded 'all-the-commands' (GM Commands window bridge, Item Creator, free mode {(allowFree ? "on" : "off")}).");
     }
+
+    /// <summary>settings.json, as LocalExile binds it.</summary>
+    private sealed record Settings(bool FreeMode);
 
     public void Dispose()
     {

@@ -20,9 +20,12 @@ public sealed class ServerModTests
         public bool InGame { get; set; } = true;
         public TaskCompletionSource? Gate { get; set; }
 
+        public bool HasItem { get; set; } = true;
+
         // The Gateway's own, the modules' (Atlas) and the mods' (gm-commands, this mod), with one name registered twice.
         public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) => InGame
-            ? ([new CommandInfo("reload", "/reload", []), new CommandInfo("item", "/item <name>", ["item"]), new CommandInfo("heal", "/heal", []),
+            ? ([new CommandInfo("reload", "/reload", []), .. HasItem ? new[] { new CommandInfo("item", "/item <name>", ["item"]) } : [],
+                new CommandInfo("heal", "/heal", []),
                 new CommandInfo("atlas_complete", "/atlas_complete <map | all>", []), new CommandInfo("atlas_scry", "/atlas_scry", []),
                 new CommandInfo("voidstones", "/voidstones", []), new CommandInfo("HEAL", "/HEAL (again)", [])], null)
             : (null, "The character is not in game.");
@@ -152,9 +155,58 @@ public sealed class ServerModTests
     public void Values_rank_exact_then_prefix_then_contains_then_detail()
     {
         var (mod, _) = Create();
-        ValuesResponse r = mod.BuildValues(new ValuesRequest(1, "item", "iron", 10));
+        ValuesResponse r = mod.BuildValues("c1", new ValuesRequest(1, "item", "iron", 10));
         Assert.Equal(["Iron Ring", "Ring of Iron", "Gold Ring"], r.Values.Select(v => v.Value));
         Assert.Equal(3, r.TotalMatches);
-        Assert.Empty(mod.BuildValues(new ValuesRequest(2, "nope", "", 10)).Values);
+        Assert.Empty(mod.BuildValues("c1", new ValuesRequest(2, "nope", "", 10)).Values);
+    }
+
+    private sealed class FakeRolls : IUniqueRollsHost
+    {
+        public int Built { get; private set; }
+
+        public RollsResponse Describe(string connectionId, RollsRequest request) =>
+            new(request.RequestId, request.Unique, true, null, []);
+
+        public Task<RollsBuildResponse> BuildAsync(string connectionId, RollsBuildRequest request, CancellationToken cancellationToken)
+        {
+            Built++;
+            return Task.FromResult(new RollsBuildResponse(request.RequestId, request.Unique, true, "made"));
+        }
+    }
+
+    [Fact]
+    public async Task Every_handler_refuses_a_player_without_gm_commands()
+    {
+        var (mod, host) = Create();
+        var rolls = new FakeRolls();
+        host.InGame = false;
+
+        Assert.Empty(mod.BuildValues("c1", new ValuesRequest(1, "item", "", 10)).Values);
+        RollsResponse described = mod.DescribeRolls(rolls, "c1", new RollsRequest(2, "Mageblood"));
+        Assert.False(described.Found);
+        Assert.Equal("The character is not in game.", described.Error);
+        RollsBuildResponse built = await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(3, "Mageblood", []), default);
+        Assert.False(built.Success);
+        Assert.Equal(0, rolls.Built);
+        Assert.False((await mod.ExecuteAsync("c1", new ExecuteRequest(4, "heal", ""), default)).Success);
+        Assert.Empty(host.Ran);
+    }
+
+    [Fact]
+    public async Task Making_a_unique_needs_the_players_item_command()
+    {
+        var (mod, host) = Create();
+        var rolls = new FakeRolls();
+        host.HasItem = false;
+
+        RollsBuildResponse refused = await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(1, "Mageblood", []), default);
+        Assert.False(refused.Success);
+        Assert.Equal("Making items needs GM Commands' /item.", refused.Message);
+        Assert.Equal(0, rolls.Built);
+
+        host.HasItem = true;
+        Assert.True((await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(2, "Mageblood", []), default)).Success);
+        Assert.Equal(1, rolls.Built);
     }
 }

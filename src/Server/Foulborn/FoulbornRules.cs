@@ -319,6 +319,11 @@ public static class FoulbornRules
         var planned = new List<PlannedMod>();
         foreach (FbModChoice choice in spec.Mods)
         {
+            if (!FoulbornRole.IsKnown(choice.Role))
+            {
+                problems.Add($"{choice.Id}: unknown role \"{choice.Role}\".");
+                continue;
+            }
             FbModInfo? mod = anyMod(choice.Id)
                 ?? context.OwnImplicits.Concat(context.Originals).Concat(context.Mutations).FirstOrDefault(m => m.Id == choice.Id);
             if (mod is null)
