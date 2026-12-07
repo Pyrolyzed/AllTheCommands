@@ -42,7 +42,13 @@ public static class PanelHost
         return removed;
     }
 
-    /// <summary>Whether a control with <paramref name="handle"/> is still a direct child of <paramref name="host"/>.</summary>
-    public static bool IsAttached(IUiControl host, nint handle) =>
-        handle != nint.Zero && host.Children.Any(c => c.NativeHandle == handle);
+    /// <summary>
+    /// Whether the window <paramref name="windowHandle"/> is still a child of the root it was mounted in
+    /// (<paramref name="hostHandle"/>). <paramref name="currentRoot"/> must be freshly found from the live HUD: LECE lists a
+    /// wrapper's own managed children first, so the wrapper the window was created through always "contains" it, even after
+    /// the game freed it. A fresh wrapper lists only the game's children.
+    /// </summary>
+    public static bool IsMounted(IUiControl? currentRoot, nint hostHandle, nint windowHandle) =>
+        windowHandle != nint.Zero && currentRoot is not null && currentRoot.NativeHandle == hostHandle
+        && currentRoot.Children.Any(c => c.NativeHandle == windowHandle);
 }

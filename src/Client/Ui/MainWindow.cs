@@ -38,7 +38,10 @@ public sealed class MainWindow : IDisposable
         // No window id: an id would register the window globally and the next open would "replace" (touch) this one.
         _window = context.Game.Ui.CreateWindowInto(host, AllTheCommandsProtocol.PanelUiPath, null);
         if (_window.NativeHandle == nint.Zero)
+        {
+            _window.Dispose();
             throw new InvalidOperationException("The game did not create the window.");
+        }
         _statusTips = new CutTextTips();
         try
         {
@@ -112,7 +115,13 @@ public sealed class MainWindow : IDisposable
 
     private bool IsAttached()
     {
-        try { return PanelHost.IsAttached(_host, _window.NativeHandle); }
+        // Out of the game the root may already be freed: don't read it.
+        if (!_context.Game.Screens.IsInGame) return false;
+        try
+        {
+            IUiControl? root = PanelHost.FindRoot(_context.Game.Screens.GetPanelControl(GamePanel.Hud));
+            return PanelHost.IsMounted(root, _host.NativeHandle, _window.NativeHandle);
+        }
         catch (Exception ex)
         {
             _context.Logger.Warn($"Could not check the window's parent: {ex.Message}");

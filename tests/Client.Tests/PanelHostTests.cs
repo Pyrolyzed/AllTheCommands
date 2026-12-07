@@ -59,15 +59,24 @@ public sealed class PanelHostTests
     }
 
     [Fact]
-    public void IsAttachedFollowsTheNativeChildren()
+    public void IsMountedFollowsTheCurrentRootsChildren()
     {
         var root = new FakeControl("", 1);
         var panel = root.Add(new FakeControl("all_the_commands_panel", 7));
-        Assert.True(PanelHost.IsAttached(root, 7));
+        Assert.True(PanelHost.IsMounted(root, 1, 7));
 
         panel.Destroy();
-        Assert.False(PanelHost.IsAttached(root, 7));
-        Assert.False(PanelHost.IsAttached(root, nint.Zero));
+        Assert.False(PanelHost.IsMounted(root, 1, 7));
+        Assert.False(PanelHost.IsMounted(root, 1, nint.Zero));
+    }
+
+    [Fact]
+    public void IsMountedIsFalseWhenTheRootChangedOrIsGone()
+    {
+        var rebuilt = new FakeControl("", 9);
+        rebuilt.Add(new FakeControl("all_the_commands_panel", 7));
+        Assert.False(PanelHost.IsMounted(rebuilt, 1, 7));
+        Assert.False(PanelHost.IsMounted(null, 1, 7));
     }
 
     private sealed class FakeControl(string id, nint handle) : IUiControl
