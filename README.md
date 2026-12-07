@@ -38,7 +38,7 @@ scripts/deploy.ps1        build + validation + install
 
 ```powershell
 ./scripts/deploy.ps1 -AuditOnly   # build and validate only, no changes to the game
-./scripts/deploy.ps1              # install into D:\LocalExile-src (the LECE-enabled install) + restart the game
+./scripts/deploy.ps1              # install into D:\LocalExile-src (the LECE-enabled install, asks before granting raw access) + restart its game
 ./scripts/deploy.ps1 -NoRestart   # install without closing the game
 ```
 
