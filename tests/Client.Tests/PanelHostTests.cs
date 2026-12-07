@@ -79,6 +79,21 @@ public sealed class PanelHostTests
         Assert.False(PanelHost.IsMounted(null, 1, 7));
     }
 
+    [Fact]
+    public void CheckSaysGoneWhenTheHudMovedToANewRoot()
+    {
+        var root = new FakeControl("", 1);
+        var hud = root.Add(new FakeControl("InGameUI", 2));
+        Assert.Equal(PanelHost.Mount.Live, PanelHost.Check(PanelHost.FindRoot(hud), 1));
+
+        hud.ParentControl = new FakeControl("", 9);
+        Assert.Equal(PanelHost.Mount.Gone, PanelHost.Check(PanelHost.FindRoot(hud), 1));
+    }
+
+    [Fact]
+    public void CheckWithoutAHudIsUnknown() =>
+        Assert.Equal(PanelHost.Mount.Unknown, PanelHost.Check(PanelHost.FindRoot(null), 1));
+
     private sealed class FakeControl(string id, nint handle) : IUiControl
     {
         private readonly List<IUiControl> _children = [];

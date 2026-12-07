@@ -141,16 +141,22 @@ public sealed class AllTheCommandsClientMod : IClientMod
     {
         if (_unloading) return;
         _probe?.OnFrame();
-        // Leaving the game (character select, login) frees the game UI the window is mounted in before IsInGame turns
-        // false, so drop the window without touching it: a parent check would read freed memory and could pass.
-        // Before Dropdowns.OnFrame, which reads the window's combo boxes.
-        if (_window is not null && _context is { } context && !context.Game.Screens.IsInGame)
+        // Leaving the game (character select, login) frees the game UI the window is mounted in, and a rebuilt UI hangs
+        // the HUD under a new root; either way drop the window without touching it: a parent check would read freed
+        // memory and could pass. Without a HUD (loading) leave the window alone until it is back. All of this before
+        // Dropdowns.OnFrame, which reads the window's combo boxes.
+        if (_window is { } window)
         {
-            MainWindow window = _window;
-            _window = null;
-            Dropdowns.Reset(); // its combos are freed with the window
-            window.Abandon();
-            return;
+            switch (window.CheckMount())
+            {
+                case PanelHost.Mount.Gone:
+                    _window = null;
+                    Dropdowns.Reset(); // its combos are freed with the window
+                    window.Abandon();
+                    return;
+                case PanelHost.Mount.Unknown:
+                    return;
+            }
         }
         Dropdowns.OnFrame();
         _window?.OnFrame(deltaSeconds);

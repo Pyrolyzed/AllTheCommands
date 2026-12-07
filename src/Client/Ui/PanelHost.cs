@@ -48,6 +48,20 @@ public static class PanelHost
     /// wrapper's own managed children first, so the wrapper the window was created through always "contains" it, even after
     /// the game freed it. A fresh wrapper lists only the game's children.
     /// </summary>
+    public enum Mount
+    {
+        /// <summary>The live HUD's root is the one the window was mounted in.</summary>
+        Live,
+        /// <summary>No HUD right now (loading an area): the root and the window may still be there; don't touch them.</summary>
+        Unknown,
+        /// <summary>The HUD hangs under another root: the game freed the old one with the window in it.</summary>
+        Gone,
+    }
+
+    /// <summary>Where the window mounted in <paramref name="hostHandle"/> stands, from a root freshly found from the live HUD.</summary>
+    public static Mount Check(IUiControl? currentRoot, nint hostHandle) =>
+        currentRoot is null ? Mount.Unknown : currentRoot.NativeHandle == hostHandle ? Mount.Live : Mount.Gone;
+
     public static bool IsMounted(IUiControl? currentRoot, nint hostHandle, nint windowHandle) =>
         windowHandle != nint.Zero && currentRoot is not null && currentRoot.NativeHandle == hostHandle
         && currentRoot.Children.Any(c => c.NativeHandle == windowHandle);

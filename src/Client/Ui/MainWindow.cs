@@ -113,6 +113,21 @@ public sealed class MainWindow : IDisposable
             OnWindowClosed();
     }
 
+    /// <summary>Where the window's root stands this frame; <see cref="PanelHost.Mount.Gone"/> out of the game.</summary>
+    public PanelHost.Mount CheckMount()
+    {
+        if (!_context.Game.Screens.IsInGame) return PanelHost.Mount.Gone;
+        try
+        {
+            return PanelHost.Check(PanelHost.FindRoot(_context.Game.Screens.GetPanelControl(GamePanel.Hud)), _host.NativeHandle);
+        }
+        catch (Exception ex)
+        {
+            _context.Logger.Warn($"Could not find the game's UI root: {ex.Message}");
+            return PanelHost.Mount.Unknown;
+        }
+    }
+
     private bool IsAttached()
     {
         // Out of the game the root may already be freed: don't read it.
