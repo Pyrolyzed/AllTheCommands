@@ -177,8 +177,9 @@ public sealed class MainWindow : IDisposable
         return camera.ViewportHeight > 0f ? CameraState.VirtualUiHeight / camera.ViewportHeight : 0f;
     }
 
-    // Input thread: only the drag state changes here; the game thread moves the window. A press on the title bar is
-    // handled, so the game neither sees it nor moves the text focus.
+    // Input thread: only the drag state changes here; the game thread moves the window. The press is left to the game
+    // (the panel takes it, so no world click): LECE swallows the release of a handled press before mod handlers see it,
+    // and without that release the drag would follow the cursor until the next click.
     private void OnMouse(MouseEventArgs e)
     {
         if (_disposed || _drag is not { } drag) return;
@@ -188,7 +189,7 @@ public sealed class MainWindow : IDisposable
         switch (e.Kind)
         {
             case InputEventKind.Down when e.Button == MouseButton.Left && scale > 0f:
-                if (drag.Press(e.X * scale, e.Y * scale)) e.Handled = true;
+                drag.Press(e.X * scale, e.Y * scale);
                 break;
             case InputEventKind.Move when scale > 0f:
                 drag.Move(e.X * scale, e.Y * scale);

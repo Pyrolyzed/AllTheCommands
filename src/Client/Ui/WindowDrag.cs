@@ -1,8 +1,8 @@
 namespace DualMod.AllTheCommands.Client.Ui;
 
 /// <summary>
-/// Moving the window by its title bar, as Spectre Manager does: a left press on the title bar starts a drag (the game
-/// does not see that press), moves follow the cursor, any release ends it. All in UI units, positions are the window's
+/// Moving the window by its title bar, as Spectre Manager does: a left press on the title bar starts a drag, moves
+/// follow the cursor, any release ends it. All in UI units, positions are the window's
 /// top-left corner. The input handler only updates this state; the game thread applies the position once a frame after
 /// checking the window is still mounted, so a drag never touches a control the game freed.
 /// </summary>
