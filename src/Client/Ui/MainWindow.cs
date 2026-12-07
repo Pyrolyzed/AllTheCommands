@@ -118,29 +118,28 @@ public sealed class MainWindow : IDisposable
         PanelTooltip.OnFrame();
     }
 
-    // The window opens where Panel.ui puts it (centred); SetPosition moves it one for one from there, as Spectre
-    // Manager measured. The title bar is the header without the close button at its right end.
-    // Null until the game has laid the window out (a zero rect); OnFrame tries again each frame.
+    // SetPosition places the window relative to the spot its float = centre puts it (and drops Panel.ui's y = 70), so
+    // that spot is measured with SetPosition(0, 0), as Spectre Manager does; the rect follows at once, so nothing shows.
+    // The title bar is the header without the close button at its right end.
+    // Null until the game has laid the window and its header out; OnFrame tries again each frame.
     private WindowDrag? CreateDrag((float X, float Y)? position)
     {
         UiRect rect = _window.Rect;
         if (Screen() is not { } screen || rect.Width <= 0f || rect.Height <= 0f) return null;
-        (float X, float Y, float Width, float Height) title = (0f, 0f, rect.Width, 90f);
-        if (_window.Find<IUiControl>("header_bar") is { } header && header.Rect is { Width: > 0f } h)
-        {
-            float right = _window.Find<IButton>("close_button") is { } close && close.Rect.Width > 0f ? close.Rect.X - 8f : h.X + h.Width;
-            title = (h.X - rect.X, h.Y - rect.Y, right - h.X, h.Height);
-        }
-        var drag = new WindowDrag((rect.X, rect.Y), (rect.Width, rect.Height), title, screen);
-        if (position is { } at)
-        {
-            (float X, float Y) kept = drag.Clamp(at.X, at.Y);
-            drag = new WindowDrag(kept, (rect.Width, rect.Height), title, screen);
-            _offset = (kept.X - rect.X, kept.Y - rect.Y);
-            _window.SetPosition(_offset.X, _offset.Y);
-        }
-        _layoutOrigin = (rect.X, rect.Y);
+        // The header's first rect can still be the centred spot before the stack layout runs: wait until it is inside.
+        if (_window.Find<IUiControl>("header_bar")?.Rect is not { Width: > 0f } h || h.X < rect.X || h.X + h.Width > rect.X + rect.Width) return null;
+        float right = _window.Find<IButton>("close_button") is { } close && close.Rect.Width > 0f ? close.Rect.X - 8f : h.X + h.Width;
+        (float X, float Y, float Width, float Height) title = (h.X - rect.X, h.Y - rect.Y, right - h.X, h.Height);
+
+        _window.SetPosition(0f, 0f);
+        UiRect origin = _window.Rect;
+        _layoutOrigin = (origin.X, origin.Y);
         _screen = screen;
+        var drag = new WindowDrag((rect.X, rect.Y), (rect.Width, rect.Height), title, screen);
+        (float X, float Y) at = drag.Clamp(position?.X ?? rect.X, position?.Y ?? rect.Y);
+        drag = new WindowDrag(at, (rect.Width, rect.Height), title, screen);
+        _offset = (at.X - _layoutOrigin.X, at.Y - _layoutOrigin.Y);
+        _window.SetPosition(_offset.X, _offset.Y);
         return drag;
     }
 
