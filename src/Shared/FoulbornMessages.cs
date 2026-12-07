@@ -33,6 +33,9 @@ public static class FoulbornProtocol
     /// <summary>Most modifiers a free-mode spec may name.</summary>
     public const int MaxFreeSpecMods = 64;
 
+    /// <summary>Most modifiers, and most families, a mods request may exclude (each modifier has a few families).</summary>
+    public const int MaxExcluded = MaxFreeSpecMods * 4;
+
     /// <summary>Highest quality free mode gives (the item's quality is one byte).</summary>
     public const int MaxFreeQuality = 255;
 

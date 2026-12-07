@@ -119,8 +119,7 @@ public sealed class FoulbornServer : IDisposable
                 return new FbModsResponse(request.RequestId, request.Pool, [], 0, 0, [], error);
             if (catalog.Pool(request.Pool, request.BaseId, request.Unique, Math.Clamp(request.ItemLevel, 1, 100), out error) is not { } pool)
                 return new FbModsResponse(request.RequestId, request.Pool, [], 0, 0, [], error);
-            var excludedIds = (request.ExcludeIds ?? []).ToHashSet(StringComparer.Ordinal);
-            var excludedFamilies = (request.ExcludeFamilies ?? []).ToHashSet();
+            var (excludedIds, excludedFamilies) = Excluded(request);
             var matches = FilterMods(pool.Where(m => !excludedIds.Contains(m.Id) && !m.Families.Any(excludedFamilies.Contains)),
                 request.Query, request.Side, request.Tag);
             var (page, offset) = Page(matches, request.Offset, request.Limit);
@@ -289,6 +288,12 @@ public sealed class FoulbornServer : IDisposable
     }
 
     /// <summary>Modifiers whose id, name or wording contains the query, of one side ("prefix", "suffix") and tag.</summary>
+    /// <summary>The request's exclusions, at most <see cref="FoulbornProtocol.MaxExcluded"/> of each: an item never has more
+    /// modifiers (or families) than that, so a longer list only costs the server time.</summary>
+    public static (HashSet<string> Ids, HashSet<int> Families) Excluded(FbModsRequest request) =>
+        ((request.ExcludeIds ?? []).Take(FoulbornProtocol.MaxExcluded).ToHashSet(StringComparer.Ordinal),
+         (request.ExcludeFamilies ?? []).Take(FoulbornProtocol.MaxExcluded).ToHashSet());
+
     public static List<FbModInfo> FilterMods(IEnumerable<FbModInfo> pool, string? query, string? side, string? tag)
     {
         query = (query ?? string.Empty).Trim();
