@@ -123,20 +123,22 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
             if (PlayerOf(connectionId) is not { } player)
                 throw new InvalidOperationException("The character is not in game.");
 
-            // The table a typed command gets, its replies still going to chat, and also collected for the window.
-            ChatCommands typed = Program.Commands(player);
+            // The mods' commands built once on the player's own wire (set when the player came in game), their replies
+            // still going to chat and also collected for the window. Only GM Commands' commands get here (ExecuteAsync).
+            ChatCommands wire = (player.Commands ?? Program.Commands(player)).Emptied();
             var replies = new List<string>();
             var capturing = GameEvents.RunCommandsBuilding(player, new ChatCommands
             {
-                Send = typed.Send,
+                Send = wire.Send,
                 Reply = async text =>
                 {
                     lock (replies)
                         replies.AddRange(text.Split('\n').Select(l => l.TrimEnd()).Where(l => l.Length > 0));
-                    await typed.Reply(text);
+                    await wire.Reply(text);
                 },
             });
 
+            // Handlers reply through player.Commands, so it is this table while the command runs.
             player.Commands = capturing;
             bool handled;
             try
@@ -145,9 +147,10 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
             }
             finally
             {
-                // What the next typed command would build anyway: no handler of this run stays reachable.
-                if (!player.Closed)
-                    player.Commands = Program.Commands(player);
+                // Always put back a table with no handlers (as Program.ForgetCommands does), even for a player who left
+                // meanwhile: nothing of this run, or of a mod unloaded during it, stays reachable. Typed commands build
+                // their own table each time.
+                player.Commands = wire;
             }
 
             lock (replies)
