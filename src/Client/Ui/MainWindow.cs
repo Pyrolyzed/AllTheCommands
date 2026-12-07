@@ -120,18 +120,30 @@ public sealed class MainWindow : IDisposable
         }
     }
 
-    // The game already freed the window (its parent was rebuilt), so destroying it would touch freed memory.
-    // shortcut: the tab pages stay subscribed to protocol events until unload; add a detach-only path to ITabPage if this
-    // ever shows up in logs.
-    private void Abandon()
+    // The game already freed the window (its parent was rebuilt, or the game UI was torn down on leaving the game), so
+    // destroying it would touch freed memory. The pages still let go of their events and tooltips.
+    public void Abandon()
     {
-        _context.Logger.Warn("The window was no longer attached to the game UI; dropping it without destroying it.");
+        if (_disposed) return;
+        _context.Logger.Info("The game freed the window's controls; dropping the window without destroying them.");
         _disposed = true;
         _window.Closed -= OnWindowClosed;
         if (_tabs is not null)
             _tabs.ActiveTabChanged -= OnActiveTabChanged;
-        _pages.Clear();
+        UiTeardown.WhileGameUiFreed(DisposePages);
         Closed?.Invoke();
+    }
+
+    private void DisposePages()
+    {
+        PanelTooltip.Unbind(); // first: a shown tooltip's Detach would hide the frame natively, freed when dropped
+        foreach (ITabPage page in _pages)
+        {
+            try { page.Dispose(); }
+            catch (Exception ex) { _context.Logger.Warn($"Tab '{page.Title}' failed to dispose: {ex.Message}"); }
+        }
+        _pages.Clear();
+        _statusTips.Dispose();
     }
 
     private void OnActiveTabChanged(int index)
@@ -159,14 +171,7 @@ public sealed class MainWindow : IDisposable
         _window.Closed -= OnWindowClosed;
         if (_tabs is not null)
             _tabs.ActiveTabChanged -= OnActiveTabChanged;
-        foreach (ITabPage page in _pages)
-        {
-            try { page.Dispose(); }
-            catch (Exception ex) { _context.Logger.Warn($"Tab '{page.Title}' failed to dispose: {ex.Message}"); }
-        }
-        _pages.Clear();
-        _statusTips.Dispose();
-        PanelTooltip.Unbind();
+        DisposePages();
         if (_window.IsOpen)
             _window.Close();
         _window.Dispose();

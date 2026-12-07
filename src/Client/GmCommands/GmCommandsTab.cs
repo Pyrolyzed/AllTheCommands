@@ -57,7 +57,8 @@ public sealed class GmCommandsTab : ITabPage
         IUiService ui = _context.Game.Ui;
         string path = AllTheCommandsProtocol.GmTabUiPath;
 
-        IUiWindow direct = ui.CreateWindowInto(page, path, "atc_gm_tab");
+        // No window ids: a registered id outlives a window the game freed, and the next open would "replace" it.
+        IUiWindow direct = ui.CreateWindowInto(page, path, null);
         if (direct.NativeHandle != nint.Zero)
             return direct;
         _context.Logger.Warn($"Loading {path} into the tab page failed; retrying inside a plain frame.");
@@ -65,7 +66,7 @@ public sealed class GmCommandsTab : ITabPage
         IUiControl host = ui.CreateFrame(page, "atc_gm_tab_host");
         host.SetPosition(0f, 0f);
         host.SetSize(1144f, 700f);
-        IUiWindow hosted = ui.CreateWindowInto(host, path, "atc_gm_tab_hosted");
+        IUiWindow hosted = ui.CreateWindowInto(host, path, null);
         if (hosted.NativeHandle != nint.Zero)
         {
             _context.Logger.Info($"Loaded {path} inside a plain frame in the tab page.");

@@ -32,7 +32,7 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Where the list is on screen, in the 1600-high virtual UI space, with the pixel-to-UI scale.</summary>
     private sealed record HitArea(float X, float Y, float Width, float Height, float UiPerPixel);
 
-    private sealed record Row(IUiControl Frame, string WindowId, IUiControl? Highlight, IButton? Button, int Entry);
+    private sealed record Row(IUiControl Frame, IUiWindow Window, IUiControl? Highlight, IButton? Button, int Entry);
 
     /// <summary>Indent of the lines after an entry's first, when wrapping.</summary>
     private const string Continuation = "   ";
@@ -153,8 +153,9 @@ public sealed class ScrollingList : IDisposable
             frame.SetPosition(-(_width - _rowWidth) / 2f, i * Theme.RowHeight - (_height - Theme.RowHeight) / 2f);
             frame.SetSize(_rowWidth, Theme.RowHeight);
 
-            string windowId = $"{_idPrefix}_rowwin_{serial}";
-            IUiWindow window = ui.CreateWindowInto(frame, _rowUi, windowId);
+            // No window id: a registered id outlives a window the game freed (leaving the game), and the next list's row
+            // with the same id would "replace" the freed one.
+            IUiWindow window = ui.CreateWindowInto(frame, _rowUi, null);
             IButton? button = window.Find<IButton>("row_button");
             IUiControl? highlight = window.Find<IUiControl>("row_highlight");
             window.SetSize(_rowWidth, Theme.RowHeight); // the window is the row_root frame
@@ -179,7 +180,7 @@ public sealed class ScrollingList : IDisposable
                     _tooltips.Add(PanelTooltip.Attach(button, tooltip));
             }
 
-            _rowControls.Add(new Row(frame, windowId, highlight, button, index));
+            _rowControls.Add(new Row(frame, window, highlight, button, index));
             Own(frame);
             Own(window);
             Own(button);
@@ -334,10 +335,13 @@ public sealed class ScrollingList : IDisposable
         foreach (IDisposable tooltip in _tooltips)
             tooltip.Dispose();
         _tooltips.Clear();
-        foreach (Row row in _rowControls)
+        if (!UiTeardown.GameUiFreed)
         {
-            _context.Game.Ui.CloseWindow(row.WindowId);
-            row.Frame.Destroy();
+            foreach (Row row in _rowControls)
+            {
+                row.Window.Close();
+                row.Frame.Destroy();
+            }
         }
         _rowControls.Clear();
         _owned.Clear();
