@@ -84,15 +84,24 @@ public sealed class PanelHostTests
     {
         var root = new FakeControl("", 1);
         var hud = root.Add(new FakeControl("InGameUI", 2));
-        Assert.Equal(PanelHost.Mount.Live, PanelHost.Check(PanelHost.FindRoot(hud), 1));
+        root.Add(new FakeControl("all_the_commands_panel", 7));
+        Assert.Equal(PanelHost.Mount.Live, PanelHost.Check(PanelHost.FindRoot(hud), 1, 7));
 
         hud.ParentControl = new FakeControl("", 9);
-        Assert.Equal(PanelHost.Mount.Gone, PanelHost.Check(PanelHost.FindRoot(hud), 1));
+        Assert.Equal(PanelHost.Mount.Gone, PanelHost.Check(PanelHost.FindRoot(hud), 1, 7));
+    }
+
+    [Fact]
+    public void CheckSaysGoneWhenANewRootReusedTheOldAddress()
+    {
+        var reused = new FakeControl("", 1); // same handle, rebuilt: the window is not among its children
+        var hud = reused.Add(new FakeControl("InGameUI", 2));
+        Assert.Equal(PanelHost.Mount.Gone, PanelHost.Check(PanelHost.FindRoot(hud), 1, 7));
     }
 
     [Fact]
     public void CheckWithoutAHudIsUnknown() =>
-        Assert.Equal(PanelHost.Mount.Unknown, PanelHost.Check(PanelHost.FindRoot(null), 1));
+        Assert.Equal(PanelHost.Mount.Unknown, PanelHost.Check(PanelHost.FindRoot(null), 1, 7));
 
     private sealed class FakeControl(string id, nint handle) : IUiControl
     {

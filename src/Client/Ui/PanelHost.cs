@@ -58,9 +58,13 @@ public static class PanelHost
         Gone,
     }
 
-    /// <summary>Where the window mounted in <paramref name="hostHandle"/> stands, from a root freshly found from the live HUD.</summary>
-    public static Mount Check(IUiControl? currentRoot, nint hostHandle) =>
-        currentRoot is null ? Mount.Unknown : currentRoot.NativeHandle == hostHandle ? Mount.Live : Mount.Gone;
+    /// <summary>Where the window <paramref name="windowHandle"/> mounted in <paramref name="hostHandle"/> stands, from a root
+    /// freshly found from the live HUD. A rebuilt root can reuse the old one's address, so the same handle is not enough: the
+    /// window must still be among the game's children of it.</summary>
+    public static Mount Check(IUiControl? currentRoot, nint hostHandle, nint windowHandle) =>
+        currentRoot is null ? Mount.Unknown
+        : IsMounted(currentRoot, hostHandle, windowHandle) ? Mount.Live
+        : Mount.Gone;
 
     public static bool IsMounted(IUiControl? currentRoot, nint hostHandle, nint windowHandle) =>
         windowHandle != nint.Zero && currentRoot is not null && currentRoot.NativeHandle == hostHandle

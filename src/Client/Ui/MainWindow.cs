@@ -203,7 +203,8 @@ public sealed class MainWindow : IDisposable
         if (!_context.Game.Screens.IsInGame) return PanelHost.Mount.Gone;
         try
         {
-            return PanelHost.Check(PanelHost.FindRoot(_context.Game.Screens.GetPanelControl(GamePanel.Hud)), _host.NativeHandle);
+            IUiControl? root = PanelHost.FindRoot(_context.Game.Screens.GetPanelControl(GamePanel.Hud));
+            return PanelHost.Check(root, _host.NativeHandle, _window.NativeHandle);
         }
         catch (Exception ex)
         {
