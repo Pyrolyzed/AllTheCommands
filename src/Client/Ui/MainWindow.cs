@@ -17,12 +17,19 @@ public sealed class MainWindow : IDisposable
     private readonly ITabContainer? _tabs;
     private readonly ILabel? _status;
     private readonly CutTextTips _statusTips;
-    private bool _disposed;
+    private readonly IDisposable? _mouse;
+    private readonly (float X, float Y)? _startAt;
+    private volatile WindowDrag? _drag; // set on the game thread, read by the input handler
+    private (float X, float Y) _layoutOrigin;
+    private volatile float _uiPerPixel;
+    private volatile bool _disposed;
 
     public event Action? Closed;
 
     /// <param name="host">The game's UI root (see <see cref="PanelHost"/>); the window is created inside it.</param>
-    public MainWindow(IClientContext context, IUiControl host, IEnumerable<Func<MainWindow, ITabPage>> pageFactories)
+    /// <param name="position">Where the last window of this session was moved to (its top-left corner), if it was.</param>
+    public MainWindow(IClientContext context, IUiControl host, IEnumerable<Func<MainWindow, ITabPage>> pageFactories,
+        (float X, float Y)? position = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(host);
@@ -71,6 +78,10 @@ public sealed class MainWindow : IDisposable
                 _tabs.SelectTab(0);
                 _pages[0].OnShown();
             }
+
+            _startAt = position;
+            _drag = CreateDrag(position);
+            _mouse = context.Game.Input.OnMouse(OnMouse, priority: 10, allowWhenTextInputFocused: true);
         }
         catch
         {
@@ -91,12 +102,85 @@ public sealed class MainWindow : IDisposable
         _status.ForegroundColor = colour ?? Theme.TextMuted;
     }
 
+    /// <summary>Where the window's top-left corner stands, in UI units (the next open in this session keeps it).</summary>
+    public (float X, float Y)? Position => _drag?.Position ?? _startAt;
+
+    /// <summary>Game thread, only while the window is mounted (the caller checks).</summary>
     public void OnFrame(float deltaSeconds)
     {
         if (!IsOpen) return;
+        ApplyDrag();
         foreach (ITabPage page in _pages)
             page.OnFrame(deltaSeconds);
         PanelTooltip.OnFrame();
+    }
+
+    // The window opens where Panel.ui puts it (centred); SetPosition moves it one for one from there, as Spectre
+    // Manager measured. The title bar is the header without the close button at its right end.
+    // Null until the game has laid the window out (a zero rect); OnFrame tries again each frame.
+    private WindowDrag? CreateDrag((float X, float Y)? position)
+    {
+        UiRect rect = _window.Rect;
+        if (Screen() is not { } screen || rect.Width <= 0f || rect.Height <= 0f) return null;
+        (float X, float Y, float Width, float Height) title = (0f, 0f, rect.Width, 90f);
+        if (_window.Find<IUiControl>("header_bar") is { } header && header.Rect is { Width: > 0f } h)
+        {
+            float right = _window.Find<IButton>("close_button") is { } close && close.Rect.Width > 0f ? close.Rect.X - 8f : h.X + h.Width;
+            title = (h.X - rect.X, h.Y - rect.Y, right - h.X, h.Height);
+        }
+        var drag = new WindowDrag((rect.X, rect.Y), (rect.Width, rect.Height), title, screen);
+        if (position is { } at)
+        {
+            (float X, float Y) kept = drag.Clamp(at.X, at.Y);
+            drag = new WindowDrag(kept, (rect.Width, rect.Height), title, screen);
+            _window.SetPosition(kept.X - rect.X, kept.Y - rect.Y);
+        }
+        _layoutOrigin = (rect.X, rect.Y);
+        return drag;
+    }
+
+    private void ApplyDrag()
+    {
+        _uiPerPixel = UiPerPixel();
+        if (_drag is null)
+        {
+            _drag = CreateDrag(_startAt);
+            return;
+        }
+        if (Screen() is not { } screen) return;
+        UiRect rect = _window.Rect;
+        if (_drag.TakeMove((rect.Width, rect.Height), screen, out (float X, float Y) at))
+            _window.SetPosition(at.X - _layoutOrigin.X, at.Y - _layoutOrigin.Y);
+    }
+
+    // The HUD's rect is the whole screen in UI units.
+    private (float X, float Y, float Width, float Height)? Screen() =>
+        _context.Game.Screens.GetPanelControl(GamePanel.Hud)?.Rect is { Width: > 0f, Height: > 0f } r ? (r.X, r.Y, r.Width, r.Height) : null;
+
+    private float UiPerPixel()
+    {
+        CameraState camera = _context.Game.Camera.GetState();
+        return camera.ViewportHeight > 0f ? CameraState.VirtualUiHeight / camera.ViewportHeight : 0f;
+    }
+
+    // Input thread: only the drag state changes here; the game thread moves the window. A press on the title bar is
+    // handled, so the game neither sees it nor moves the text focus.
+    private void OnMouse(MouseEventArgs e)
+    {
+        if (_disposed || _drag is not { } drag) return;
+        float scale = _uiPerPixel;
+        switch (e.Kind)
+        {
+            case InputEventKind.Down when e.Button == MouseButton.Left && scale > 0f:
+                if (drag.Press(e.X * scale, e.Y * scale)) e.Handled = true;
+                break;
+            case InputEventKind.Move when scale > 0f:
+                drag.Move(e.X * scale, e.Y * scale);
+                break;
+            case InputEventKind.Up: // any release ends it (one can arrive without its button); a missed one ends at the next press
+                drag.Release();
+                break;
+        }
     }
 
     public void Close()
@@ -151,6 +235,7 @@ public sealed class MainWindow : IDisposable
         if (_disposed) return;
         _context.Logger.Info("The game freed the window's controls; dropping the window without destroying them.");
         _disposed = true;
+        _mouse?.Dispose();
         _window.Closed -= OnWindowClosed;
         if (_tabs is not null)
             _tabs.ActiveTabChanged -= OnActiveTabChanged;
@@ -192,6 +277,7 @@ public sealed class MainWindow : IDisposable
             return;
         }
         _disposed = true;
+        _mouse?.Dispose();
         _window.Closed -= OnWindowClosed;
         if (_tabs is not null)
             _tabs.ActiveTabChanged -= OnActiveTabChanged;

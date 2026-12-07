@@ -18,6 +18,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private CommandClient? _client;
     private FoulbornClient? _foulborn;
     private MainWindow? _window;
+    // Where the window was dragged to; the next open in this session starts there. Not saved: a position from another
+    // resolution or UI scale could open the window off screen, and the centre is a fine start for a new session.
+    private (float X, float Y)? _position;
 #if DEBUG
     private UiProbe? _probe;
 #endif
@@ -128,9 +131,10 @@ public sealed class AllTheCommandsClientMod : IClientMod
     // or transient tree; that also covers what the old root-refresh probe (a throwaway top-level Load) worked around.
     private void OpenMainWindow(IClientContext context, IUiControl host, CommandClient client, FoulbornClient foulborn)
     {
-        var window = new MainWindow(context, host, TabFactories(context, client, foulborn));
+        var window = new MainWindow(context, host, TabFactories(context, client, foulborn), _position);
         window.Closed += () =>
         {
+            _position = window.Position ?? _position;
             if (!ReferenceEquals(_window, window)) return;
             _window = null;
             Dropdowns.Reset();
