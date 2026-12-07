@@ -25,6 +25,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private UiProbe? _probe;
 #endif
     private bool _unloading;
+    // Close asked while there was no HUD (loading): done once the window's mount is known again.
+    private bool _closeWhenBack;
 
     private IEnumerable<Func<MainWindow, ITabPage>> TabFactories(IClientContext context, CommandClient client, FoulbornClient foulborn) =>
     [
@@ -137,9 +139,11 @@ public sealed class AllTheCommandsClientMod : IClientMod
             _position = window.Position ?? _position;
             if (!ReferenceEquals(_window, window)) return;
             _window = null;
+            _closeWhenBack = false;
             Dropdowns.Reset();
         };
         _window = window;
+        _closeWhenBack = false;
     }
 
     /// <summary>The footer line, for tabs from other mods (the "host" entry of ExternalTabs.v1).</summary>
@@ -165,11 +169,17 @@ public sealed class AllTheCommandsClientMod : IClientMod
             {
                 case PanelHost.Mount.Gone:
                     _window = null;
+                    _closeWhenBack = false;
                     Dropdowns.Reset(); // its combos are freed with the window
                     window.Abandon();
                     return;
                 case PanelHost.Mount.Unknown:
                     return;
+            }
+            if (_closeWhenBack)
+            {
+                CloseWindow();
+                return;
             }
         }
         Dropdowns.OnFrame();
@@ -179,7 +189,15 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private void CloseWindow()
     {
         MainWindow? window = _window;
+        // Without a HUD the window may still be live and on screen, or already freed: dropping it now could leave it
+        // showing, closing it could touch freed memory. Wait for the next frame that can tell (not on unload: no frames).
+        if (window is not null && !_unloading && window.CheckMount() == PanelHost.Mount.Unknown)
+        {
+            _closeWhenBack = true;
+            return;
+        }
         _window = null;
+        _closeWhenBack = false;
         Dropdowns.Reset();
         window?.Close();
         window?.Dispose();
