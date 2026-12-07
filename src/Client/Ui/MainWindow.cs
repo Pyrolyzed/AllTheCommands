@@ -240,7 +240,29 @@ public sealed class MainWindow : IDisposable
         if (_tabs is not null)
             _tabs.ActiveTabChanged -= OnActiveTabChanged;
         UiTeardown.WhileGameUiFreed(DisposePages);
+        ForgetWindow();
         Closed?.Invoke();
+    }
+
+    // LECE keeps every window a mod created and destroys it at mod unload (hot reload, disable): with the game's controls
+    // freed that would be a native destroy on freed memory. With the handles zeroed, closing now is managed-only and
+    // the unload finds it already destroyed.
+    private void ForgetWindow()
+    {
+        try
+        {
+            if (!NativeForget.ClearHandles(_window))
+            {
+                _context.Logger.Warn("This LECE build hides the window's native handles; the dropped window stays in its list until unload.");
+                return;
+            }
+            _window.Close();
+            _window.Dispose();
+        }
+        catch (Exception ex)
+        {
+            _context.Logger.Warn($"Could not let go of the dropped window: {ex.Message}");
+        }
     }
 
     private void DisposePages()
