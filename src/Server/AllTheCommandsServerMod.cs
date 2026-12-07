@@ -25,7 +25,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
         ArgumentNullException.ThrowIfNull(host);
         _bridge = bridge;
         _host = host;
-        _access = access ?? new ServerAccess(host);
+        _access = access ?? new ServerAccess(host, log: log);
         _log = log ?? (_ => { });
     }
 
@@ -83,18 +83,10 @@ public sealed class AllTheCommandsServerMod : IDisposable
     {
         if (_access.Off is { } off)
             return new CatalogResponse(requestId, false, off, []);
-        try
-        {
-            var (commands, error) = OfferedCommands(connectionId);
-            return commands is null
-                ? new CatalogResponse(requestId, false, error ?? "The commands are not available.", [])
-                : new CatalogResponse(requestId, true, null, commands);
-        }
-        catch (Exception ex)
-        {
-            _log($"[all-the-commands] listing commands failed: {ex.Message}");
-            return new CatalogResponse(requestId, false, "The server could not list the commands.", []);
-        }
+        var (commands, error) = OfferedCommands(connectionId); // logs and refuses if a command builder throws
+        return commands is null
+            ? new CatalogResponse(requestId, false, error, [])
+            : new CatalogResponse(requestId, true, null, commands);
     }
 
     public ValuesResponse BuildValues(string connectionId, ValuesRequest request)
@@ -197,7 +189,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
     /// an error when the player is not in game.</summary>
     private (IReadOnlyList<CommandInfo>? Commands, string? Error) OfferedCommands(string connectionId)
     {
-        var (commands, error) = _host.GetCommands(connectionId);
+        var (commands, error) = _access.Table(connectionId);
         if (commands is null)
             return (null, error);
 

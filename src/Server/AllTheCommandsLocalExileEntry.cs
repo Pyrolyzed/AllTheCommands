@@ -62,7 +62,7 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         bool allowFree = settings.FreeMode;
 
         var commandHost = new GatewayCommandHost(_gatewayHost);
-        var access = new ServerAccess(commandHost, settings.Enabled);
+        var access = new ServerAccess(commandHost, settings.Enabled, mod.Log);
         _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, commandHost, mod.Log, access);
         _serverMod.Attach();
 

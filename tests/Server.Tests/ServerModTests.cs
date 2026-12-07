@@ -233,9 +233,24 @@ public sealed class ServerModTests
         host.Throws = true;
         CatalogResponse catalog = mod.BuildCatalog("c1", 2);
         Assert.False(catalog.Available);
-        Assert.Equal("The server could not list the commands.", catalog.Error);
+        Assert.Equal(ServerAccess.CheckFailed, catalog.Error);
         Assert.Empty(mod.BuildValues("c1", new ValuesRequest(3, "item", "", 10)).Values);
     }
+    [Fact]
+    public async Task A_throwing_command_builder_refuses_every_handler_instead_of_failing_it()
+    {
+        var host = new FakeHost { Throws = true };
+        var logged = new List<string>();
+        var mod = new AllTheCommandsServerMod(new ClientBridgeHost(new NullSink()), host, logged.Add);
+        var rolls = new FakeRolls();
+
+        Assert.Equal(ServerAccess.CheckFailed, (await mod.ExecuteAsync("c1", new ExecuteRequest(1, "heal", ""), default)).Message);
+        Assert.Equal(ServerAccess.CheckFailed, mod.DescribeRolls(rolls, "c1", new RollsRequest(2, "Mageblood")).Error);
+        Assert.Equal(ServerAccess.CheckFailed, (await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(3, "Mageblood", []), default)).Message);
+        Assert.Empty(host.Ran);
+        Assert.NotEmpty(logged);
+    }
+
     [Fact]
     public async Task The_enabled_setting_off_refuses_every_request_with_a_message()
     {
