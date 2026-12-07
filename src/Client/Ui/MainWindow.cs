@@ -20,7 +20,10 @@ public sealed class MainWindow : IDisposable
     private readonly IDisposable? _mouse;
     private readonly (float X, float Y)? _startAt;
     private volatile WindowDrag? _drag; // set on the game thread, read by the input handler
-    private (float X, float Y) _layoutOrigin;
+    private (float X, float Y) _layoutOrigin; // where the layout puts the window (SetPosition moves it from there)
+    private (float X, float Y) _offset; // last SetPosition
+    private (float X, float Y, float Width, float Height) _screen;
+    private volatile bool _interactive; // live and shown this frame: set on the game thread, read by the input handler
     private volatile float _uiPerPixel;
     private volatile bool _disposed;
 
@@ -133,9 +136,11 @@ public sealed class MainWindow : IDisposable
         {
             (float X, float Y) kept = drag.Clamp(at.X, at.Y);
             drag = new WindowDrag(kept, (rect.Width, rect.Height), title, screen);
-            _window.SetPosition(kept.X - rect.X, kept.Y - rect.Y);
+            _offset = (kept.X - rect.X, kept.Y - rect.Y);
+            _window.SetPosition(_offset.X, _offset.Y);
         }
         _layoutOrigin = (rect.X, rect.Y);
+        _screen = screen;
         return drag;
     }
 
@@ -149,8 +154,18 @@ public sealed class MainWindow : IDisposable
         }
         if (Screen() is not { } screen) return;
         UiRect rect = _window.Rect;
+        // Another resolution or UI scale moves the spot the layout centres the window on: read it again from where the
+        // window stands now (the last move was frames ago; the rect may lag a move made this frame).
+        if (screen != _screen)
+        {
+            _screen = screen;
+            _layoutOrigin = (rect.X - _offset.X, rect.Y - _offset.Y);
+        }
         if (_drag.TakeMove((rect.Width, rect.Height), screen, out (float X, float Y) at))
-            _window.SetPosition(at.X - _layoutOrigin.X, at.Y - _layoutOrigin.Y);
+        {
+            _offset = (at.X - _layoutOrigin.X, at.Y - _layoutOrigin.Y);
+            _window.SetPosition(_offset.X, _offset.Y);
+        }
     }
 
     // The HUD's rect is the whole screen in UI units.
@@ -168,6 +183,8 @@ public sealed class MainWindow : IDisposable
     private void OnMouse(MouseEventArgs e)
     {
         if (_disposed || _drag is not { } drag) return;
+        // Presses only while the window is live (not while loading or after the game freed it); a release always counts.
+        if (e.Kind == InputEventKind.Down && !_interactive) return;
         float scale = _uiPerPixel;
         switch (e.Kind)
         {
@@ -199,6 +216,13 @@ public sealed class MainWindow : IDisposable
 
     /// <summary>Where the window's root stands this frame; <see cref="PanelHost.Mount.Gone"/> out of the game.</summary>
     public PanelHost.Mount CheckMount()
+    {
+        PanelHost.Mount mount = FindMount();
+        _interactive = mount == PanelHost.Mount.Live && !_disposed;
+        return mount;
+    }
+
+    private PanelHost.Mount FindMount()
     {
         if (!_context.Game.Screens.IsInGame) return PanelHost.Mount.Gone;
         try
