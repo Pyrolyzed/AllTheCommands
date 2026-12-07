@@ -41,9 +41,9 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _gatewayHost = LocalExileGatewayHost.Create(mod, builder =>
         {
             builder
-                .WithBridgeOptions(new ClientBridgeOptions
+                // LECE's defaults (its ServerVersion follows the build it supports) with our ruleset and channel.
+                .WithBridgeOptions(new LocalExileGatewayHostOptions().BridgeOptions with
                 {
-                    ServerVersion = "LocalExile-3.29.3c",
                     HostRulesetId = IRulesetRegistry.DefaultHostChannelRulesetId,
                     DefaultChannel = AllTheCommandsProtocol.ChannelName,
                 })
