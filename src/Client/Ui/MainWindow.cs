@@ -11,6 +11,7 @@ namespace DualMod.AllTheCommands.Client.Ui;
 public sealed class MainWindow : IDisposable
 {
     private readonly IClientContext _context;
+    private readonly IUiControl _host;
     private readonly IUiWindow _window;
     private readonly List<ITabPage> _pages = [];
     private readonly ITabContainer? _tabs;
@@ -20,13 +21,24 @@ public sealed class MainWindow : IDisposable
 
     public event Action? Closed;
 
-    public MainWindow(IClientContext context, IEnumerable<Func<MainWindow, ITabPage>> pageFactories)
+    /// <param name="host">The game's UI root (see <see cref="PanelHost"/>); the window is created inside it.</param>
+    public MainWindow(IClientContext context, IUiControl host, IEnumerable<Func<MainWindow, ITabPage>> pageFactories)
     {
         ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(pageFactories);
         _context = context;
+        _host = host;
 
-        _window = context.Game.Ui.Load(AllTheCommandsProtocol.PanelUiPath, AllTheCommandsProtocol.PanelWindowId);
+        // A second Panel.ui under the same parent makes the game delete every sibling (the whole HUD); see PanelHost.
+        int leftovers = PanelHost.RemoveLeftovers(host, AllTheCommandsProtocol.PanelWindowId);
+        if (leftovers > 0)
+            context.Logger.Warn($"Removed {leftovers} leftover '{AllTheCommandsProtocol.PanelWindowId}' control(s) before opening the window.");
+
+        // No window id: an id would register the window globally and the next open would "replace" (touch) this one.
+        _window = context.Game.Ui.CreateWindowInto(host, AllTheCommandsProtocol.PanelUiPath, null);
+        if (_window.NativeHandle == nint.Zero)
+            throw new InvalidOperationException("The game did not create the window.");
         _window.Closed += OnWindowClosed;
         _status = _window.Find<ILabel>("status_label");
         PanelTooltip.Bind(_window);
@@ -79,10 +91,39 @@ public sealed class MainWindow : IDisposable
     public void Close()
     {
         if (_disposed) return;
+        if (_window.IsOpen && !IsAttached())
+        {
+            Abandon();
+            return;
+        }
         if (_window.IsOpen)
             _window.Close();
         else
             OnWindowClosed();
+    }
+
+    private bool IsAttached()
+    {
+        try { return PanelHost.IsAttached(_host, _window.NativeHandle); }
+        catch (Exception ex)
+        {
+            _context.Logger.Warn($"Could not check the window's parent: {ex.Message}");
+            return false;
+        }
+    }
+
+    // The game already freed the window (its parent was rebuilt), so destroying it would touch freed memory.
+    // shortcut: the tab pages stay subscribed to protocol events until unload; add a detach-only path to ITabPage if this
+    // ever shows up in logs.
+    private void Abandon()
+    {
+        _context.Logger.Warn("The window was no longer attached to the game UI; dropping it without destroying it.");
+        _disposed = true;
+        _window.Closed -= OnWindowClosed;
+        if (_tabs is not null)
+            _tabs.ActiveTabChanged -= OnActiveTabChanged;
+        _pages.Clear();
+        Closed?.Invoke();
     }
 
     private void OnActiveTabChanged(int index)
@@ -101,6 +142,11 @@ public sealed class MainWindow : IDisposable
     public void Dispose()
     {
         if (_disposed) return;
+        if (_window.IsOpen && !IsAttached())
+        {
+            Abandon();
+            return;
+        }
         _disposed = true;
         _window.Closed -= OnWindowClosed;
         if (_tabs is not null)

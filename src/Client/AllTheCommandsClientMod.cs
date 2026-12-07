@@ -95,10 +95,18 @@ public sealed class AllTheCommandsClientMod : IClientMod
             return;
         }
 
+        IUiControl? host = context.Game.Screens.IsInGame
+            ? PanelHost.FindRoot(context.Game.Screens.GetPanelControl(GamePanel.Hud))
+            : null;
+        if (host is null)
+        {
+            context.Game.Toasts.Show("All The Commands", "The window opens in game, once the HUD is up.", ToastSeverity.Warning);
+            return;
+        }
+
         try
         {
-            RefreshCapturedUiRoot(context);
-            OpenMainWindow(context, client, foulborn);
+            OpenMainWindow(context, host, client, foulborn);
         }
         catch (Exception ex)
         {
@@ -108,33 +116,11 @@ public sealed class AllTheCommandsClientMod : IClientMod
         }
     });
 
-    /// <summary>
-    /// LECE puts a loaded window under the UI root it captured last, and captures the root again only while a layout
-    /// loads, walking up from the new control. The game also loads layouts in detached trees, which leaves a root that
-    /// is not drawn: the first open after login landed there, "open" but unseen, so the next F8 closed it and only the
-    /// third showed it. Loading a tiny throwaway layout first makes LECE capture the live root, so the window that
-    /// follows goes under it.
-    /// </summary>
-    private static void RefreshCapturedUiRoot(IClientContext context)
+    // The window goes into the game's real UI root (PanelHost) instead of LECE's captured root, which can be a detached
+    // or transient tree; that also covers what the old root-refresh probe (a throwaway top-level Load) worked around.
+    private void OpenMainWindow(IClientContext context, IUiControl host, CommandClient client, FoulbornClient foulborn)
     {
-        const string probeId = "atc_root_probe";
-        try
-        {
-            context.Game.Ui.Load(AllTheCommandsProtocol.ListRowUiPath, probeId);
-        }
-        catch (Exception ex)
-        {
-            context.Logger.Warn($"Could not refresh the UI root before opening the window: {ex.Message}");
-        }
-        finally
-        {
-            context.Game.Ui.CloseWindow(probeId);
-        }
-    }
-
-    private void OpenMainWindow(IClientContext context, CommandClient client, FoulbornClient foulborn)
-    {
-        var window = new MainWindow(context, TabFactories(context, client, foulborn));
+        var window = new MainWindow(context, host, TabFactories(context, client, foulborn));
         window.Closed += () =>
         {
             if (!ReferenceEquals(_window, window)) return;
@@ -155,6 +141,13 @@ public sealed class AllTheCommandsClientMod : IClientMod
     {
         if (_unloading) return;
         _probe?.OnFrame();
+        // Leaving the game (character select, login) tears the HUD down; close while the window is still attached.
+        // Before Dropdowns.OnFrame, which reads the window's combo boxes.
+        if (_window is not null && _context is { } context && !context.Game.Screens.IsInGame)
+        {
+            CloseWindow();
+            return;
+        }
         Dropdowns.OnFrame();
         _window?.OnFrame(deltaSeconds);
     }
