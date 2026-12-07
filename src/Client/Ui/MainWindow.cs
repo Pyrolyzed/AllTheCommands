@@ -39,32 +39,40 @@ public sealed class MainWindow : IDisposable
         _window = context.Game.Ui.CreateWindowInto(host, AllTheCommandsProtocol.PanelUiPath, null);
         if (_window.NativeHandle == nint.Zero)
             throw new InvalidOperationException("The game did not create the window.");
-        _window.Closed += OnWindowClosed;
-        _status = _window.Find<ILabel>("status_label");
-        PanelTooltip.Bind(_window);
         _statusTips = new CutTextTips();
-
-        if (_window.Find<IButton>("close_button") is { } close)
-            close.Clicked += Close;
-
-        IUiControl tabsHost = _window.Require<IUiControl>("tabs_host");
-        _tabs = context.Game.Ui.CreateTabContainer(tabsHost, "atc_tabs");
-        _tabs.SetPosition(6f, 6f);
-        _tabs.SetSize(tabsHost.Rect.Width - 12f, tabsHost.Rect.Height - 12f);
-
-        foreach (Func<MainWindow, ITabPage> factory in pageFactories)
+        try
         {
-            ITabPage page = factory(this);
-            _pages.Add(page);
-            IUiControl content = _tabs.AddTab(page.Title);
-            page.Build(content);
+            _window.Closed += OnWindowClosed;
+            _status = _window.Find<ILabel>("status_label");
+            PanelTooltip.Bind(_window);
+
+            if (_window.Find<IButton>("close_button") is { } close)
+                close.Clicked += Close;
+
+            IUiControl tabsHost = _window.Require<IUiControl>("tabs_host");
+            _tabs = context.Game.Ui.CreateTabContainer(tabsHost, "atc_tabs");
+            _tabs.SetPosition(6f, 6f);
+            _tabs.SetSize(tabsHost.Rect.Width - 12f, tabsHost.Rect.Height - 12f);
+
+            foreach (Func<MainWindow, ITabPage> factory in pageFactories)
+            {
+                ITabPage page = factory(this);
+                _pages.Add(page);
+                IUiControl content = _tabs.AddTab(page.Title);
+                page.Build(content);
+            }
+
+            _tabs.ActiveTabChanged += OnActiveTabChanged;
+            if (_pages.Count > 0)
+            {
+                _tabs.SelectTab(0);
+                _pages[0].OnShown();
+            }
         }
-
-        _tabs.ActiveTabChanged += OnActiveTabChanged;
-        if (_pages.Count > 0)
+        catch
         {
-            _tabs.SelectTab(0);
-            _pages[0].OnShown();
+            Dispose(); // a half-built window would stay on screen until the next open removed it
+            throw;
         }
     }
 
