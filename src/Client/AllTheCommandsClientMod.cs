@@ -18,7 +18,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private CommandClient? _client;
     private FoulbornClient? _foulborn;
     private MainWindow? _window;
+#if DEBUG
     private UiProbe? _probe;
+#endif
     private bool _unloading;
 
     private IEnumerable<Func<MainWindow, ITabPage>> TabFactories(IClientContext context, CommandClient client, FoulbornClient foulborn) =>
@@ -64,7 +66,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
         TextBoxText.Initialize(context);
         Dropdowns.Initialize(context);
         PanelTooltip.Initialize(context);
+#if DEBUG
         _probe = UiProbe.CreateIfEnabled(context);
+#endif
         ExternalTabs.PublishHost(ShowExternalStatus);
         context.Game.Frame += OnFrame;
         context.Logger.Info("Loaded all-the-commands client module.");
@@ -77,6 +81,10 @@ public sealed class AllTheCommandsClientMod : IClientMod
         if (_context is { } context)
             context.Game.Frame -= OnFrame;
         CloseWindow();
+#if DEBUG
+        _probe?.Dispose();
+        _probe = null;
+#endif
         Dropdowns.Shutdown();
         PanelTooltip.Shutdown();
         _client = null;
@@ -140,7 +148,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private void OnFrame(float deltaSeconds)
     {
         if (_unloading) return;
+#if DEBUG
         _probe?.OnFrame();
+#endif
         // Leaving the game (character select, login) frees the game UI the window is mounted in, and a rebuilt UI hangs
         // the HUD under a new root; either way drop the window without touching it: a parent check would read freed
         // memory and could pass. Without a HUD (loading) leave the window alone until it is back. All of this before
