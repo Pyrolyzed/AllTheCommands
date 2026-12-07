@@ -1,4 +1,4 @@
-﻿using DualMod.AllTheCommands.Client.Ui;
+using DualMod.AllTheCommands.Client.Ui;
 using Xunit;
 
 namespace AllTheCommands.Client.Tests;

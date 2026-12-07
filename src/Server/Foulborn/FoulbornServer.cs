@@ -287,13 +287,13 @@ public sealed class FoulbornServer : IDisposable
         }
     }
 
-    /// <summary>Modifiers whose id, name or wording contains the query, of one side ("prefix", "suffix") and tag.</summary>
     /// <summary>The request's exclusions, at most <see cref="FoulbornProtocol.MaxExcluded"/> of each: an item never has more
     /// modifiers (or families) than that, so a longer list only costs the server time.</summary>
     public static (HashSet<string> Ids, HashSet<int> Families) Excluded(FbModsRequest request) =>
         ((request.ExcludeIds ?? []).Take(FoulbornProtocol.MaxExcluded).ToHashSet(StringComparer.Ordinal),
          (request.ExcludeFamilies ?? []).Take(FoulbornProtocol.MaxExcluded).ToHashSet());
 
+    /// <summary>Modifiers whose id, name or wording contains the query, of one side ("prefix", "suffix") and tag.</summary>
     public static List<FbModInfo> FilterMods(IEnumerable<FbModInfo> pool, string? query, string? side, string? tag)
     {
         query = (query ?? string.Empty).Trim();

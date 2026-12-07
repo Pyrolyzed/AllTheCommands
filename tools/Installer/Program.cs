@@ -16,6 +16,7 @@ if (args.Length < 2)
 string packageDir = Path.GetFullPath(args[0]);
 string root = Path.GetFullPath(args[1]);
 bool auditOnly = args.Contains("--audit-only");
+// An audit installs nothing: it checks the package as an allowed install would see it.
 bool allowRaw = args.Contains("--allow-raw-access") || auditOnly || AskRawAccess();
 
 var installer = new WaypointModInstaller();
