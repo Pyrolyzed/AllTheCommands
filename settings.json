@@ -5,7 +5,7 @@
       "type": "bool",
       "default": true,
       "label": "Enable All The Commands",
-      "description": "Enables All The Commands client and server features."
+      "description": "Off: the server refuses every request of the window (commands, values, Item Creator, unique rolls) and says so in the window."
     },
     "freeMode": {
       "type": "bool",

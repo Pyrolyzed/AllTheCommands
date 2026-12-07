@@ -23,7 +23,7 @@ public sealed class ServerModTests
         public bool HasItem { get; set; } = true;
         public bool Throws { get; set; }
 
-﻿        // The Gateway's own, the modules' (Atlas) and the mods' (gm-commands, this mod), with one name registered twice.
+        // The Gateway's own, the modules' (Atlas) and the mods' (gm-commands, this mod), with one name registered twice.
         public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) =>
             Throws ? throw new InvalidOperationException("broken")
             : InGame
@@ -235,5 +235,25 @@ public sealed class ServerModTests
         Assert.False(catalog.Available);
         Assert.Equal("The server could not list the commands.", catalog.Error);
         Assert.Empty(mod.BuildValues("c1", new ValuesRequest(3, "item", "", 10)).Values);
+    }
+    [Fact]
+    public async Task The_enabled_setting_off_refuses_every_request_with_a_message()
+    {
+        var host = new FakeHost();
+        var mod = new AllTheCommandsServerMod(new ClientBridgeHost(new NullSink()), host, access: new ServerAccess(host, enabled: false));
+        var rolls = new FakeRolls();
+        const string off = "All The Commands is turned off on this server (setting enabled).";
+
+        CatalogResponse catalog = mod.BuildCatalog("c1", 1);
+        Assert.False(catalog.Available);
+        Assert.Equal(off, catalog.Error);
+        Assert.Empty(mod.BuildValues("c1", new ValuesRequest(2, "item", "", 10)).Values);
+        Assert.Equal(off, mod.DescribeRolls(rolls, "c1", new RollsRequest(3, "Mageblood")).Error);
+        Assert.Equal(off, (await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(4, "Mageblood", []), default)).Message);
+        ExecuteResponse run = await mod.ExecuteAsync("c1", new ExecuteRequest(5, "heal", ""), default);
+        Assert.False(run.Success);
+        Assert.Equal(off, run.Message);
+        Assert.Empty(host.Ran);
+        Assert.Equal(0, rolls.Built);
     }
 }

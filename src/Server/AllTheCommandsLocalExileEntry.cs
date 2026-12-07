@@ -54,8 +54,16 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
                 builder.WithAdapter(adapter);
         });
 
+        // settings.json: enabled off refuses every request with a message (the handlers stay attached so the window says
+        // why instead of timing out); free mode (no game rules) only when the server's owner turned it on.
+        Settings settings = new(Enabled: true, FreeMode: false);
+        try { settings = mod.Settings<Settings>(); }
+        catch (Exception ex) { mod.Log($"[all-the-commands] settings unreadable, using enabled on, free mode off: {ex.Message}"); }
+        bool allowFree = settings.FreeMode;
+
         var commandHost = new GatewayCommandHost(_gatewayHost);
-        _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, commandHost, mod.Log);
+        var access = new ServerAccess(commandHost, settings.Enabled);
+        _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, commandHost, mod.Log, access);
         _serverMod.Attach();
 
         // This mod's own chat commands, listed in the window with every other (VoidstonesGatewayCommand.cs, AtlasAllGatewayCommand.cs).
@@ -63,25 +71,22 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id);
 
         // The Foulborn Creator tab (FoulbornGatewayHost.cs): the item data and the item itself come from the live Gateway.
-        // Free mode (no game rules) only when the server's owner turned it on.
-        bool allowFree = false;
-        try { allowFree = mod.Settings<Settings>().FreeMode; }
-        catch (Exception ex) { mod.Log($"[all-the-commands] settings unreadable, free mode stays off: {ex.Message}"); }
         LocalExileGatewayHost host = _gatewayHost;
         _foulborn = new FoulbornServer(_gatewayHost.Bridge, new FoulbornGatewayHost(
             connectionId => host.TryGetPlayer(connectionId, out object? obj) && obj is Player p && !p.Closed ? p : null,
-            mod.Log), new ServerAccess(commandHost), allowFree, mod.Log);
+            mod.Log), access, allowFree, mod.Log);
         _foulborn.Attach();
 
         // The unique roll editor (UniqueRollsGatewayHost.cs), on the GM Commands channel.
         _serverMod.AttachRolls(new UniqueRollsGatewayHost(
             connectionId => host.TryGetPlayer(connectionId, out object? obj) && obj is Player p && !p.Closed ? p : null,
             mod.Log));
-        mod.Log($"Loaded 'all-the-commands' (GM Commands window bridge, Item Creator, free mode {(allowFree ? "on" : "off")}).");
+        mod.Log($"Loaded 'all-the-commands' (GM Commands window bridge, Item Creator, free mode {(allowFree ? "on" : "off")})" +
+            (settings.Enabled ? "." : "; turned off by its enabled setting: every request is refused."));
     }
 
     /// <summary>settings.json, as LocalExile binds it.</summary>
-    private sealed record Settings(bool FreeMode);
+    private sealed record Settings(bool Enabled, bool FreeMode);
 
     public void Dispose()
     {

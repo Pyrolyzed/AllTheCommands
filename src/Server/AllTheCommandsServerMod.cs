@@ -19,13 +19,13 @@ public sealed class AllTheCommandsServerMod : IDisposable
     private readonly List<IDisposable> _subscriptions = [];
     private readonly ConcurrentDictionary<string, byte> _running = new(StringComparer.Ordinal);
 
-    public AllTheCommandsServerMod(ClientBridgeHost bridge, ICommandHost host, Action<string>? log = null)
+    public AllTheCommandsServerMod(ClientBridgeHost bridge, ICommandHost host, Action<string>? log = null, ServerAccess? access = null)
     {
         ArgumentNullException.ThrowIfNull(bridge);
         ArgumentNullException.ThrowIfNull(host);
         _bridge = bridge;
         _host = host;
-        _access = new ServerAccess(host);
+        _access = access ?? new ServerAccess(host);
         _log = log ?? (_ => { });
     }
 
@@ -81,7 +81,9 @@ public sealed class AllTheCommandsServerMod : IDisposable
 
     public CatalogResponse BuildCatalog(string connectionId, int requestId)
     {
-﻿        try
+        if (_access.Off is { } off)
+            return new CatalogResponse(requestId, false, off, []);
+        try
         {
             var (commands, error) = OfferedCommands(connectionId);
             return commands is null
@@ -153,6 +155,8 @@ public sealed class AllTheCommandsServerMod : IDisposable
         if (arguments.Any(c => c is '\r' or '\n'))
             return Fail("The arguments cannot span several lines.");
 
+        if (_access.Off is { } off)
+            return Fail(off);
         // Only the commands the window offers, which are the player's own chat commands: nothing chat could not run.
         var (commands, error) = OfferedCommands(connectionId);
         if (commands is null)
