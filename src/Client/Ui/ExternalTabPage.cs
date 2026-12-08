@@ -14,11 +14,13 @@ public sealed class ExternalTabPage(
 {
     private bool _failed;
     private bool _disposed;
+    private bool _built;
 
     public string Title => tab.Title;
 
     public void Build(IUiControl page)
     {
+        _built = true;
         try { tab.Build(page); }
         catch (Exception ex)
         {
@@ -41,6 +43,7 @@ public sealed class ExternalTabPage(
     {
         if (_disposed) return;
         _disposed = true;
+        if (!_built) return; // never selected, so never built: nothing of it to close
         try { tab.Closed(); }
         catch (Exception ex) { warn($"Tab from '{modId}' failed on close: {ex.Message}"); }
     }
