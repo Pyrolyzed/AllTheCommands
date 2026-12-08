@@ -82,6 +82,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _probe = UiProbe.CreateIfEnabled(context);
 #endif
         ExternalTabs.PublishHost(ShowExternalStatus);
+        // An area change closes the window, as it closes the game's own panels.
+        context.Game.Lifecycle.AreaLeft += OnAreaChanged;
+        context.Game.Lifecycle.AreaEntered += OnAreaChanged;
         context.Game.Frame += OnFrame;
         context.Logger.Info("Loaded all-the-commands client module.");
     }
@@ -91,7 +94,11 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _unloading = true;
         ExternalTabs.WithdrawHost();
         if (_context is { } context)
+        {
             context.Game.Frame -= OnFrame;
+            context.Game.Lifecycle.AreaLeft -= OnAreaChanged;
+            context.Game.Lifecycle.AreaEntered -= OnAreaChanged;
+        }
         CloseWindow();
         _slotTip?.Dispose();
         _slotTip = null;
@@ -164,6 +171,12 @@ public sealed class AllTheCommandsClientMod : IClientMod
         if (!_unloading)
             _window?.SetStatus(text);
     }));
+
+    private void OnAreaChanged<T>(T _) => OnGameThread(() =>
+    {
+        if (!_unloading && _window is not null)
+            CloseWindow(); // during the load (no HUD) it waits for the next frame that can tell
+    });
 
     private void OnFrame(float deltaSeconds)
     {
