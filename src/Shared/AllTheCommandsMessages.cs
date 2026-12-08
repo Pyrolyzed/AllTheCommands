@@ -22,7 +22,8 @@ public static class AllTheCommandsProtocol
     public const string RadiusJewelKind = "radius_jewel";
     public const string TimelessConquerorKind = "timeless_conqueror";
     public const string PanelWindowId = "all_the_commands_panel";
-    public const string SlotButtonId = "all-the-commands.panel";
+    /// <summary>The HUD menu row's id (unique within this mod).</summary>
+    public const string MenuEntryId = "panel";
     public const string ToggleKeybindId = "all-the-commands.toggle_panel";
 
     /// <summary>This mod's own command that puts the Atlas Voidstones into the inventory (no server command does).</summary>

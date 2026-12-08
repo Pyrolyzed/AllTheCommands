@@ -656,6 +656,11 @@ public static class CommandCatalog
             .OrderBy(e => CategoryIndex(e.Category))
             .ThenBy(e => e.Title, StringComparer.OrdinalIgnoreCase)];
 
+    /// <summary>Whether two server catalogs list the same commands, in the same order, with the same usage and arguments.</summary>
+    public static bool SameCommands(IReadOnlyList<CommandInfo> a, IReadOnlyList<CommandInfo> b) =>
+        a.Count == b.Count && a.Zip(b).All(p => p.First.Name == p.Second.Name && p.First.Usage == p.Second.Usage
+            && p.First.ArgumentKinds.SequenceEqual(p.Second.ArgumentKinds));
+
     public static int CategoryIndex(string category)
     {
         for (int i = 0; i < CategoryOrder.Count; i++)

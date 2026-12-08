@@ -32,7 +32,7 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Where the list is on screen, in the 1600-high virtual UI space, with the pixel-to-UI scale.</summary>
     private sealed record HitArea(float X, float Y, float Width, float Height, float UiPerPixel);
 
-    private sealed record Row(IUiControl Frame, string WindowId, IUiControl? Highlight, IButton? Button, int Entry);
+    private sealed record Row(IUiControl Frame, IUiWindow Window, IUiControl? Highlight, IButton? Button, int Entry);
 
     /// <summary>Indent of the lines after an entry's first, when wrapping.</summary>
     private const string Continuation = "   ";
@@ -53,6 +53,8 @@ public sealed class ScrollingList : IDisposable
     private readonly List<int> _firstLine = [];
     private readonly List<IDisposable> _tooltips = [];
     private readonly List<Row> _rowControls = [];
+    /// <summary>Every visual row of the list; the first <c>_rowControls.Count</c> of them are made.</summary>
+    private readonly List<(ListRow Row, string Text, int Entry)> _lines = [];
     /// <summary>Native handles of the list's own controls, to tell from the game's hover that no dropdown covers it.</summary>
     private readonly HashSet<nint> _owned = [];
     private IReadOnlyList<ListRow> _rows = [];
@@ -64,6 +66,12 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Layout units the content moves per native scroll-offset unit; measured once the list has scrolled.</summary>
     private float _unitsPerOffset = 1f;
     private int _stableFrames;
+    /// <summary>A ScrollTo offset the game's range did not reach yet (it follows new rows a frame or so late), and the
+    /// frames left to wait for it.</summary>
+    private float _pendingScroll;
+    private int _pendingFrames;
+    /// <summary>Rows a pending ScrollTo needs made (through the last one on screen at its target) before its wait counts down.</summary>
+    private int _pendingLines;
     /// <summary>Wheel notches over this list not yet applied (positive scrolls down); written by the input handler.</summary>
     private int _pendingNotches;
     private readonly IDisposable? _wheelSubscription;
@@ -71,6 +79,7 @@ public sealed class ScrollingList : IDisposable
     private volatile HitArea? _hitArea;
     private bool _scaleKnown;
     private bool _probing;
+    private bool _scrollToUnmeasured;
     private bool _warned;
 
     /// <summary>Raised with the clicked row index (never a header).</summary>
@@ -117,7 +126,7 @@ public sealed class ScrollingList : IDisposable
     public int Count => _rows.Count;
 
     /// <summary>Visual rows (an entry wrapped over several rows counts each).</summary>
-    private int LineCount => _rowControls.Count;
+    private int LineCount => _lines.Count;
 
     /// <summary>The lines an entry shows: one, or with <c>wrap</c> as many as its text needs.</summary>
     public static IReadOnlyList<string> Lines(string text, int rowChars, bool wrap)
@@ -133,19 +142,45 @@ public sealed class ScrollingList : IDisposable
         _rows = rows;
         _selected = -1;
 
-        IUiService ui = _context.Game.Ui;
-        float labelWidth = _rowWidth - 10f;
         _firstLine.Clear();
-        var lines = new List<(ListRow Row, string Text, int Entry)>();
+        _lines.Clear();
         for (int e = 0; e < rows.Count; e++)
         {
-            _firstLine.Add(lines.Count);
+            _firstLine.Add(_lines.Count);
             foreach (string text in Lines(rows[e].Text, RowChars, _wrap))
-                lines.Add((rows[e], text, e));
+                _lines.Add((rows[e], text, e));
         }
-        for (int i = 0; i < lines.Count; i++)
+        // Each row is a native window load (about 0.3 ms): the first screens now, the rest over the next frames.
+        BuildLines(FirstBuild);
+
+        // No UpdateContentBounds/SetMaxScrollOffset: up to LECE 1.5 they did nothing natively, and from 1.6.0 they set
+        // the game's scrollbar range and lay the frame out again, which put the list back to the top on every call.
+        // The game keeps the range of the rows itself; SetScrollOffset clamps to it.
+        _scroll.SetScrollOffset(0f);
+        _lastOffset = -1f;
+        _settledTop = 0f;
+        _pendingFrames = 0;
+        _scrollToUnmeasured = false;
+
+        if (selectIndex >= 0 && selectIndex < rows.Count && rows[selectIndex].Selectable)
+            Highlight(selectIndex);
+    }
+
+    /// <summary>Rows made in the frame the list is filled: what shows, plus a wheel notch; the rest follow a frame later.</summary>
+    private int FirstBuild => (int)MathF.Ceiling(_height / Theme.RowHeight) + RowsPerNotch;
+
+    /// <summary>Rows made per later frame until the list is complete.</summary>
+    private const int RowsPerFrame = 24;
+
+    /// <summary>Makes up to <paramref name="count"/> of the rows not made yet.</summary>
+    private void BuildLines(int count)
+    {
+        IUiService ui = _context.Game.Ui;
+        float labelWidth = _rowWidth - 10f;
+        int end = Math.Min(_lines.Count, _rowControls.Count + count);
+        for (int i = _rowControls.Count; i < end; i++)
         {
-            (ListRow row, string text, int index) = lines[i];
+            (ListRow row, string text, int index) = _lines[i];
             int serial = _serial++;
             IUiControl frame = ui.CreateFrame(_scroll.ContentContainer, $"{_idPrefix}_row_{serial}");
             // A Frame made in code is centred in its parent and its position is an offset from there (measured in
@@ -153,8 +188,9 @@ public sealed class ScrollingList : IDisposable
             frame.SetPosition(-(_width - _rowWidth) / 2f, i * Theme.RowHeight - (_height - Theme.RowHeight) / 2f);
             frame.SetSize(_rowWidth, Theme.RowHeight);
 
-            string windowId = $"{_idPrefix}_rowwin_{serial}";
-            IUiWindow window = ui.CreateWindowInto(frame, _rowUi, windowId);
+            // No window id: a registered id outlives a window the game freed (leaving the game), and the next list's row
+            // with the same id would "replace" the freed one.
+            IUiWindow window = ui.CreateWindowInto(frame, _rowUi, null);
             IButton? button = window.Find<IButton>("row_button");
             IUiControl? highlight = window.Find<IUiControl>("row_highlight");
             window.SetSize(_rowWidth, Theme.RowHeight); // the window is the row_root frame
@@ -165,6 +201,7 @@ public sealed class ScrollingList : IDisposable
                 _context.Logger.Warn($"{_rowUi} has no row_button; list rows cannot be clicked.");
             }
             highlight?.SetSize(_rowWidth, Theme.RowHeight - 2f);
+            if (highlight is not null && index == _selected) highlight.Visible = true; // selected before this row was made
             if (window.Find<ILabel>("row_label") is { } label)
             {
                 label.SetSize(labelWidth, Theme.RowHeight);
@@ -179,23 +216,13 @@ public sealed class ScrollingList : IDisposable
                     _tooltips.Add(PanelTooltip.Attach(button, tooltip));
             }
 
-            _rowControls.Add(new Row(frame, windowId, highlight, button, index));
+            _rowControls.Add(new Row(frame, window, highlight, button, index));
             Own(frame);
             Own(window);
             Own(button);
             Own(highlight);
             Own(window.Find<ILabel>("row_label"));
         }
-
-        // No UpdateContentBounds/SetMaxScrollOffset: up to LECE 1.5 they did nothing natively, and from 1.6.0 they set
-        // the game's scrollbar range and lay the frame out again, which put the list back to the top on every call.
-        // The game keeps the range of the rows itself; SetScrollOffset clamps to it.
-        _scroll.SetScrollOffset(0f);
-        _lastOffset = -1f;
-        _settledTop = 0f;
-
-        if (selectIndex >= 0 && selectIndex < rows.Count && rows[selectIndex].Selectable)
-            Highlight(selectIndex);
     }
 
     /// <summary>One line of native state (handles, rects, ranges) for the log, to debug how the list draws.</summary>
@@ -222,8 +249,23 @@ public sealed class ScrollingList : IDisposable
         // Not pushed to the game as its range (see SetRows); only for where the list may settle.
         float maxTop = Math.Max(0f, LineCount * Theme.RowHeight - _height);
 
+        if (_rowControls.Count < _lines.Count)
+            BuildLines(RowsPerFrame);
         UpdateHitArea();
         Dropdowns.CloseIfHovering(_owned);
+
+        if (_pendingFrames > 0)
+        {
+            // Reading MaxScrollOffset refreshes the range SetScrollOffset clamps to.
+            if (PendingScrollReady(_scroll.MaxScrollOffset, _pendingScroll, _rowControls.Count, _pendingLines, ref _pendingFrames))
+            {
+                _pendingFrames = 0;
+                _scroll.SetScrollOffset(_pendingScroll);
+                _lastOffset = _scroll.ScrollOffset;
+                _stableFrames = 0;
+            }
+            return;
+        }
 
         int notches = Interlocked.Exchange(ref _pendingNotches, 0);
         if (notches != 0)
@@ -253,6 +295,13 @@ public sealed class ScrollingList : IDisposable
         {
             _unitsPerOffset = top / offset;
             _scaleKnown = true;
+            if (_scrollToUnmeasured)
+            {
+                // That ScrollTo used the guessed factor; put the row where it asked now that the factor is known.
+                _scrollToUnmeasured = false;
+                MoveTo(_settledTop, offset);
+                return;
+            }
         }
         if (_probing)
         {
@@ -274,6 +323,15 @@ public sealed class ScrollingList : IDisposable
         // A move that was not the wheel (the scrollbar): settle on the nearest row, at least one in its direction.
         MoveTo(RowSnap.Settle(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f), offset);
     }
+
+    /// <summary>
+    /// Whether a pending ScrollTo can be set now: the game's range reaches it, or the rows it shows are made and the
+    /// range still has not caught up after <paramref name="frames"/> more frames. A long list makes
+    /// <see cref="RowsPerFrame"/> rows a frame, so a target past the first few hundred rows waits for them rather than
+    /// a fixed number of frames.
+    /// </summary>
+    public static bool PendingScrollReady(float maxOffset, float pending, int built, int needed, ref int frames) =>
+        maxOffset + 1f >= pending || (built >= needed && --frames <= 0);
 
     private void MoveTo(float top, float currentOffset)
     {
@@ -308,8 +366,16 @@ public sealed class ScrollingList : IDisposable
         float top = _firstLine[index] * Theme.RowHeight;
         if (top < _settledTop || top + Theme.RowHeight > _settledTop + _height)
         {
-            _settledTop = Math.Max(0f, MathF.Floor((top - _height / 3f) / Theme.RowHeight) * Theme.RowHeight);
-            _scroll.SetScrollOffset(_settledTop / _unitsPerOffset);
+            float maxTop = Math.Max(0f, LineCount * Theme.RowHeight - _height);
+            _settledTop = Math.Min(maxTop,
+                Math.Max(0f, MathF.Floor((top - _height / 3f) / Theme.RowHeight) * Theme.RowHeight));
+            // Right after SetRows the game's range is still the old rows': clamped now, so finish it in OnFrame.
+            // Rounded like MoveTo: the game keeps the offset as a whole number.
+            _pendingScroll = MathF.Round(_settledTop / _unitsPerOffset);
+            _pendingFrames = 10;
+            _pendingLines = Math.Min(_lines.Count, (int)MathF.Ceiling((_settledTop + _height) / Theme.RowHeight));
+            _scrollToUnmeasured = !_scaleKnown;
+            _scroll.SetScrollOffset(_pendingScroll);
         }
     }
 
@@ -334,12 +400,16 @@ public sealed class ScrollingList : IDisposable
         foreach (IDisposable tooltip in _tooltips)
             tooltip.Dispose();
         _tooltips.Clear();
-        foreach (Row row in _rowControls)
+        if (!UiTeardown.GameUiFreed)
         {
-            _context.Game.Ui.CloseWindow(row.WindowId);
-            row.Frame.Destroy();
+            foreach (Row row in _rowControls)
+            {
+                row.Window.Close();
+                row.Frame.Destroy();
+            }
         }
         _rowControls.Clear();
+        _lines.Clear();
         _owned.Clear();
         Own(_scroll);
         Own(_scroll.ContentContainer);

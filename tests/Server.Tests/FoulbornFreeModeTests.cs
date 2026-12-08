@@ -86,6 +86,83 @@ public sealed class FoulbornFreeModeTests
             Explicit("Pre1", -FoulbornProtocol.FreeValueLimit)), BaseContext(), Any, out _));
     }
 
+    static readonly FbModInfo Effect = Mod("Eff", 2, 40, ("local_explicit_mod_effect_+%", 10, 20));
+    static readonly FbModInfo PrefixEffect = Mod("PEff", 1, 41, ("local_prefix_mod_effect_+%", 10, 20));
+
+    static FbModInfo? AnyWithEffect(string id) => id == Effect.Id ? Effect : id == PrefixEffect.Id ? PrefixEffect : Any(id);
+
+    // ItemModStats.Scale, the Gateway's increased-effect multiplication of one explicit value (clamped to int).
+    static int Scale(int value, long percent) =>
+        (int)Math.Clamp(Math.Floor((decimal)value * (100 + percent) / 100), int.MinValue, int.MaxValue);
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void One_stat_at_the_free_limit_raised_by_the_most_effect_on_every_stacked_item_fits_an_int(int sign)
+    {
+        // The Gateway raises every explicit by the item's effect stats (ItemModStats.Scale) and sums a stat over the
+        // equipped items' modifiers in int (ItemModStats.Global, unchecked): the limits must keep the widest stack whole.
+        int value = sign * FoulbornProtocol.FreeValueLimit;
+        var full = Free("rare", [Explicit("Eff", FoulbornProtocol.MaxFreeEffectPercent),
+            .. Enumerable.Repeat(Explicit("Suf1", value), FoulbornProtocol.MaxFreeSpecMods - 1)]);
+        var plan = FoulbornRules.CheckFree(full, BaseContext(), AnyWithEffect, out var errors);
+        Assert.Empty(errors);
+        long percent = plan!.Explicits.Where(m => m.Mod == Effect).Sum(m => (long)m.Values[0]);
+        int sum = 0;
+        for (int item = 0; item < FoulbornProtocol.FreeStackedItems; item++)
+            for (int m = 0; m < FoulbornProtocol.MaxFreeSpecMods; m++) // every modifier as wide as the widest, to spare
+                checked { sum += Scale(value, percent); }
+        Assert.Equal((long)value * 2 * FoulbornProtocol.MaxFreeSpecMods * FoulbornProtocol.FreeStackedItems, sum);
+    }
+
+    [Theory]
+    [InlineData("local_item_quality_+")]
+    [InlineData("local_implicit_modifier_magnitudes_doubled")]
+    [InlineData("local_implicit_modifier_magnitudes_tripled")]
+    [InlineData("local_implicit_stat_magnitude_+%")]
+    [InlineData("local_enchant_stat_magnitude_+%")]
+    [InlineData("heist_enchantment_defence_mod_effect_+%")]
+    [InlineData("local_maximum_life_per_2%_quality")]
+    [InlineData("local_attack_speed_+%_per_8%_quality")]
+    public void Free_mode_refuses_stats_that_scale_other_values_or_the_quality(string stat)
+    {
+        var scaling = Mod("Scaling", 2, 50, (stat, 1, 2));
+        var spec = Free("rare", Explicit("Scaling", 1));
+        Assert.Null(FoulbornRules.CheckFree(spec, BaseContext(), id => id == scaling.Id ? scaling : Any(id), out var errors));
+        Assert.Contains(errors, e => e.Contains(stat, StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("local_explicit_mod_effect_+%")]
+    [InlineData("base_maximum_life")]
+    [InlineData("local_quality_does_not_increase_defences")]
+    public void Ordinary_and_effect_stats_are_not_scaling_stats(string stat) =>
+        Assert.False(FoulbornProtocol.IsScalingStat(stat));
+
+    [Fact]
+    public void Free_mode_caps_the_modifier_effect_stats_together()
+    {
+        var over = Free("rare", Explicit("Eff", 60), Explicit("PEff", -41));
+        Assert.Null(FoulbornRules.CheckFree(over, BaseContext(), AnyWithEffect, out var errors));
+        Assert.Contains(errors, e => e.Contains("Modifier effect", StringComparison.Ordinal));
+
+        var fits = Free("rare", Explicit("Eff", 60), Explicit("PEff", -40));
+        Assert.NotNull(FoulbornRules.CheckFree(fits, BaseContext(), AnyWithEffect, out errors));
+        Assert.Empty(errors);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("prefix")]
+    [InlineData(null)]
+    public void Free_mode_refuses_an_unknown_role(string? role)
+    {
+        var spec = Free("rare", new FbModChoice("Suf1", role!, [1]), Explicit("Pre1", 1));
+        Assert.Null(FoulbornRules.CheckFree(spec, BaseContext(), Any, out var errors));
+        Assert.Single(errors);
+        Assert.Contains("unknown role", errors[0]);
+    }
+
     [Fact]
     public void Free_mode_still_needs_known_modifiers_and_one_value_per_stat()
     {

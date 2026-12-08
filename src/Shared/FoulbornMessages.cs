@@ -33,6 +33,9 @@ public static class FoulbornProtocol
     /// <summary>Most modifiers a free-mode spec may name.</summary>
     public const int MaxFreeSpecMods = 64;
 
+    /// <summary>Most modifiers, and most families, a mods request may exclude (each modifier has a few families).</summary>
+    public const int MaxExcluded = MaxFreeSpecMods * 4;
+
     /// <summary>Highest quality free mode gives (the item's quality is one byte).</summary>
     public const int MaxFreeQuality = 255;
 
@@ -42,8 +45,31 @@ public static class FoulbornProtocol
     /// <summary>Longest item code the server parses.</summary>
     public const int MaxCodeLength = 16 * 1024;
 
-    /// <summary>The widest value free mode lets a stat take, on the client and on the server.</summary>
-    public const int FreeValueLimit = 1_000_000_000;
+    /// <summary>The widest value free mode lets a stat take, on the client and on the server: small enough that one stat,
+    /// raised by the item's modifier effect (at most <see cref="MaxFreeEffectPercent"/>, so doubled) and summed over
+    /// <see cref="MaxFreeSpecMods"/> modifiers on each of <see cref="FreeStackedItems"/> items, still fits the Gateway's int
+    /// stat totals (ItemModStats sums them unchecked, so a wider value wraps to a negative stat).</summary>
+    public const int FreeValueLimit = 500_000;
+
+    /// <summary>Most a free-mode item's modifier-effect stats (explicit, prefix, suffix, unveiled "+% effect") may add up
+    /// to, counted without sign: the Gateway multiplies the item's explicit values by (100 + their sum) / 100.</summary>
+    public const int MaxFreeEffectPercent = 100;
+
+    /// <summary>The stats the Gateway reads as the item's modifier effect (ItemModStats.Effect).</summary>
+    public static bool IsEffectStat(string? stat) => stat is "local_explicit_mod_effect_+%" or "local_prefix_mod_effect_+%"
+        or "local_suffix_mod_effect_+%" or "unveiled_mod_effect_+%";
+
+    /// <summary>Stats free mode refuses because the Gateway multiplies other values or the quality by them, unchecked:
+    /// Heist enchant/implicit magnitudes, doubled/tripled implicits, Harvest "per N% quality" stats and added quality.</summary>
+    public static bool IsScalingStat(string? stat) => stat is not null
+        && (stat is "local_item_quality_+" or "local_implicit_modifier_magnitudes_doubled" or "local_implicit_modifier_magnitudes_tripled"
+            || stat.EndsWith("_stat_magnitude_+%", StringComparison.Ordinal)
+            || (stat.StartsWith("heist_enchantment_", StringComparison.Ordinal) && stat.EndsWith("_mod_effect_+%", StringComparison.Ordinal))
+            || (stat.Contains("_per_", StringComparison.Ordinal) && stat.EndsWith("%_quality", StringComparison.Ordinal)));
+
+    /// <summary>How many free-mode items <see cref="FreeValueLimit"/> allows to stack one stat: every equipment slot and
+    /// flask, with room to spare.</summary>
+    public const int FreeStackedItems = 32;
 }
 
 /// <summary>What kind of item the creator starts from.</summary>
@@ -101,6 +127,10 @@ public static class FoulbornRole
 
     /// <summary>The roles whose modifier goes in the item's explicit list.</summary>
     public static bool IsExplicit(string role) => !IsImplicit(role) && role is not (FreeEnchant or FreeScourge);
+
+    /// <summary>Whether <paramref name="role"/> is one of the roles above.</summary>
+    public static bool IsKnown(string? role) => role is OwnImplicit or Original or Mutated or UniqueImplicit or Affix
+        or CorruptedImplicit or EldritchImplicit or FreeImplicit or FreeExplicit or FreeEnchant or FreeScourge;
 }
 
 /// <summary>Which pool an affix query lists.</summary>

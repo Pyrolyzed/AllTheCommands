@@ -1,3 +1,4 @@
+using DualMod.AllTheCommands.Server;
 using DualMod.AllTheCommands.Server.Foulborn;
 using DualMod.AllTheCommands.Shared;
 using LocalExile.Client.ServerBridge;
@@ -13,6 +14,20 @@ public sealed class FoulbornImportTests
         public Task SendPacketAsync(string connectionId, ushort opcode, ReadOnlyMemory<byte> payload, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task SendChatReplyAsync(string connectionId, string text, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
+
+    /// <summary>A player GM Commands is loaded for, with /item and /item_give.</summary>
+    sealed class GmCommands : ICommandHost
+    {
+        public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) =>
+            ([new CommandInfo("item", "/item", []), new CommandInfo("item_give", "/item_give", [])], null);
+
+        public Task<CommandRunResult> RunAsync(string connectionId, string commandLine, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        public IEnumerable<ValueOption>? GetValues(string kind) => null;
+    }
+
+    static readonly ServerAccess GmAccess = new(new GmCommands());
 
     static FbModInfo Mod(string id) => new(id, id, 1, 1, [], [1], [new FbStatRange(id + "_s", 1, 5)], [id], "test", 0);
 
@@ -67,7 +82,7 @@ public sealed class FoulbornImportTests
     public async Task Gems_go_through_the_same_queue_and_wait_for_room()
     {
         var host = new Host(room: 2);
-        var server = new FoulbornServer(new ClientBridgeHost(new NullSink()), host);
+        var server = new FoulbornServer(new ClientBridgeHost(new NullSink()), host, GmAccess, allowFree: true);
         string gem = """ATC:{"gem":"Precision","level":21,"quality":20}""";
         var response = await server.ImportAsync("conn", new FbImportRequest(1, [Code("a"), gem, gem]), CancellationToken.None);
         Assert.Equal(["a", "gem:Precision"], host.Made);
@@ -78,7 +93,7 @@ public sealed class FoulbornImportTests
         Assert.Equal(20, parsed.Quality);
     }
 
-    static FoulbornServer Server(Host host) => new(new ClientBridgeHost(new NullSink()), host);
+    static FoulbornServer Server(Host host) => new(new ClientBridgeHost(new NullSink()), host, GmAccess, allowFree: true);
 
     [Fact]
     public async Task Codes_past_the_per_import_cap_come_back_instead_of_vanishing()
@@ -140,7 +155,7 @@ public sealed class FoulbornImportTests
     public async Task Codes_after_a_full_inventory_come_back_to_try_again()
     {
         var host = new Host(room: 2);
-        var server = new FoulbornServer(new ClientBridgeHost(new NullSink()), host);
+        var server = new FoulbornServer(new ClientBridgeHost(new NullSink()), host, GmAccess, allowFree: true);
         var codes = new[] { Code("a"), Code("missing"), Code("b"), Code("c"), Code("d") };
         var response = await server.ImportAsync("conn", new FbImportRequest(1, codes), CancellationToken.None);
         Assert.Equal(["a", "b"], host.Made);
@@ -149,7 +164,7 @@ public sealed class FoulbornImportTests
         Assert.Equal([Code("c"), Code("d")], response.Remaining);
         Assert.False(response.Busy);
 
-        var again = await new FoulbornServer(new ClientBridgeHost(new NullSink()), new Host(room: 5))
+        var again = await new FoulbornServer(new ClientBridgeHost(new NullSink()), new Host(room: 5), GmAccess, allowFree: true)
             .ImportAsync("conn", new FbImportRequest(2, response.Remaining!), CancellationToken.None);
         Assert.Equal(2, again.Made);
         Assert.Empty(again.Remaining ?? []);

@@ -13,16 +13,18 @@ public sealed class FoulbornClient : IDisposable
     public const float BuildTimeout = 15f;
 
     private readonly IClientContext _context;
+    private readonly ReplyGate? _gate;
     private readonly List<IDisposable> _subscriptions = [];
     private int _nextId;
     private int _classesId = -1, _basesId = -1, _uniquesId = -1, _baseDetailId = -1, _uniqueDetailId = -1, _modsId = -1, _lookupId = -1, _importId = -1, _heldId = -1;
     private int _previewId = -1, _generateId = -1;
     private float _generateElapsed;
 
-    public FoulbornClient(IClientContext context)
+    public FoulbornClient(IClientContext context, ReplyGate? gate = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         _context = context;
+        _gate = gate;
         _subscriptions.Add(context.Net.On<FbClassesResponse>(r => Raise(r.RequestId == _classesId, () => ClassesReceived?.Invoke(r))));
         _subscriptions.Add(context.Net.On<FbBasesResponse>(r => Raise(r.RequestId == _basesId, () => BasesReceived?.Invoke(r))));
         _subscriptions.Add(context.Net.On<FbUniquesResponse>(r => Raise(r.RequestId == _uniquesId, () => UniquesReceived?.Invoke(r))));
@@ -134,8 +136,9 @@ public sealed class FoulbornClient : IDisposable
 
     private void OnGameThread(Action action)
     {
-        if (_context.Scheduler.IsOnGameThread) action();
-        else _context.Scheduler.RunOnGameThread(action);
+        Action deliver = _gate is { } gate ? () => gate.Run(action) : action;
+        if (_context.Scheduler.IsOnGameThread) deliver();
+        else _context.Scheduler.RunOnGameThread(deliver);
     }
 
     public void Dispose()

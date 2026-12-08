@@ -41,9 +41,9 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _gatewayHost = LocalExileGatewayHost.Create(mod, builder =>
         {
             builder
-                .WithBridgeOptions(new ClientBridgeOptions
+                // LECE's defaults (its ServerVersion follows the build it supports) with our ruleset and channel.
+                .WithBridgeOptions(new LocalExileGatewayHostOptions().BridgeOptions with
                 {
-                    ServerVersion = "LocalExile-3.29.3c",
                     HostRulesetId = IRulesetRegistry.DefaultHostChannelRulesetId,
                     DefaultChannel = AllTheCommandsProtocol.ChannelName,
                 })
@@ -54,26 +54,44 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
                 builder.WithAdapter(adapter);
         });
 
-        _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, new GatewayCommandHost(_gatewayHost), mod.Log);
+        // settings.json: enabled off refuses every request with a message (the handlers stay attached so the window says
+        // why instead of timing out); free mode (no game rules) only when the server's owner turned it on.
+        Settings settings = new(Enabled: true, FreeMode: false);
+        try { settings = mod.Settings<Settings>(); }
+        catch (Exception ex) { mod.Log($"[all-the-commands] settings unreadable, using enabled on, free mode off: {ex.Message}"); }
+        bool allowFree = settings.FreeMode;
+
+        var commandHost = new GatewayCommandHost(_gatewayHost);
+        var access = new ServerAccess(commandHost, settings.Enabled, mod.Log);
+        _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, commandHost, mod.Log, access);
         _serverMod.Attach();
 
         // This mod's own chat commands, listed in the window with every other (VoidstonesGatewayCommand.cs, AtlasAllGatewayCommand.cs).
-        _voidstones = VoidstonesGatewayCommand.Register(mod.Manifest.Id);
-        _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id);
+        // Typed or run from the window, they follow the window's rules: only with enabled on, and only for a player whose
+        // chat command table passes ServerAccess (Handler.Voidstones, Handler.AtlasAll).
+        if (settings.Enabled)
+        {
+            _voidstones = VoidstonesGatewayCommand.Register(mod.Manifest.Id, access);
+            _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id, access);
+        }
 
         // The Foulborn Creator tab (FoulbornGatewayHost.cs): the item data and the item itself come from the live Gateway.
         LocalExileGatewayHost host = _gatewayHost;
         _foulborn = new FoulbornServer(_gatewayHost.Bridge, new FoulbornGatewayHost(
             connectionId => host.TryGetPlayer(connectionId, out object? obj) && obj is Player p && !p.Closed ? p : null,
-            mod.Log), mod.Log);
+            mod.Log), access, allowFree, mod.Log);
         _foulborn.Attach();
 
         // The unique roll editor (UniqueRollsGatewayHost.cs), on the GM Commands channel.
         _serverMod.AttachRolls(new UniqueRollsGatewayHost(
             connectionId => host.TryGetPlayer(connectionId, out object? obj) && obj is Player p && !p.Closed ? p : null,
             mod.Log));
-        mod.Log("Loaded 'all-the-commands' (GM Commands window bridge, Item Creator).");
+        mod.Log($"Loaded 'all-the-commands' (GM Commands window bridge, Item Creator, free mode {(allowFree ? "on" : "off")})" +
+            (settings.Enabled ? "." : "; turned off by its enabled setting: every request is refused."));
     }
+
+    /// <summary>settings.json, as LocalExile binds it.</summary>
+    private sealed record Settings(bool Enabled, bool FreeMode);
 
     public void Dispose()
     {
@@ -115,20 +133,22 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
             if (PlayerOf(connectionId) is not { } player)
                 throw new InvalidOperationException("The character is not in game.");
 
-            // The table a typed command gets, its replies still going to chat, and also collected for the window.
-            ChatCommands typed = Program.Commands(player);
+            // The mods' commands built once on the player's own wire (set when the player came in game), their replies
+            // still going to chat and also collected for the window. Only the window's offered commands get here (ExecuteAsync).
+            ChatCommands wire = (player.Commands ?? Program.Commands(player)).Emptied();
             var replies = new List<string>();
             var capturing = GameEvents.RunCommandsBuilding(player, new ChatCommands
             {
-                Send = typed.Send,
+                Send = wire.Send,
                 Reply = async text =>
                 {
                     lock (replies)
                         replies.AddRange(text.Split('\n').Select(l => l.TrimEnd()).Where(l => l.Length > 0));
-                    await typed.Reply(text);
+                    await wire.Reply(text);
                 },
             });
 
+            // Handlers reply through player.Commands, so it is this table while the command runs.
             player.Commands = capturing;
             bool handled;
             try
@@ -137,9 +157,10 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
             }
             finally
             {
-                // What the next typed command would build anyway: no handler of this run stays reachable.
-                if (!player.Closed)
-                    player.Commands = Program.Commands(player);
+                // Always put back a table with no handlers (as Program.ForgetCommands does), even for a player who left
+                // meanwhile: nothing of this run, or of a mod unloaded during it, stays reachable. Typed commands build
+                // their own table each time.
+                player.Commands = wire;
             }
 
             lock (replies)

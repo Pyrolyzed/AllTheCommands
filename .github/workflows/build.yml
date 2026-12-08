@@ -16,7 +16,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      LECE_VERSION: 1.4.0
+      LECE_VERSION: 1.6.11
       DOTNET_NOLOGO: true
       DOTNET_CLI_TELEMETRY_OPTOUT: true
     steps:

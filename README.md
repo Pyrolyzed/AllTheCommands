@@ -12,14 +12,14 @@ You need LocalExile 0.7.3-beta (Path of Exile client 3.29.3c or 3.29.3d) and, fo
 2. When Waypoint asks, install and enable **LECE** (LocalExile Client Extender) and approve **raw access**. If LECE is off, turn on **Settings → Enable LECE client extender**. Without LECE only the server half runs and no window appears.
 3. Close the game completely and start it again from Waypoint.
 
-In game, a **Commands** button appears in the top-right corner of the HUD, and **F8** opens the window (remappable in `Client/Mods/keybinds.json`). If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`.
+In game, the HUD menu (the menu holding Options and Social) has an **All The Commands** row, and **F8** opens the window. If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`. To use another key, rebind "Toggle All The Commands" in the Pause Menu under Mods, in Options > Input, or in `Client/Mods/keybinds.json`; the menu row and the window's footer show the key bound now. The mod needs LECE 1.6.11 or later (HUD menu entries).
 
 You don't need to copy the `Metadata/UI` files by hand: the installer puts them in `Client/Mods/all-the-commands/`.
 
 ## Requirements (building)
 
 - .NET 10 SDK
-- A clone of [LECE](https://github.com/LocalExile/LocalExile-ClientExtender) next to this repository: `..\LocalExile-ClientExtender`. Pass a different path with `-p:LeceRoot=...`.
+- A clone of [LECE](https://github.com/LocalExile/LocalExile-ClientExtender) 1.6.11 or later next to this repository: `..\LocalExile-ClientExtender`. Pass a different path with `-p:LeceRoot=...`.
 - LocalExile with client 3.29.3c or 3.29.3d and LECE enabled in Waypoint; without it the client does not load the mod's client half.
 
 ## Layout
@@ -38,13 +38,14 @@ scripts/deploy.ps1        build + validation + install
 
 ```powershell
 ./scripts/deploy.ps1 -AuditOnly   # build and validate only, no changes to the game
-./scripts/deploy.ps1              # install into D:\LocalExile-src (the LECE-enabled install) + restart the game
+./scripts/deploy.ps1              # install into D:\LocalExile-src (the LECE-enabled install, asks before granting raw access) + restart its game
 ./scripts/deploy.ps1 -NoRestart   # install without closing the game
+./scripts/deploy.ps1 -AllowRawAccess   # same, without the raw-access question (unattended runs)
 ```
 
 The server reloads the mod by itself (hot reload), so the script only restarts the client (`Game.patched.exe`) with the same `--patching-server` as the running game.
 
-In game, open the window with the **Commands** button (HUD, top-right corner) or the **F8** key. Insert is not used: LECE 1.5.0 reserves it for its own overlay.
+In game, open the window from the HUD menu (**All The Commands** row) or with its key (**F8** unless rebound). Insert is not used: LECE 1.5.0 reserves it for its own overlay.
 
 ## GM Commands tab
 
@@ -64,8 +65,10 @@ In game, open the window with the **Commands** button (HUD, top-right corner) or
 - More pools in the modifier browser: **Essence mods** (the modifier each essence forces on the base's item class, any item level; they count as prefixes and suffixes), **Eldritch implicits** (Searing Exarch and Eater of Worlds, tiers 1-6, one of each, on normal, magic and rare helmets, body armours, gloves and boots) and **Corruption implicits** (the base's Vaal implicits at the item level, up to 2, only while the item is corrupted). The item keeps its own implicits next to them.
 - A text cut to fit its place shows in full when hovered.
 - Item level, quality, rarity, corruption and a Volatile Vaal toggle; presets can be saved and loaded.
-- **Free mode** (the **Free: off/ON** button, off by default) is for testing and theorycrafting items the game's rules would refuse. It adds **ALL mods** pools (every modifier of the game data, as an explicit, an implicit or an enchantment, Foulborn ones included, and the scourge modifiers as scourge: LocalExile has no Blacksmith's Anvil) and lifts the limits on how many modifiers, families, duplicates and values. The item's own modifiers can be removed, any explicit can be fractured, quality goes up to 255, a base can be made unique, and the **Vestigial** and **Foulborn** flags are set by hand. The server still checks that the item and every modifier exist. With free mode off nothing changes.
+- **Free mode** (the **Free: off/ON** button, off by default) is for testing and theorycrafting items the game's rules would refuse. It adds **ALL mods** pools (every modifier of the game data, as an explicit, an implicit or an enchantment, Foulborn ones included, and the scourge modifiers as scourge: LocalExile has no Blacksmith's Anvil) and lifts the limits on how many modifiers, families, duplicates and values. The item's own modifiers can be removed, any explicit can be fractured, quality goes up to 255, a base can be made unique, and the **Vestigial** and **Foulborn** flags are set by hand. The server still checks that the item and every modifier exist, and keeps each value within ±500,000 and the item's modifier-effect stats (explicit, prefix, suffix, unveiled) to 100% together, so stats summed over many items cannot overflow. The server only builds free-mode items, item codes included, when its **Allow Item Creator free mode** setting (`freeMode`, off by default) is on. With free mode off nothing changes.
+- The window does only what the player could type in chat: each server request needs a chat command in the player's own table (`src/Server/ServerAccess.cs`, one table for every request). Making items and reading the Item Creator's and unique rolls' data need `/item`; free-mode items and item codes need `/item_give`; the command list and values need only to be in game, and a command runs only if it is in the player's table. This mod's own chat commands, `/voidstones` and `/atlas_all`, typed or run from the window, also need `/item`. A request without an entry, or a table the server cannot build, is refused.
 - **Item codes** (free mode): **Export** copies the item as a text code (`ATC:{json}`: the unique or base, rarity, level, quality, flags, states, sockets and every enchantment, implicit and explicit by its Mods.dat id and values). **Import** reads one code onto the item, or many (one per line, for example a whole character) straight into the inventory; gem codes (`{"gem":"Precision","level":21,"quality":20}`) and plain items work too, and slash commands pasted with them are listed first and run, after the items, only once Import is clicked again (**Confirm**). Items that do not fit wait for the next Import. With nothing usable on the clipboard, Import reads `import.txt` next to the presets (`%LOCALAPPDATA%\LocalExile\all-the-commands\`). **Edit** loads the item held on the cursor; Generate then replaces it (only after the new item is in the inventory, starting from the held item so that everything a code does not carry is kept, such as scourge modifiers, the defence roll, a catalyst quality or socketed gems; the preview lists what is kept). An item with a modifier that has no Mods.dat id cannot be edited, and sockets are limited to what the base holds.
+- The server's **Enable All The Commands** setting (`enabled`) off makes the server refuse every request of the window; the window shows why.
 - The server checks every item against LocalExile's data and rules and builds it with the game's own code, so the preview and the generated item are the same.
 
 ## Adding a tab
@@ -80,7 +83,7 @@ Another client mod can add its own tab to the window without referencing this mo
 - Entry `"tabs"` is a `ConcurrentDictionary<string, object>` from your mod id to `(string Title, Action<IUiControl> Build, Action Shown, Action<float> Frame, Action Closed)`. Add it in `Load`, remove it in `Unload`.
 - Entry `"host"` is an `Action<string>` that shows a line in the window's footer. It is there while All The Commands is loaded.
 
-The window reads the tabs each time it opens and puts them after its own, ordered by mod id. `Build` gets the tab's content container; `Shown` runs when the tab is selected, `Frame` once per game frame while the window is open, and `Closed` when the window closes. If a call throws, the error is logged, the tab shows "This tab failed: …" and the rest of the window keeps working. Put `"all-the-commands"` in your `nativeClient.depends` so your mod loads after this one.
+The window reads the tabs each time it opens and puts them after its own, ordered by mod id. `Build` gets the tab's content container the first time the tab is selected (so a window opens without building every tab); `Shown` runs when the tab is selected, `Frame` once per game frame while the window is open and the tab has been built, and `Closed` when the window closes (only for a tab that was built). If a call throws, the error is logged, the tab shows "This tab failed: …" and the rest of the window keeps working. Put `"all-the-commands"` in your `nativeClient.depends` so your mod loads after this one.
 
 ## Debugging .ui files
 

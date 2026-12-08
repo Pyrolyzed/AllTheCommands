@@ -1,3 +1,4 @@
+#if DEBUG
 using DualMod.AllTheCommands.Shared;
 using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
@@ -8,6 +9,7 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// Debug aid, active only when the ATC_UI_PROBE environment variable is set: once the game's UI root exists (the login
 /// screen is enough), loads every Metadata/UI/Mods/all-the-commands/probe/*.ui into a hidden frame and logs which ones
 /// the game's .ui parser accepts, so a broken layout fragment can be found without anyone opening the window.
+/// Debug builds only: release packages never read the variable.
 /// </summary>
 internal sealed class UiProbe
 {
@@ -19,6 +21,7 @@ internal sealed class UiProbe
     private bool _done;
     private (ScrollingList List, ILabel Plain, IUiControl Frame)? _pending;
     private int _pendingFrames;
+    private IUiControl? _typingHost;
 
     private UiProbe(IClientContext context, string[] names)
     {
@@ -110,6 +113,7 @@ internal sealed class UiProbe
                     string id = b.Id;
                     b.Box.TextChanged += t => _context.Logger.Info($"[probe] typing {id} changed='{t}'");
                 }
+                _typingHost = typingHost;
                 _typing = boxes;
                 _typingLast = new string[boxes.Length];
                 _context.Logger.Info($"[probe] typing ready: {string.Join(", ", boxes.Select(b => $"{b.Id}=#{b.Box.NativeHandle:X}"))}");
@@ -144,4 +148,23 @@ internal sealed class UiProbe
         }
         _context.Logger.Info($"[probe] done: {_names.Length - failed} ok, {failed} failed");
     }
+    /// <summary>Destroys what the probe left on screen (on unload).</summary>
+    public void Dispose()
+    {
+        _done = true;
+        _typing = null;
+        try
+        {
+            if (_pending is { } p)
+            {
+                p.List.Dispose();
+                p.Frame.Destroy();
+            }
+            _typingHost?.Destroy();
+        }
+        catch (Exception ex) { _context.Logger.Warn($"[probe] cleanup failed: {ex.Message}"); }
+        _pending = null;
+        _typingHost = null;
+    }
 }
+#endif

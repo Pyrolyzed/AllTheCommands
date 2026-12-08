@@ -106,4 +106,14 @@ public class ExternalTabsTests
         page.Dispose();
         Assert.Equal((1, 1, 1, 1), (built, shown, frames, closed));
     }
+
+    [Fact]
+    public void ExternalTabPage_NeverBuilt_IsNotClosed()
+    {
+        int closed = 0;
+        var page = new ExternalTabPage("test.idle", ("Idle", _ => { }, () => { }, _ => { }, () => closed++),
+            _ => { }, (_, _) => { });
+        page.Dispose(); // the tab was never selected, so the window never built it
+        Assert.Equal(0, closed);
+    }
 }

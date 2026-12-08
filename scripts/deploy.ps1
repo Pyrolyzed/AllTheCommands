@@ -3,8 +3,9 @@
   Builds All The Commands, stages a Waypoint-style package and installs it into LocalExile.
 
 .EXAMPLE
-  ./scripts/deploy.ps1                         # build + validate + install into D:\LocalExile-src, then restart the game
+  ./scripts/deploy.ps1                         # build + validate + install into D:\LocalExile-src (asks before granting raw access), then restart that install's game
   ./scripts/deploy.ps1 -NoRestart              # install without touching the running game
+  ./scripts/deploy.ps1 -AllowRawAccess         # same, without the raw-access question (unattended runs)
   ./scripts/deploy.ps1 -AuditOnly              # build + validate, show what would be installed
   ./scripts/deploy.ps1 -LocalExileRoot E:\LE   # different install
 #>
@@ -12,6 +13,8 @@ param(
     [string]$LocalExileRoot = 'D:\LocalExile-src',
     [string]$LeceRoot = (Join-Path $PSScriptRoot '..\..\LocalExile-ClientExtender'),
     [switch]$AuditOnly,
+    # Grants the mod's raw access without asking (the installer's --allow-raw-access); without it the installer asks.
+    [switch]$AllowRawAccess,
     # The server half hot-reloads by itself; only the game client has to restart to pick up .ui/DLL changes.
     [switch]$NoRestart,
     [string]$PatchingServer = '127.0.0.1:12995'
@@ -64,6 +67,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Validation failed.' }
 
 $installArgs = @($pkg, $LocalExileRoot)
 if ($AuditOnly) { $installArgs += '--audit-only' }
+if ($AllowRawAccess) { $installArgs += '--allow-raw-access' }
 
 Write-Host "==> $(if ($AuditOnly) { 'Auditing' } else { 'Installing' }) into $LocalExileRoot" -ForegroundColor Cyan
 dotnet (Join-Path $repo "tools\Installer\bin\$cfg\$tfm\atc-install.dll") @installArgs
@@ -74,7 +78,9 @@ if ($AuditOnly -or $NoRestart) { return }
 Write-Host '==> Restarting the game client' -ForegroundColor Cyan
 $client = Join-Path $LocalExileRoot 'Client'
 $exe = Join-Path $client 'Game.patched.exe'
-$running = Get-CimInstance Win32_Process -Filter "Name = 'Game.patched.exe'" -ErrorAction SilentlyContinue
+# Only the game started from this install: another LocalExile's client keeps running.
+$running = @(Get-CimInstance Win32_Process -Filter "Name = 'Game.patched.exe'" -ErrorAction SilentlyContinue |
+    Where-Object { $_.ExecutablePath -and [string]::Equals([IO.Path]::GetFullPath($_.ExecutablePath), [IO.Path]::GetFullPath($exe), [StringComparison]::OrdinalIgnoreCase) })
 foreach ($proc in $running) {
     # Reuse the patching server the running game was started with.
     if ($proc.CommandLine -match '--patching-server\s+(\S+)') { $PatchingServer = $Matches[1] }

@@ -319,6 +319,11 @@ public static class FoulbornRules
         var planned = new List<PlannedMod>();
         foreach (FbModChoice choice in spec.Mods)
         {
+            if (!FoulbornRole.IsKnown(choice.Role))
+            {
+                problems.Add($"{choice.Id}: unknown role \"{choice.Role}\".");
+                continue;
+            }
             FbModInfo? mod = anyMod(choice.Id)
                 ?? context.OwnImplicits.Concat(context.Originals).Concat(context.Mutations).FirstOrDefault(m => m.Id == choice.Id);
             if (mod is null)
@@ -336,10 +341,18 @@ public static class FoulbornRules
                 problems.Add($"{Label(mod)}: values must be {-FoulbornProtocol.FreeValueLimit:N0} to {FoulbornProtocol.FreeValueLimit:N0}.");
                 continue;
             }
+            if (mod.Stats.FirstOrDefault(s => FoulbornProtocol.IsScalingStat(s.Stat)) is { } scaling)
+            {
+                problems.Add($"{Label(mod)}: free mode does not take {scaling.Stat}, which scales other values or the quality.");
+                continue;
+            }
             bool isExplicit = FoulbornRole.IsExplicit(choice.Role);
             if (choice.Fractured && !isExplicit) problems.Add($"{Label(mod)}: only an explicit can be fractured.");
             planned.Add(new PlannedMod(mod, choice.Role, [.. choice.Values], choice.Slot, choice.Fractured && isExplicit, choice.Empowered));
         }
+        long effect = planned.Sum(p => p.Mod.Stats.Select((s, i) => FoulbornProtocol.IsEffectStat(s.Stat) ? Math.Abs((long)p.Values[i]) : 0L).Sum());
+        if (effect > FoulbornProtocol.MaxFreeEffectPercent)
+            problems.Add($"Modifier effect stats may add up to {FoulbornProtocol.MaxFreeEffectPercent}% at most, not {effect:N0}%.");
         if (problems.Count > 0) return null;
         bool foulborn = spec.Foulborn ?? planned.Any(p => p.Role == FoulbornRole.Mutated
             || p.Mod.Id.StartsWith("MutatedUnique", StringComparison.Ordinal));
