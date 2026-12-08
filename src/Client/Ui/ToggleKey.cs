@@ -27,8 +27,8 @@ public static class ToggleKey
         }
     }
 
-    /// <summary>The HUD button's tooltip.</summary>
-    public static string Tooltip(string? key) => key is null ? Name : $"{Name} ({key})";
+    /// <summary>The HUD menu row's caption.</summary>
+    public static string MenuLabel(string? key) => key is null ? Name : $"{Name} ({key})";
 
     /// <summary>The window's footer hint (hotkey_hint_label in Panel.ui).</summary>
     public static string Hint(string? key) => key is null ? "" : $"{key} - show or hide";
@@ -42,45 +42,4 @@ public static class ToggleKey
     /// <summary>Whether a key-down closes the window: Escape (not a held repeat) while it is open and no dropdown of it is open.</summary>
     public static bool EscapeCloses(int virtualKey, bool isRepeat, bool windowOpen, bool dropdownOpen) =>
         virtualKey == 0x1B && !isRepeat && windowOpen && !dropdownOpen;
-}
-
-/// <summary>
-/// The HUD button's tooltip, attached by this mod instead of through <see cref="SlotAttachmentOptions.Tooltip"/>:
-/// LECE copies that text once per mount, so after a rebind it named the old key. LECE remounts the button on area
-/// changes, so the tooltip follows the button's handle. Game thread.
-/// </summary>
-public sealed class SlotButtonTooltip(ITooltipService tooltips, ISlotAttachment slot, Func<string> text) : IDisposable
-{
-    private IDisposable? _binding;
-    private IUiControl? _mountedControl;
-    private nint _mounted;
-
-    /// <summary>Call each frame: attaches the tooltip to the button the slot has now.</summary>
-    public void OnFrame()
-    {
-        IUiControl? window = slot.Control;
-        nint handle = window?.NativeHandle ?? 0;
-        // A remount within one LECE tick can reuse the address, but always comes with a new wrapper.
-        if (handle == _mounted && ReferenceEquals(window, _mountedControl)) return;
-        Release();
-        _mounted = handle;
-        _mountedControl = window;
-        if (window is null || handle == 0) return;
-        // The button itself is what the hover reports (as LECE does for its own slot tooltips).
-        IUiControl target = (IUiControl?)window.Find<IButton>("btn") ?? window;
-        _binding = tooltips.AttachTooltip(target, () => TooltipContent.FromLines(text(), []));
-    }
-
-    private void Release()
-    {
-        _binding?.Dispose();
-        _binding = null;
-    }
-
-    public void Dispose()
-    {
-        Release();
-        _mounted = 0;
-        _mountedControl = null;
-    }
 }

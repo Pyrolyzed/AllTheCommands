@@ -9,7 +9,7 @@ using LocalExile.Client.Sdk.Engine;
 namespace DualMod.AllTheCommands.Client;
 
 /// <summary>
-/// Client half of <c>all-the-commands</c>: the HUD button and the hotkey (F8 unless rebound) that toggle the window, the protocol
+/// Client half of <c>all-the-commands</c>: the HUD menu row and the hotkey (F8 unless rebound) that toggle the window, the protocol
 /// client, and the list of tabs. To add a tab, add its factory to <see cref="TabFactories"/>.
 /// </summary>
 public sealed class AllTheCommandsClientMod : IClientMod
@@ -18,7 +18,10 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private CommandClient? _client;
     private FoulbornClient? _foulborn;
     private MainWindow? _window;
-    private SlotButtonTooltip? _slotTip;
+    /// <summary>A stock HUD icon for the menu row (the game's sprite list has no room for a mod's own without a spritePatch).</summary>
+    private const string MenuIcon = "Art/2DArt/UIImages/InGame/HUDCharacterPanel";
+    private IHudMenuEntry? _menuEntry;
+    private string? _menuLabel;
     private ReplyGate? _replies;
     // Where the window was dragged to; the next open in this session starts there. Not saved: a position from another
     // resolution or UI scale could open the window off screen, and the centre is a fine start for a new session.
@@ -53,15 +56,14 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _foulborn = new FoulbornClient(context, _replies);
         context.TrackDisposable(_foulborn);
 
-        ISlotAttachment slot = context.Game.Screens.RegisterSlotButton(
-            ScreenSlot.HudTopRight,
-            AllTheCommandsProtocol.SlotButtonId,
-            "Commands",
-            ToggleWindow,
-            new SlotAttachmentOptions(Order: 50, Width: 108f, Height: 26f));
-        context.TrackDisposable(slot);
-        // The tooltip names the key bound now, not the one bound when LECE mounted the button.
-        _slotTip = new SlotButtonTooltip(context.Game.Tooltips, slot, () => ToggleKey.Tooltip(ToggleKey.Current(context)));
+        // A row in the game's HUD menu (Options, Social, ...); the HUD shows it from the next character-select round trip.
+        // Needs a LECE with HUD menu entries (LocalExile-ClientExtender#28). On an older one the window still opens
+        // with its key: its SDK lacks the method (MissingMethodException), or its host does not implement it.
+        try { RegisterMenuEntry(context); }
+        catch (Exception ex) when (ex is MissingMethodException or NotSupportedException)
+        {
+            context.Logger.Warn("This LECE has no HUD menu entries (needs LocalExile-ClientExtender#28): open the window with its key.");
+        }
 
         context.TrackDisposable(context.Game.Input.Keybinds.Register(
             AllTheCommandsProtocol.ToggleKeybindId,
@@ -96,6 +98,17 @@ public sealed class AllTheCommandsClientMod : IClientMod
         context.Logger.Info("Loaded all-the-commands client module.");
     }
 
+    // Not inlined: on an SDK without RegisterHudMenuEntry, compiling this method throws, and Load catches it.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private void RegisterMenuEntry(IClientContext context)
+    {
+        _menuLabel = ToggleKey.MenuLabel(ToggleKey.Current(context));
+        _menuEntry = context.Game.Screens.RegisterHudMenuEntry(
+            AllTheCommandsProtocol.MenuEntryId, _menuLabel, MenuIcon + "Normal", ToggleWindow,
+            hoverSprite: MenuIcon + "Hover", pressedSprite: MenuIcon + "Down");
+        context.TrackDisposable(_menuEntry);
+    }
+
     public void Unload()
     {
         _unloading = true;
@@ -107,8 +120,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
             context.Game.Lifecycle.AreaEntered -= OnAreaChanged;
         }
         CloseWindow();
-        _slotTip?.Dispose();
-        _slotTip = null;
+        _menuEntry = null; // disposed by the context (TrackDisposable)
 #if DEBUG
         _probe?.Dispose();
         _probe = null;
@@ -207,7 +219,13 @@ public sealed class AllTheCommandsClientMod : IClientMod
 #if DEBUG
         _probe?.OnFrame();
 #endif
-        _slotTip?.OnFrame();
+        // The menu row names the key bound now (a rebind shows without a restart).
+        if (_menuEntry is { } entry && _context is { } ctx && ToggleKey.MenuLabel(ToggleKey.Current(ctx)) is var label
+            && label != _menuLabel)
+        {
+            _menuLabel = label;
+            entry.Label = label;
+        }
         // Leaving the game (character select, login) frees the game UI the window is mounted in, and a rebuilt UI hangs
         // the HUD under a new root; either way drop the window without touching it: a parent check would read freed
         // memory and could pass. Without a HUD (loading) leave the window alone until it is back. All of this before
