@@ -24,7 +24,8 @@ public static class AtlasAllGatewayCommand
     private const string SkillBookPrefix = "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBook";
 
     public static IDisposable Register(string owner) =>
-        GameEvents.Command(owner, AllTheCommandsProtocol.AtlasAllCommand, Usage, (player, _) => RunAsync(player));
+        GameEvents.Command(owner, AllTheCommandsProtocol.AtlasAllCommand, Usage, (player, _) =>
+            GmCommandsGate.Has(player) ? RunAsync(player) : player.Commands!.Reply(GmCommandsGate.Refusal));
 
     private static async Task RunAsync(Player player)
     {

@@ -67,8 +67,12 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _serverMod.Attach();
 
         // This mod's own chat commands, listed in the window with every other (VoidstonesGatewayCommand.cs, AtlasAllGatewayCommand.cs).
-        _voidstones = VoidstonesGatewayCommand.Register(mod.Manifest.Id);
-        _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id);
+        // Typed or run from the window, they follow the window's rules: only with enabled on, and only for a player who has GM Commands.
+        if (settings.Enabled)
+        {
+            _voidstones = VoidstonesGatewayCommand.Register(mod.Manifest.Id);
+            _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id);
+        }
 
         // The Foulborn Creator tab (FoulbornGatewayHost.cs): the item data and the item itself come from the live Gateway.
         LocalExileGatewayHost host = _gatewayHost;
@@ -129,7 +133,7 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
                 throw new InvalidOperationException("The character is not in game.");
 
             // The mods' commands built once on the player's own wire (set when the player came in game), their replies
-            // still going to chat and also collected for the window. Only GM Commands' commands get here (ExecuteAsync).
+            // still going to chat and also collected for the window. Only the window's offered commands get here (ExecuteAsync).
             ChatCommands wire = (player.Commands ?? Program.Commands(player)).Emptied();
             var replies = new List<string>();
             var capturing = GameEvents.RunCommandsBuilding(player, new ChatCommands
@@ -272,5 +276,27 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         }
 
         private static string SizeName(int size) => size switch { 0 => "small", 1 => "medium", _ => "large" };
+    }
+}
+
+/// <summary>Whether GM Commands is loaded for the player, for this mod's own typed commands.</summary>
+public static class GmCommandsGate
+{
+    public const string Refusal = "This command needs the GM Commands mod (Mods/Binaries/gm-commands).";
+    private const string GmCommandsModId = "gm-commands";
+
+    public static bool Has(Player player)
+    {
+        try
+        {
+            foreach (var (owner, _) in GameEvents.CommandsBuilding.Subscribers(player))
+                if (owner.Equals(GmCommandsModId, StringComparison.OrdinalIgnoreCase))
+                    return true;
+        }
+        catch (Exception)
+        {
+            // A builder list that can't be read: refuse.
+        }
+        return false;
     }
 }

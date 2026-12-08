@@ -23,7 +23,8 @@ public static class VoidstonesGatewayCommand
     public const string Usage = "/voidstones (dev: puts the Atlas Voidstones not yet socketed into the inventory; socket them on the Atlas)";
 
     public static IDisposable Register(string owner) =>
-        GameEvents.Command(owner, AllTheCommandsProtocol.VoidstonesCommand, Usage, (player, _) => GiveAsync(player));
+        GameEvents.Command(owner, AllTheCommandsProtocol.VoidstonesCommand, Usage, (player, _) =>
+            GmCommandsGate.Has(player) ? GiveAsync(player) : player.Commands!.Reply(GmCommandsGate.Refusal));
 
     private static async Task GiveAsync(Player player)
     {

@@ -151,11 +151,12 @@ public sealed class AllTheCommandsClientMod : IClientMod
     }
 
     /// <summary>The footer line, for tabs from other mods (the "host" entry of ExternalTabs.v1).</summary>
-    private void ShowExternalStatus(string text) => OnGameThread(() =>
+    private void ShowExternalStatus(string text) => OnGameThread(() => _replies?.Run(() =>
     {
+        // Through the reply gate, like a server reply: not into a window whose controls the game is rebuilding.
         if (!_unloading)
             _window?.SetStatus(text);
-    });
+    }));
 
     private void OnFrame(float deltaSeconds)
     {
