@@ -64,6 +64,10 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Layout units the content moves per native scroll-offset unit; measured once the list has scrolled.</summary>
     private float _unitsPerOffset = 1f;
     private int _stableFrames;
+    /// <summary>A ScrollTo offset the game's range did not reach yet (it follows new rows a frame or so late), and the
+    /// frames left to wait for it.</summary>
+    private float _pendingScroll;
+    private int _pendingFrames;
     /// <summary>Wheel notches over this list not yet applied (positive scrolls down); written by the input handler.</summary>
     private int _pendingNotches;
     private readonly IDisposable? _wheelSubscription;
@@ -194,6 +198,7 @@ public sealed class ScrollingList : IDisposable
         _scroll.SetScrollOffset(0f);
         _lastOffset = -1f;
         _settledTop = 0f;
+        _pendingFrames = 0;
 
         if (selectIndex >= 0 && selectIndex < rows.Count && rows[selectIndex].Selectable)
             Highlight(selectIndex);
@@ -225,6 +230,19 @@ public sealed class ScrollingList : IDisposable
 
         UpdateHitArea();
         Dropdowns.CloseIfHovering(_owned);
+
+        if (_pendingFrames > 0)
+        {
+            // Reading MaxScrollOffset refreshes the range SetScrollOffset clamps to.
+            if (_scroll.MaxScrollOffset + 0.5f >= _pendingScroll || --_pendingFrames == 0)
+            {
+                _pendingFrames = 0;
+                _scroll.SetScrollOffset(_pendingScroll);
+                _lastOffset = _scroll.ScrollOffset;
+                _stableFrames = 0;
+            }
+            return;
+        }
 
         int notches = Interlocked.Exchange(ref _pendingNotches, 0);
         if (notches != 0)
@@ -310,7 +328,10 @@ public sealed class ScrollingList : IDisposable
         if (top < _settledTop || top + Theme.RowHeight > _settledTop + _height)
         {
             _settledTop = Math.Max(0f, MathF.Floor((top - _height / 3f) / Theme.RowHeight) * Theme.RowHeight);
-            _scroll.SetScrollOffset(_settledTop / _unitsPerOffset);
+            // Right after SetRows the game's range is still the old rows': clamped now, so finish it in OnFrame.
+            _pendingScroll = _settledTop / _unitsPerOffset;
+            _pendingFrames = 10;
+            _scroll.SetScrollOffset(_pendingScroll);
         }
     }
 
