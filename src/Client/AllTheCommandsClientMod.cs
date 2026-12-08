@@ -161,6 +161,13 @@ public sealed class AllTheCommandsClientMod : IClientMod
             return;
         }
 
+        // Like the game's own panels, none over the pause menu. LECE (1.6.11) still fires mod keybinds while it is open.
+        if (context.Game.Screens.IsPanelOpen(GamePanel.EscapeMenu))
+        {
+            context.Logger.Info("Pause menu open: not opening the window.");
+            return;
+        }
+
         IUiControl? host = context.Game.Screens.IsInGame
             ? PanelHost.FindRoot(context.Game.Screens.GetPanelControl(GamePanel.Hud))
             : null;
