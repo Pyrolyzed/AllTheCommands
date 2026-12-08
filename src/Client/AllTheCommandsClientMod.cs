@@ -86,16 +86,15 @@ public sealed class AllTheCommandsClientMod : IClientMod
             allowWhenTextInputFocused: true));
         _keys = context.Game.Input.OnKey(OnKey, priority: 50, allowWhenTextInputFocused: true);
         context.TrackDisposable(_keys);
-        // The flag is set only while the window is closed, and a click outside the window moves the focus (into a text box or out
-        // of all), so the focus the closed window left is no longer there.
+        // Seen in game (LECE 1.6.11): a click on a box of the window focuses it, a click elsewhere on the window leaves the
+        // focus where it was (the chat keeps it), and a click outside it (the HUD menu) clears it. Only the first and the last
+        // move the focus, so only they drop the focus a closed window left. (On 1.6.11 that focus did not outlive a reopen in the
+        // robot run, but nothing in the SDK promises it.)
         context.TrackDisposable(context.Game.Input.OnMouse(e =>
         {
             if (e.Button != MouseButton.Left || e.Kind != InputEventKind.Down) return;
-            _focusLeftByWindow = false;
-            // Seen in game (LECE 1.6.11): a click on a box of the window focuses it, a click elsewhere on the window
-            // leaves the focus where it was (the chat keeps it), and a click outside it (the HUD menu) clears it.
-            if (_window?.ContainsPixel(e.X, e.Y) != true) _clickedInWindow = false;
-            else if (context.Game.Hover.HoveredControl is ITextBox) _clickedInWindow = true;
+            if (_window?.ContainsPixel(e.X, e.Y) != true) { _focusLeftByWindow = false; _clickedInWindow = false; }
+            else if (context.Game.Hover.HoveredControl is ITextBox) { _focusLeftByWindow = false; _clickedInWindow = true; }
         }, priority: 50, allowWhenTextInputFocused: true));
 
         TextBoxText.Initialize(context);
