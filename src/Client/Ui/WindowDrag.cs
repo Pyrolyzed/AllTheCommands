@@ -44,6 +44,13 @@ public sealed class WindowDrag
         }
     }
 
+    /// <summary>Whether (<paramref name="x"/>, <paramref name="y"/>) is on the window.</summary>
+    public bool Contains(float x, float y)
+    {
+        lock (_lock)
+            return x >= _position.X && x < _position.X + _width && y >= _position.Y && y < _position.Y + _height;
+    }
+
     public void Move(float x, float y)
     {
         lock (_lock)

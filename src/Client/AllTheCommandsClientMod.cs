@@ -35,6 +35,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private bool _closeWhenBack;
     // The window closed while one of its text boxes had focus: the game keeps that focus on the hidden box.
     private bool _focusLeftByWindow;
+    // The last left click was on the window, so a focused text box can be the window's (not the chat or a stash search).
+    private volatile bool _clickedInWindow;
     private IDisposable? _keys;
 
     private IEnumerable<Func<MainWindow, ITabPage>> TabFactories(IClientContext context, CommandClient client, FoulbornClient foulborn) =>
@@ -87,7 +89,12 @@ public sealed class AllTheCommandsClientMod : IClientMod
         // A click moves the focus (into a text box or out of all), so a focus the closed window left is no longer there.
         context.TrackDisposable(context.Game.Input.OnMouse(e =>
         {
-            if (e.Button == MouseButton.Left && e.Kind == InputEventKind.Down) _focusLeftByWindow = false;
+            if (e.Button != MouseButton.Left || e.Kind != InputEventKind.Down) return;
+        {
+            _focusLeftByWindow = false;
+            _clickedInWindow = false;
+        }
+            _clickedInWindow = _window?.ContainsPixel(e.X, e.Y) == true;
         }, priority: 50, allowWhenTextInputFocused: true));
 
         TextBoxText.Initialize(context);
@@ -185,7 +192,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         {
             _position = window.Position ?? _position;
             // Any close (the X too): a text box of it that had focus keeps it while hidden.
-            if (_context is { } ctx) _focusLeftByWindow |= ctx.Game.Input.IsTextInputFocused;
+            if (_context is { } ctx) _focusLeftByWindow |= _clickedInWindow && ctx.Game.Input.IsTextInputFocused;
             if (!ReferenceEquals(_window, window)) return;
             _window = null;
             _closeWhenBack = false;
@@ -208,10 +215,15 @@ public sealed class AllTheCommandsClientMod : IClientMod
     {
         if (_unloading || !e.IsDown) return;
         if (e.VirtualKey == 0x0D) // VK_RETURN: opens or submits the chat, so the focus is no longer the window's
+        {
             _focusLeftByWindow = false;
+            _clickedInWindow = false;
+        }
         // Escape closes the window like the game's own panels, without also opening the game menu. This handler runs
         // before Dropdowns' (lower priority first), so an open dropdown is still flagged here and keeps this Escape.
-        if (ToggleKey.EscapeCloses(e.VirtualKey, e.IsRepeat, _window is { IsOpen: true }, Dropdowns.IsOpen))
+        // A text box the window's last click can't have focused (the chat) keeps its own Escape, as in the game.
+        if (ToggleKey.EscapeCloses(e.VirtualKey, e.IsRepeat, _window is { IsOpen: true }, Dropdowns.IsOpen)
+            && (!e.IsTextInputFocused || _clickedInWindow))
         {
             CloseWindow();
             e.Handled = true;
@@ -279,7 +291,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _closeWhenBack = false;
         Dropdowns.Reset();
         if (window is { IsOpen: true } && _context is { } context)
-            _focusLeftByWindow |= context.Game.Input.IsTextInputFocused; // read before the close moves anything
+            _focusLeftByWindow |= _clickedInWindow && context.Game.Input.IsTextInputFocused; // read before the close moves anything
         window?.Close();
         window?.Dispose();
     }

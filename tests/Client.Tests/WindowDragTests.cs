@@ -10,6 +10,14 @@ public sealed class WindowDragTests
     // A 1460×1000 window at (550, 70) whose title bar is its top 80 units, short of the close button.
     private static WindowDrag Drag() => new((550f, 70f), (1460f, 1000f), (18f, 12f, 1370f, 66f), Screen);
 
+    [Theory]
+    [InlineData(550f, 70f, true)]
+    [InlineData(2009f, 1069f, true)]
+    [InlineData(2010f, 500f, false)]
+    [InlineData(549f, 500f, false)]
+    [InlineData(1000f, 1070f, false)]
+    public void ContainsIsTheWindowRect(float x, float y, bool inside) => Assert.Equal(inside, Drag().Contains(x, y));
+
     [Fact]
     public void A_press_on_the_title_bar_drags_the_window_with_the_cursor()
     {
