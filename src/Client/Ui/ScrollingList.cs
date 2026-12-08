@@ -75,6 +75,7 @@ public sealed class ScrollingList : IDisposable
     private volatile HitArea? _hitArea;
     private bool _scaleKnown;
     private bool _probing;
+    private bool _scrollToUnmeasured;
     private bool _warned;
 
     /// <summary>Raised with the clicked row index (never a header).</summary>
@@ -199,6 +200,7 @@ public sealed class ScrollingList : IDisposable
         _lastOffset = -1f;
         _settledTop = 0f;
         _pendingFrames = 0;
+        _scrollToUnmeasured = false;
 
         if (selectIndex >= 0 && selectIndex < rows.Count && rows[selectIndex].Selectable)
             Highlight(selectIndex);
@@ -272,6 +274,13 @@ public sealed class ScrollingList : IDisposable
         {
             _unitsPerOffset = top / offset;
             _scaleKnown = true;
+            if (_scrollToUnmeasured)
+            {
+                // That ScrollTo used the guessed factor; put the row where it asked now that the factor is known.
+                _scrollToUnmeasured = false;
+                MoveTo(_settledTop, offset);
+                return;
+            }
         }
         if (_probing)
         {
@@ -334,6 +343,7 @@ public sealed class ScrollingList : IDisposable
             // Rounded like MoveTo: the game keeps the offset as a whole number.
             _pendingScroll = MathF.Round(_settledTop / _unitsPerOffset);
             _pendingFrames = 10;
+            _scrollToUnmeasured = !_scaleKnown;
             _scroll.SetScrollOffset(_pendingScroll);
         }
     }
