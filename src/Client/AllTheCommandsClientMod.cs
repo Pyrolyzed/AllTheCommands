@@ -173,7 +173,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
             : null;
         if (host is null)
         {
-            context.Game.Toasts.Show("All The Commands", "The window opens in game, once the HUD is up.", ToastSeverity.Warning);
+            // Login, character select, loading: ignore the key, like the game's own panel keys (no message window).
+            context.Logger.Info("Not in game (no HUD): not opening the window.");
             return;
         }
 
