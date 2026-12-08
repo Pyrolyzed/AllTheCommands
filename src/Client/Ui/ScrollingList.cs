@@ -61,6 +61,9 @@ public sealed class ScrollingList : IDisposable
     private int _serial;
     private int _selected = -1;
     private float _lastOffset = -1f;
+    /// <summary>The offset this list itself last set, as the game kept it. A stop there is the list's own: only a stop
+    /// somewhere else (the scrollbar) is settled on a row.</summary>
+    private float _ownOffset = -1f;
     /// <summary>Where the list last settled, in layout units (a whole number of rows); the next move is measured from here.</summary>
     private float _settledTop;
     /// <summary>Layout units the content moves per native scroll-offset unit; measured once the list has scrolled.</summary>
@@ -157,6 +160,7 @@ public sealed class ScrollingList : IDisposable
         // the game's scrollbar range and lay the frame out again, which put the list back to the top on every call.
         // The game keeps the range of the rows itself; SetScrollOffset clamps to it.
         _scroll.SetScrollOffset(0f);
+        _ownOffset = _scroll.ScrollOffset;
         _lastOffset = -1f;
         _settledTop = 0f;
         _pendingFrames = 0;
@@ -251,6 +255,10 @@ public sealed class ScrollingList : IDisposable
 
         if (_rowControls.Count < _lines.Count)
             BuildLines(RowsPerFrame);
+        // Reading MaxScrollOffset refreshes the range SetScrollOffset clamps to. The rows are made over several frames,
+        // and the game takes a frame or so to count new ones, so a range read only once was the first rows': the wheel
+        // was clamped short of where it went, and settling on the clamped position crept the list back up.
+        _ = _scroll.MaxScrollOffset;
         UpdateHitArea();
         Dropdowns.CloseIfHovering(_owned);
 
@@ -261,7 +269,7 @@ public sealed class ScrollingList : IDisposable
             {
                 _pendingFrames = 0;
                 _scroll.SetScrollOffset(_pendingScroll);
-                _lastOffset = _scroll.ScrollOffset;
+                _lastOffset = _ownOffset = _scroll.ScrollOffset;
                 _stableFrames = 0;
             }
             return;
@@ -315,12 +323,21 @@ public sealed class ScrollingList : IDisposable
             // a pixel or two), read it once that shows, and put it back.
             _probing = true;
             _scroll.SetScrollOffset(2f);
-            _lastOffset = _scroll.ScrollOffset;
+            _lastOffset = _ownOffset = _scroll.ScrollOffset;
             _stableFrames = 0;
             return;
         }
 
-        // A move that was not the wheel (the scrollbar): settle on the nearest row, at least one in its direction.
+        // The list stopped where it put itself: nothing else moved it, so it does not move. Settling on a measured top
+        // that differs (the game clamped the offset, or the rows are measured a little off) moved a row each time and
+        // made the list crawl on its own.
+        if (RowSnap.IsOwnStop(offset, _ownOffset))
+        {
+            _settledTop = RowSnap.Accept(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f);
+            return;
+        }
+
+        // A move that was not the list's (the scrollbar): settle on the nearest row, at least one in its direction.
         MoveTo(RowSnap.Settle(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f), offset);
     }
 
@@ -343,6 +360,7 @@ public sealed class ScrollingList : IDisposable
             _scroll.SetScrollOffset(target);
             _lastOffset = _scroll.ScrollOffset;
         }
+        _ownOffset = _scroll.ScrollOffset;
         _stableFrames = 0;
     }
 
@@ -376,6 +394,7 @@ public sealed class ScrollingList : IDisposable
             _pendingLines = Math.Min(_lines.Count, (int)MathF.Ceiling((_settledTop + _height) / Theme.RowHeight));
             _scrollToUnmeasured = !_scaleKnown;
             _scroll.SetScrollOffset(_pendingScroll);
+            _ownOffset = _scroll.ScrollOffset;
         }
     }
 
