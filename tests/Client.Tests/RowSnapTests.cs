@@ -46,4 +46,26 @@ public sealed class RowSnapTests
     [Fact]
     public void A_range_end_that_is_not_a_whole_row_is_still_reachable() =>
         Assert.Equal(595f, RowSnap.Settle(start: 570f, top: 595f, Row, 595f));
+
+    [Fact]
+    public void A_stop_at_the_lists_own_offset_is_its_own()
+    {
+        Assert.True(RowSnap.IsOwnStop(offset: 46f, ownOffset: 46f));
+        Assert.True(RowSnap.IsOwnStop(offset: 46.4f, ownOffset: 46f));
+        Assert.False(RowSnap.IsOwnStop(offset: 40f, ownOffset: 46f)); // the scrollbar moved it
+    }
+
+    [Fact]
+    public void Its_own_stop_keeps_the_row_it_settled_on() =>
+        Assert.Equal(300f, RowSnap.Accept(settled: 300f, top: 299.2f, Row, Max, tolerance: 1.8f));
+
+    [Fact]
+    public void A_clamped_stop_settles_where_it_is_not_a_row_further()
+    {
+        // The wheel asked for row 20 (600) but the game's range stopped the list at 451: it stays on row 15, and the
+        // next check finds it there, so it never creeps (Settle would take it one row up each time).
+        float settled = RowSnap.Accept(settled: 600f, top: 451f, Row, 900f, tolerance: 1.8f);
+        Assert.Equal(450f, settled);
+        Assert.Equal(450f, RowSnap.Accept(settled, top: 451f, Row, 900f, tolerance: 1.8f));
+    }
 }

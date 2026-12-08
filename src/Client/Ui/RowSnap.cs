@@ -24,4 +24,20 @@ public static class RowSnap
         if (target >= max) return max;
         return Math.Clamp(MathF.Round(target / rowHeight) * rowHeight, 0f, max);
     }
+
+    /// <summary>Whether a list stopped at the offset it set itself (the game keeps the offset as a whole number, so a
+    /// read-back can differ by a fraction).</summary>
+    public static bool IsOwnStop(float offset, float ownOffset) => Math.Abs(offset - ownOffset) <= 0.5f;
+
+    /// <summary>
+    /// Where a list that stopped at its own offset is now, without moving it: the row it settled on, or, when the
+    /// measured top is a real distance off (the game clamped the offset short of that row), the whole row nearest the
+    /// measured top. Never one row further, which is what made a list crawl.
+    /// </summary>
+    public static float Accept(float settled, float top, float rowHeight, float max, float tolerance = 0.5f)
+    {
+        max = Math.Max(0f, max);
+        if (Math.Abs(top - settled) < tolerance) return Math.Clamp(settled, 0f, max);
+        return Math.Clamp(MathF.Round(top / rowHeight) * rowHeight, 0f, max);
+    }
 }
