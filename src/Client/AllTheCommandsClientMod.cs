@@ -253,6 +253,14 @@ public sealed class AllTheCommandsClientMod : IClientMod
 #if DEBUG
         _probe?.OnFrame();
 #endif
+        // Outside the game the window's boxes are gone with the game UI, so no focus there can be one the window left:
+        // a stale flag (left the game with no click or Enter: disconnect, kick) would swallow a typing key on the login form.
+        if (_context is { } c && !c.Game.Screens.IsInGame && (_focusLeftByWindow || _clickedInWindow))
+        {
+            c.Logger.Info("Out of game: dropped the text focus the window had left.");
+            _focusLeftByWindow = false;
+            _clickedInWindow = false;
+        }
         // The menu row names the key bound now (a rebind shows without a restart).
         if (_menuEntry is { } entry && _context is { } ctx && ToggleKey.MenuLabel(ToggleKey.Current(ctx)) is var label
             && label != _menuLabel)
