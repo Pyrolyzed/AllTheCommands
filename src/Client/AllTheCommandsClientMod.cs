@@ -86,7 +86,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
             allowWhenTextInputFocused: true));
         _keys = context.Game.Input.OnKey(OnKey, priority: 50, allowWhenTextInputFocused: true);
         context.TrackDisposable(_keys);
-        // A click moves the focus (into a text box or out of all), so a focus the closed window left is no longer there.
+        // The flag is set only while the window is closed, and a click outside the window moves the focus (into a text box or out
+        // of all), so the focus the closed window left is no longer there.
         context.TrackDisposable(context.Game.Input.OnMouse(e =>
         {
             if (e.Button != MouseButton.Left || e.Kind != InputEventKind.Down) return;

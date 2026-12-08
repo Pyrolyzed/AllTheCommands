@@ -17,7 +17,6 @@ public static class ToggleKey
 
     public static string? Current(IClientContext context) => Text(CurrentChord(context));
 
-
     /// <summary>The HUD menu row's caption.</summary>
     public static string MenuLabel(string? key) => key is null ? Name : $"{Name} ({key})";
 
