@@ -35,6 +35,15 @@ public sealed class ToggleKeyTests
     public void ToggleKeyTypesInTextBoxes(bool textFocused, bool windowOpen, bool focusLeftByWindow, bool toggles) =>
         Assert.Equal(toggles, ToggleKey.Toggles(textFocused, windowOpen, focusLeftByWindow));
 
+    [Theory]
+    [InlineData(0x1B, false, true, false, true)]
+    [InlineData(0x1B, true, true, false, false)] // held: one close per press
+    [InlineData(0x1B, false, false, false, false)] // window closed: the game menu
+    [InlineData(0x1B, false, true, true, false)] // a dropdown takes it first
+    [InlineData(0x77, false, true, false, false)]
+    public void EscapeClosesAnOpenWindow(int key, bool repeat, bool open, bool dropdown, bool closes) =>
+        Assert.Equal(closes, ToggleKey.EscapeCloses(key, repeat, open, dropdown));
+
     [Fact]
     public void SlotTooltipFollowsTheMountedButtonAndReadsTheTextOnHover()
     {

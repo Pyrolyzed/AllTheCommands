@@ -186,6 +186,13 @@ public sealed class AllTheCommandsClientMod : IClientMod
         if (_unloading || !e.IsDown) return;
         if (e.VirtualKey == 0x0D) // VK_RETURN: opens or submits the chat, so the focus is no longer the window's
             _focusLeftByWindow = false;
+        // Escape closes the window like the game's own panels, without also opening the game menu. An open dropdown
+        // takes this Escape first (Dropdowns), as it does in the game.
+        if (ToggleKey.EscapeCloses(e.VirtualKey, e.IsRepeat, _window is { IsOpen: true }, Dropdowns.IsOpen))
+        {
+            CloseWindow();
+            e.Handled = true;
+        }
     }
 
     private void OnAreaChanged<T>(T _) => OnGameThread(() =>

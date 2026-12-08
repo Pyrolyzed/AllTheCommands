@@ -38,6 +38,10 @@ public static class ToggleKey
     /// behind: the game keeps it on the hidden box, and the key must still open the window then.</summary>
     public static bool Toggles(bool textFocused, bool windowOpen, bool focusLeftByWindow) =>
         !textFocused || (!windowOpen && focusLeftByWindow);
+
+    /// <summary>Whether a key-down closes the window: Escape (not a held repeat) while it is open and no dropdown of it is open.</summary>
+    public static bool EscapeCloses(int virtualKey, bool isRepeat, bool windowOpen, bool dropdownOpen) =>
+        virtualKey == 0x1B && !isRepeat && windowOpen && !dropdownOpen;
 }
 
 /// <summary>
