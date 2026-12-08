@@ -18,6 +18,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private CommandClient? _client;
     private FoulbornClient? _foulborn;
     private MainWindow? _window;
+    private ReplyGate? _replies;
     // Where the window was dragged to; the next open in this session starts there. Not saved: a position from another
     // resolution or UI scale could open the window off screen, and the centre is a fine start for a new session.
     private (float X, float Y)? _position;
@@ -41,9 +42,11 @@ public sealed class AllTheCommandsClientMod : IClientMod
         ArgumentNullException.ThrowIfNull(context);
         _context = context;
         _unloading = false;
-        _client = new CommandClient(context);
+        // A reply updates the window's controls natively: hold it while the window is there but not known to be live.
+        _replies = new ReplyGate(() => _window is not { } window || window.CheckMount() == PanelHost.Mount.Live);
+        _client = new CommandClient(context, _replies);
         context.TrackDisposable(_client);
-        _foulborn = new FoulbornClient(context);
+        _foulborn = new FoulbornClient(context, _replies);
         context.TrackDisposable(_foulborn);
 
         context.TrackDisposable(context.Game.Screens.RegisterSlotButton(
@@ -94,6 +97,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         PanelTooltip.Shutdown();
         _client = null;
         _foulborn = null;
+        _replies = null;
         _context = null;
     }
 
@@ -182,6 +186,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
                 return;
             }
         }
+        _replies?.Flush();
         Dropdowns.OnFrame();
         _window?.OnFrame(deltaSeconds);
     }

@@ -13,6 +13,7 @@ public sealed class CommandClient : IDisposable
     public const float ExecuteTimeout = 15f;
 
     private readonly IClientContext _context;
+    private readonly ReplyGate? _gate;
     private readonly List<IDisposable> _subscriptions = [];
     private int _nextId;
     private int _catalogId = -1;
@@ -22,10 +23,11 @@ public sealed class CommandClient : IDisposable
     private string? _executeCommand;
     private float _executeElapsed;
 
-    public CommandClient(IClientContext context)
+    public CommandClient(IClientContext context, ReplyGate? gate = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         _context = context;
+        _gate = gate;
         _subscriptions.Add(context.Net.On<CatalogResponse>(r => OnGameThread(() => HandleCatalog(r))));
         _subscriptions.Add(context.Net.On<ValuesResponse>(r => OnGameThread(() => HandleValues(r))));
         _subscriptions.Add(context.Net.On<ExecuteResponse>(r => OnGameThread(() => HandleExecute(r))));
@@ -130,8 +132,9 @@ public sealed class CommandClient : IDisposable
 
     private void OnGameThread(Action action)
     {
-        if (_context.Scheduler.IsOnGameThread) action();
-        else _context.Scheduler.RunOnGameThread(action);
+        Action deliver = _gate is { } gate ? () => gate.Run(action) : action;
+        if (_context.Scheduler.IsOnGameThread) deliver();
+        else _context.Scheduler.RunOnGameThread(deliver);
     }
 
     public void Dispose()
