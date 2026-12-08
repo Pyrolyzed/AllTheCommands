@@ -20,7 +20,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private MainWindow? _window;
     /// <summary>A stock HUD icon for the menu row (the game's sprite list has no room for a mod's own without a spritePatch).</summary>
     private const string MenuIcon = "Art/2DArt/UIImages/InGame/HUDCharacterPanel";
-    private IHudMenuEntry? _menuEntry;
+    // IDisposable, not IHudMenuEntry: a method naming that type fails to compile on a LECE without it (see SetMenuLabel).
+    private IDisposable? _menuEntry;
     private string? _menuLabel;
     private ReplyGate? _replies;
     // Where the window was dragged to; the next open in this session starts there. Not saved: a position from another
@@ -108,6 +109,10 @@ public sealed class AllTheCommandsClientMod : IClientMod
             hoverSprite: MenuIcon + "Hover", pressedSprite: MenuIcon + "Down");
         context.TrackDisposable(_menuEntry);
     }
+
+    // Only reached with an entry, so only on a LECE that has the type.
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static void SetMenuLabel(IDisposable entry, string label) => ((IHudMenuEntry)entry).Label = label;
 
     public void Unload()
     {
@@ -224,7 +229,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
             && label != _menuLabel)
         {
             _menuLabel = label;
-            entry.Label = label;
+            SetMenuLabel(entry, label);
         }
         // Leaving the game (character select, login) frees the game UI the window is mounted in, and a rebuilt UI hangs
         // the HUD under a new root; either way drop the window without touching it: a parent check would read freed
