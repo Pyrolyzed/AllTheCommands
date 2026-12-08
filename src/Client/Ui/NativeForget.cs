@@ -8,7 +8,7 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// the tree gets a zero native handle first, so Close/Destroy (now, at mod unload when LECE disposes what the mod
 /// created, or from a page) only drops managed state and native event tokens. This is what LECE 1.6.0 does for its own
 /// slot windows (ScreensService.ForgetNativeWindow); mods get no public API for it, so it goes through the same
-/// internal members (UiControlNode.NativeControlHandle, MutableChildren), present in LECE 1.4.1 to 1.6.0.
+/// internal members (UiControlNode.NativeControlHandle, MutableChildren), present in LECE 1.4.1 to 1.6.11.
 /// </summary>
 public static class NativeForget
 {

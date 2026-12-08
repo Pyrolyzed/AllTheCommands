@@ -20,8 +20,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private MainWindow? _window;
     /// <summary>A stock HUD icon for the menu row (the game's sprite list has no room for a mod's own without a spritePatch).</summary>
     private const string MenuIcon = "Art/2DArt/UIImages/InGame/HUDCharacterPanel";
-    // IDisposable, not IHudMenuEntry: a method naming that type fails to compile on a LECE without it (see SetMenuLabel).
-    private IDisposable? _menuEntry;
+    private IHudMenuEntry? _menuEntry;
     private string? _menuLabel;
     private ReplyGate? _replies;
     // Where the window was dragged to; the next open in this session starts there. Not saved: a position from another
@@ -60,13 +59,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
         context.TrackDisposable(_foulborn);
 
         // A row in the game's HUD menu (Options, Social, ...); the HUD shows it from the next character-select round trip.
-        // HUD menu entries came in LECE 1.6.11 (mod.json asks for it). Should an older one load the mod, the window still opens
-        // with its key: its SDK lacks the method (MissingMethodException), or its host does not implement it.
-        try { RegisterMenuEntry(context); }
-        catch (Exception ex) when (ex is MissingMethodException or NotSupportedException)
-        {
-            context.Logger.Warn("This LECE has no HUD menu entries (needs LECE 1.6.11): open the window with its key.");
-        }
+        // HUD menu entries came in LECE 1.6.11, which mod.json requires.
+        RegisterMenuEntry(context);
 
         context.TrackDisposable(context.Game.Input.Keybinds.Register(
             AllTheCommandsProtocol.ToggleKeybindId,
@@ -111,8 +105,6 @@ public sealed class AllTheCommandsClientMod : IClientMod
         context.Logger.Info("Loaded all-the-commands client module.");
     }
 
-    // Not inlined: on an SDK without RegisterHudMenuEntry, compiling this method throws, and Load catches it.
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
     private void RegisterMenuEntry(IClientContext context)
     {
         _menuLabel = ToggleKey.MenuLabel(ToggleKey.Current(context));
@@ -121,10 +113,6 @@ public sealed class AllTheCommandsClientMod : IClientMod
             hoverSprite: MenuIcon + "Hover", pressedSprite: MenuIcon + "Down");
         context.TrackDisposable(_menuEntry);
     }
-
-    // Only reached with an entry, so only on a LECE that has the type.
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-    private static void SetMenuLabel(IDisposable entry, string label) => ((IHudMenuEntry)entry).Label = label;
 
     public void Unload()
     {
@@ -266,7 +254,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
             && label != _menuLabel)
         {
             _menuLabel = label;
-            SetMenuLabel(entry, label);
+            entry.Label = label;
         }
         // Leaving the game (character select, login) frees the game UI the window is mounted in, and a rebuilt UI hangs
         // the HUD under a new root; either way drop the window without touching it: a parent check would read freed
