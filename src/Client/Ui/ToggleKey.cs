@@ -32,6 +32,12 @@ public static class ToggleKey
 
     /// <summary>The window's footer hint (hotkey_hint_label in Panel.ui).</summary>
     public static string Hint(string? key) => key is null ? "" : $"{key} - show or hide";
+
+    /// <summary>Whether the toggle key toggles the window (true) or goes to the game as typing (false). In a text box it
+    /// types (it may be bound to a key that types, like Numpad 0), except when the focus is the one a closed window left
+    /// behind: the game keeps it on the hidden box, and the key must still open the window then.</summary>
+    public static bool Toggles(bool textFocused, bool windowOpen, bool focusLeftByWindow) =>
+        !textFocused || (!windowOpen && focusLeftByWindow);
 }
 
 /// <summary>

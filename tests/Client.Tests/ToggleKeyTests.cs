@@ -25,6 +25,16 @@ public sealed class ToggleKeyTests
         Assert.Equal("", ToggleKey.Hint(null));
     }
 
+    [Theory]
+    [InlineData(false, false, false, true)] // no text box: toggles
+    [InlineData(false, true, false, true)]
+    [InlineData(true, true, false, false)] // typing in the window's box (or any box): types
+    [InlineData(true, true, true, false)]
+    [InlineData(true, false, false, false)] // typing in the chat with the window closed: types
+    [InlineData(true, false, true, true)] // the hidden box of a closed window kept the focus: opens
+    public void ToggleKeyTypesInTextBoxes(bool textFocused, bool windowOpen, bool focusLeftByWindow, bool toggles) =>
+        Assert.Equal(toggles, ToggleKey.Toggles(textFocused, windowOpen, focusLeftByWindow));
+
     [Fact]
     public void SlotTooltipFollowsTheMountedButtonAndReadsTheTextOnHover()
     {

@@ -29,6 +29,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private bool _unloading;
     // Close asked while there was no HUD (loading): done once the window's mount is known again.
     private bool _closeWhenBack;
+    // The window closed while one of its text boxes had focus: the game keeps that focus on the hidden box.
+    private bool _focusLeftByWindow;
+    private IDisposable? _keys;
 
     private IEnumerable<Func<MainWindow, ITabPage>> TabFactories(IClientContext context, CommandClient client, FoulbornClient foulborn) =>
     [
@@ -67,13 +70,17 @@ public sealed class AllTheCommandsClientMod : IClientMod
             KeyChord.FromKey(0x77),
             () =>
             {
-                if (!_unloading)
-                    ToggleWindow();
+                if (_unloading) return false;
+                if (!ToggleKey.Toggles(context.Game.Input.IsTextInputFocused, _window is { IsOpen: true }, _focusLeftByWindow))
+                    return false; // typing in a text box: the key goes to the box
+                ToggleWindow();
+                return true;
             },
-            // F8 types nothing, so it may fire while a text box has focus. It must: a search box that still had focus
-            // when the window closed kept it while hidden, and with this false F8 could no longer open the window.
-            allowWhenTextInputFocused: true,
-            suppressGameInput: true));
+            // Called in text boxes too, so the toggle itself decides (ToggleKey.Toggles): a search box that had focus
+            // when the window closed keeps it while hidden, and the key must still open the window then.
+            allowWhenTextInputFocused: true));
+        _keys = context.Game.Input.OnKey(OnKey, priority: 50, allowWhenTextInputFocused: true);
+        context.TrackDisposable(_keys);
 
         TextBoxText.Initialize(context);
         Dropdowns.Initialize(context);
@@ -162,6 +169,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         };
         _window = window;
         _closeWhenBack = false;
+        _focusLeftByWindow = false;
     }
 
     /// <summary>The footer line, for tabs from other mods (the "host" entry of ExternalTabs.v1).</summary>
@@ -171,6 +179,14 @@ public sealed class AllTheCommandsClientMod : IClientMod
         if (!_unloading)
             _window?.SetStatus(text);
     }));
+
+    // Game thread, before the game sees the key.
+    private void OnKey(KeyEventArgs e)
+    {
+        if (_unloading || !e.IsDown) return;
+        if (e.VirtualKey == 0x0D) // VK_RETURN: opens or submits the chat, so the focus is no longer the window's
+            _focusLeftByWindow = false;
+    }
 
     private void OnAreaChanged<T>(T _) => OnGameThread(() =>
     {
@@ -226,6 +242,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _window = null;
         _closeWhenBack = false;
         Dropdowns.Reset();
+        if (window is { IsOpen: true } && _context is { } context)
+            _focusLeftByWindow = context.Game.Input.IsTextInputFocused;
         window?.Close();
         window?.Dispose();
     }
