@@ -179,7 +179,7 @@ public sealed class ServerModTests
     }
 
     [Fact]
-    public async Task Every_handler_refuses_a_player_without_gm_commands()
+    public async Task Every_handler_refuses_a_player_not_in_game()
     {
         var (mod, host) = Create();
         var rolls = new FakeRolls();
@@ -205,13 +205,14 @@ public sealed class ServerModTests
 
         RollsBuildResponse refused = await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(1, "Mageblood", []), default);
         Assert.False(refused.Success);
-        Assert.Equal("Making items needs GM Commands' /item.", refused.Message);
+        Assert.Equal("This needs the /item chat command, which you cannot use on this server.", refused.Message);
         Assert.Equal(0, rolls.Built);
 
         host.HasItem = true;
         Assert.True((await mod.BuildRollsAsync(rolls, "c1", new RollsBuildRequest(2, "Mageblood", []), default)).Success);
         Assert.Equal(1, rolls.Built);
     }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -236,6 +237,7 @@ public sealed class ServerModTests
         Assert.Equal(ServerAccess.CheckFailed, catalog.Error);
         Assert.Empty(mod.BuildValues("c1", new ValuesRequest(3, "item", "", 10)).Values);
     }
+
     [Fact]
     public async Task A_throwing_command_builder_refuses_every_handler_instead_of_failing_it()
     {

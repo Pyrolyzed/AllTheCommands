@@ -15,11 +15,11 @@ public sealed class FoulbornImportTests
         public Task SendChatReplyAsync(string connectionId, string text, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
-    /// <summary>A player GM Commands is loaded for, with /item.</summary>
+    /// <summary>A player GM Commands is loaded for, with /item and /item_give.</summary>
     sealed class GmCommands : ICommandHost
     {
         public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) =>
-            ([new CommandInfo("item", "/item", [])], null);
+            ([new CommandInfo("item", "/item", []), new CommandInfo("item_give", "/item_give", [])], null);
 
         public Task<CommandRunResult> RunAsync(string connectionId, string commandLine, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

@@ -53,7 +53,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
 
     public RollsResponse DescribeRolls(IUniqueRollsHost rolls, string connectionId, RollsRequest request)
     {
-        if (_access.Refusal(connectionId) is { } refusal)
+        if (_access.Refusal(connectionId, Handler.Rolls) is { } refusal)
             return new RollsResponse(request.RequestId, request.Unique, false, refusal, []);
         try { return rolls.Describe(connectionId, request); }
         catch (Exception ex)
@@ -65,7 +65,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
 
     public async Task<RollsBuildResponse> BuildRollsAsync(IUniqueRollsHost rolls, string connectionId, RollsBuildRequest request, CancellationToken ct)
     {
-        if (_access.ItemRefusal(connectionId) is { } refusal)
+        if (_access.Refusal(connectionId, Handler.RollsBuild) is { } refusal)
             return new RollsBuildResponse(request.RequestId, request.Unique, false, refusal);
         // One item build per player at a time, as with commands.
         if (!_running.TryAdd(connectionId, 0))
@@ -81,9 +81,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
 
     public CatalogResponse BuildCatalog(string connectionId, int requestId)
     {
-        if (_access.Off is { } off)
-            return new CatalogResponse(requestId, false, off, []);
-        var (commands, error) = OfferedCommands(connectionId); // logs and refuses if a command builder throws
+        var (commands, error) = OfferedCommands(connectionId, Handler.Catalog); // logs and refuses if a command builder throws
         return commands is null
             ? new CatalogResponse(requestId, false, error, [])
             : new CatalogResponse(requestId, true, null, commands);
@@ -98,7 +96,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
             return None();
         try
         {
-            return _access.Refusal(connectionId) is null ? RankValues(request, kind, query) : None();
+            return _access.Refusal(connectionId, Handler.Values) is null ? RankValues(request, kind, query) : None();
         }
         catch (Exception ex)
         {
@@ -147,10 +145,8 @@ public sealed class AllTheCommandsServerMod : IDisposable
         if (arguments.Any(c => c is '\r' or '\n'))
             return Fail("The arguments cannot span several lines.");
 
-        if (_access.Off is { } off)
-            return Fail(off);
         // Only the commands the window offers, which are the player's own chat commands: nothing chat could not run.
-        var (commands, error) = OfferedCommands(connectionId);
+        var (commands, error) = OfferedCommands(connectionId, Handler.Execute);
         if (commands is null)
             return Fail(error ?? "The commands are not available.");
         if (!commands.Any(c => c.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
@@ -187,9 +183,9 @@ public sealed class AllTheCommandsServerMod : IDisposable
 
     /// <summary>Every chat command the player can type, once each (the first registration is the one chat runs); null with
     /// an error when the player is not in game.</summary>
-    private (IReadOnlyList<CommandInfo>? Commands, string? Error) OfferedCommands(string connectionId)
+    private (IReadOnlyList<CommandInfo>? Commands, string? Error) OfferedCommands(string connectionId, Handler handler)
     {
-        var (commands, error) = _access.Table(connectionId);
+        var (commands, error) = _access.Allow(connectionId, handler);
         if (commands is null)
             return (null, error);
 

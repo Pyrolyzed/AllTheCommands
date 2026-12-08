@@ -20,9 +20,13 @@ public sealed class FoulbornServerAccessTests
     {
         public bool Loaded { get; set; } = true;
         public bool HasItem { get; set; } = true;
+        public bool HasItemGive { get; set; } = true;
 
-        public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) =>
-            Loaded ? (HasItem ? [new CommandInfo("item", "/item", [])] : [new CommandInfo("heal", "/heal", [])], null) : (null, "not loaded");
+        public (IReadOnlyList<CommandInfo>? Commands, string? Error) GetCommands(string connectionId) => Loaded
+            ? ([new CommandInfo("heal", "/heal", []),
+                .. HasItem ? new[] { new CommandInfo("item", "/item", []) } : [],
+                .. HasItemGive ? new[] { new CommandInfo("item_give", "/item_give", []) } : []], null)
+            : (null, "not loaded");
 
         public Task<CommandRunResult> RunAsync(string connectionId, string commandLine, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
@@ -91,7 +95,7 @@ public sealed class FoulbornServerAccessTests
         commands.HasItem = false;
 
         FbBuildResponse built = await server.BuildAsync("c1", Build(free: false), default);
-        Assert.Equal("Making items needs GM Commands' /item.", built.Message);
+        Assert.Equal("This needs the /item chat command, which you cannot use on this server.", built.Message);
         Assert.Equal(0, host.Asked);
     }
 
@@ -111,7 +115,7 @@ public sealed class FoulbornServerAccessTests
     }
 
     [Fact]
-    public async Task Item_codes_need_gm_commands_item_and_free_mode()
+    public async Task Item_codes_need_item_give_and_free_mode()
     {
         var import = new FbImportRequest(1, ["ATC:{}"]);
         var (off, _, offHost) = Create(allowFree: false);
@@ -122,8 +126,8 @@ public sealed class FoulbornServerAccessTests
         Assert.Equal(0, offHost.Asked);
 
         var (on, commands, host) = Create(allowFree: true);
-        commands.HasItem = false;
-        Assert.Equal("Making items needs GM Commands' /item.", (await on.ImportAsync("c1", import, default)).Problems[0]);
+        commands.HasItemGive = false;
+        Assert.Equal("This needs the /item_give chat command, which you cannot use on this server.", (await on.ImportAsync("c1", import, default)).Problems[0]);
         commands.Loaded = false;
         Assert.Equal("not loaded", on.HeldItem("c1", new FbHeldItemRequest(2)).Error);
         Assert.Equal("not loaded", on.ModLookup("c1", new FbModLookupRequest(3, ["x"])).Error);
