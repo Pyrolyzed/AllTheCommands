@@ -31,6 +31,8 @@ public sealed class GmCommandsTab : ITabPage
     private CommandDetailView? _detail;
 
     private IReadOnlyList<CommandEntry> _entries = [];
+    /// <summary>The commands the list shows; null while it shows a message instead.</summary>
+    private IReadOnlyList<CommandInfo>? _shownCommands;
     private List<CommandEntry?> _rowEntries = [];
     private List<string> _categories = [AllCategories];
     private CommandEntry? _selected;
@@ -171,6 +173,10 @@ public sealed class GmCommandsTab : ITabPage
             return;
         }
 
+        // The reply to the open's catalog request is nearly always the catalog shown from the cache: rebuilding the
+        // list for it was a second lag spike a few frames after the open.
+        if (_shownCommands is not null && CommandCatalog.SameCommands(_shownCommands, response.Commands)) return;
+        _shownCommands = response.Commands;
         _entries = CommandCatalog.Build(response.Commands);
         string previous = CurrentCategory;
         _categories = [AllCategories, .. _entries.Select(e => e.Category).Distinct().OrderBy(CommandCatalog.CategoryIndex)];
@@ -299,6 +305,7 @@ public sealed class GmCommandsTab : ITabPage
     private void ShowMessageRow(string text)
     {
         _rowEntries = [null];
+        _shownCommands = null;
         _list?.SetRows([new ListRow(text, Theme.TextFaint, Selectable: false)]);
         if (_count is not null) _count.Text = string.Empty;
     }

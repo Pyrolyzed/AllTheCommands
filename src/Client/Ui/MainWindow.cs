@@ -14,6 +14,8 @@ public sealed class MainWindow : IDisposable
     private readonly IUiControl _host;
     private readonly IUiWindow _window;
     private readonly List<ITabPage> _pages = [];
+    private readonly List<IUiControl> _contents = [];
+    private readonly List<bool> _built = [];
     private readonly ITabContainer? _tabs;
     private readonly ILabel? _status;
     private readonly ILabel? _keyHint;
@@ -74,19 +76,20 @@ public sealed class MainWindow : IDisposable
             _tabs.SetPosition(6f, 6f);
             _tabs.SetSize(tabsHost.Rect.Width - 12f, tabsHost.Rect.Height - 12f);
 
+            // A page is built the first time its tab shows: building every tab at open was most of the open's lag.
             foreach (Func<MainWindow, ITabPage> factory in pageFactories)
             {
                 ITabPage page = factory(this);
                 _pages.Add(page);
-                IUiControl content = _tabs.AddTab(page.Title);
-                page.Build(content);
+                _contents.Add(_tabs.AddTab(page.Title));
+                _built.Add(false);
             }
 
             _tabs.ActiveTabChanged += OnActiveTabChanged;
             if (_pages.Count > 0)
             {
                 _tabs.SelectTab(0);
-                _pages[0].OnShown();
+                Show(0);
             }
 
             _startAt = position;
@@ -131,8 +134,9 @@ public sealed class MainWindow : IDisposable
         if (!IsOpen) return;
         ShowToggleKey(); // a rebind while the window is open
         ApplyDrag();
-        foreach (ITabPage page in _pages)
-            page.OnFrame(deltaSeconds);
+        for (int i = 0; i < _pages.Count; i++)
+            if (_built[i])
+                _pages[i].OnFrame(deltaSeconds);
         PanelTooltip.OnFrame();
     }
 
@@ -329,13 +333,31 @@ public sealed class MainWindow : IDisposable
             catch (Exception ex) { _context.Logger.Warn($"Tab '{page.Title}' failed to dispose: {ex.Message}"); }
         }
         _pages.Clear();
+        _contents.Clear();
+        _built.Clear();
         _statusTips.Dispose();
     }
 
     private void OnActiveTabChanged(int index)
     {
-        if (index >= 0 && index < _pages.Count)
-            _pages[index].OnShown();
+        if (index < 0 || index >= _pages.Count) return;
+        try { Show(index); }
+        catch (Exception ex)
+        {
+            // The first tab's failure stops the open (the constructor rethrows); a later tab's only that tab.
+            _context.Logger.Error($"Tab '{_pages[index].Title}' failed to build: {ex}");
+            SetStatus($"The {_pages[index].Title} tab failed to build: {ex.Message}", Theme.Error);
+        }
+    }
+
+    private void Show(int index)
+    {
+        if (!_built[index])
+        {
+            _built[index] = true;
+            _pages[index].Build(_contents[index]);
+        }
+        _pages[index].OnShown();
     }
 
     private void OnWindowClosed()

@@ -22,6 +22,17 @@ public sealed partial class CommandCatalogTests
     }
 
     [Fact]
+    public void Same_commands_compares_names_usage_and_argument_kinds()
+    {
+        CommandInfo[] shown = [new("gem", "/gem <name>", ["gem"]), new("level", "/level <n>", ["int"])];
+        Assert.True(CommandCatalog.SameCommands(shown, [new("gem", "/gem <name>", ["gem"]), new("level", "/level <n>", ["int"])]));
+        Assert.False(CommandCatalog.SameCommands(shown, [shown[0]]));
+        Assert.False(CommandCatalog.SameCommands(shown, [shown[0], new("level", "/level <n> [x]", ["int"])]));
+        Assert.False(CommandCatalog.SameCommands(shown, [shown[0], new("level", "/level <n>", ["text"])]));
+        Assert.False(CommandCatalog.SameCommands(shown, [shown[1], shown[0]]));
+    }
+
+    [Fact]
     public void Atlas_points_explains_its_invalid_atlas_error()
     {
         CommandEntry entry = CommandCatalog.Describe(new CommandInfo("atlas_points", "/atlas_points [<n>]", []));

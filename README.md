@@ -82,7 +82,7 @@ Another client mod can add its own tab to the window without referencing this mo
 - Entry `"tabs"` is a `ConcurrentDictionary<string, object>` from your mod id to `(string Title, Action<IUiControl> Build, Action Shown, Action<float> Frame, Action Closed)`. Add it in `Load`, remove it in `Unload`.
 - Entry `"host"` is an `Action<string>` that shows a line in the window's footer. It is there while All The Commands is loaded.
 
-The window reads the tabs each time it opens and puts them after its own, ordered by mod id. `Build` gets the tab's content container; `Shown` runs when the tab is selected, `Frame` once per game frame while the window is open, and `Closed` when the window closes. If a call throws, the error is logged, the tab shows "This tab failed: …" and the rest of the window keeps working. Put `"all-the-commands"` in your `nativeClient.depends` so your mod loads after this one.
+The window reads the tabs each time it opens and puts them after its own, ordered by mod id. `Build` gets the tab's content container the first time the tab is selected (so a window opens without building every tab); `Shown` runs when the tab is selected, `Frame` once per game frame while the window is open and the tab has been built, and `Closed` when the window closes. If a call throws, the error is logged, the tab shows "This tab failed: …" and the rest of the window keeps working. Put `"all-the-commands"` in your `nativeClient.depends` so your mod loads after this one.
 
 ## Debugging .ui files
 
