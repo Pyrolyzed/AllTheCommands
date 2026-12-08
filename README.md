@@ -12,7 +12,7 @@ You need LocalExile 0.7.3-beta (Path of Exile client 3.29.3c or 3.29.3d) and, fo
 2. When Waypoint asks, install and enable **LECE** (LocalExile Client Extender) and approve **raw access**. If LECE is off, turn on **Settings → Enable LECE client extender**. Without LECE only the server half runs and no window appears.
 3. Close the game completely and start it again from Waypoint.
 
-In game, the HUD menu (the menu holding Options and Social) has an **All The Commands** row, and **F8** opens the window. If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`. To use another key, rebind "Toggle All The Commands" in the Pause Menu under Mods (LECE 1.6.0+), in Options > Input, or in `Client/Mods/keybinds.json`; the menu row and the window's footer show the key bound now. The menu row needs a LECE with HUD menu entries (LocalExile-ClientExtender#28); without it, the key still opens the window.
+In game, the HUD menu (the menu holding Options and Social) has an **All The Commands** row, and **F8** opens the window. If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`. To use another key, rebind "Toggle All The Commands" in the Pause Menu under Mods (LECE 1.6.0+), in Options > Input, or in `Client/Mods/keybinds.json`; the menu row and the window's footer show the key bound now. The mod needs LECE 1.6.11 or later (HUD menu entries).
 
 You don't need to copy the `Metadata/UI` files by hand: the installer puts them in `Client/Mods/all-the-commands/`.
 

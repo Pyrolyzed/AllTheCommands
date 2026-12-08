@@ -35,7 +35,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private bool _closeWhenBack;
     // The window closed while one of its text boxes had focus: the game keeps that focus on the hidden box.
     private bool _focusLeftByWindow;
-    // The last left click was on the window, so a focused text box can be the window's (not the chat or a stash search).
+    // The focus was last put in a text box of the window, so a focused box can be the window's (not the chat or a stash search).
     private volatile bool _clickedInWindow;
     private IDisposable? _keys;
 
@@ -60,12 +60,12 @@ public sealed class AllTheCommandsClientMod : IClientMod
         context.TrackDisposable(_foulborn);
 
         // A row in the game's HUD menu (Options, Social, ...); the HUD shows it from the next character-select round trip.
-        // Needs a LECE with HUD menu entries (LocalExile-ClientExtender#28). On an older one the window still opens
+        // HUD menu entries came in LECE 1.6.11 (mod.json asks for it). Should an older one load the mod, the window still opens
         // with its key: its SDK lacks the method (MissingMethodException), or its host does not implement it.
         try { RegisterMenuEntry(context); }
         catch (Exception ex) when (ex is MissingMethodException or NotSupportedException)
         {
-            context.Logger.Warn("This LECE has no HUD menu entries (needs LocalExile-ClientExtender#28): open the window with its key.");
+            context.Logger.Warn("This LECE has no HUD menu entries (needs LECE 1.6.11): open the window with its key.");
         }
 
         context.TrackDisposable(context.Game.Input.Keybinds.Register(
@@ -91,7 +91,10 @@ public sealed class AllTheCommandsClientMod : IClientMod
         {
             if (e.Button != MouseButton.Left || e.Kind != InputEventKind.Down) return;
             _focusLeftByWindow = false;
-            _clickedInWindow = _window?.ContainsPixel(e.X, e.Y) == true;
+            // Seen in game (LECE 1.6.11): a click on a box of the window focuses it, a click elsewhere on the window
+            // leaves the focus where it was (the chat keeps it), and a click outside it (the HUD menu) clears it.
+            if (_window?.ContainsPixel(e.X, e.Y) != true) _clickedInWindow = false;
+            else if (context.Game.Hover.HoveredControl is ITextBox) _clickedInWindow = true;
         }, priority: 50, allowWhenTextInputFocused: true));
 
         TextBoxText.Initialize(context);
@@ -188,8 +191,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
         window.Closed += () =>
         {
             _position = window.Position ?? _position;
-            // Any close (the X too): a box of the window that had the focus keeps it while hidden. A click moves the focus
-            // (seen in game: a click on the HUD menu or a label clears it), so after a click on the window the focus is its own.
+            // Any close (the X too): a box of the window that had the focus keeps it while hidden. _clickedInWindow says
+            // the last click that moved the focus put it in one of the window's boxes.
             if (_context is { } ctx) _focusLeftByWindow |= _clickedInWindow && ctx.Game.Input.IsTextInputFocused;
             if (!ReferenceEquals(_window, window)) return;
             _window = null;
@@ -212,10 +215,12 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private void OnKey(KeyEventArgs e)
     {
         if (_unloading || !e.IsDown) return;
-        if (e.VirtualKey == 0x0D) // VK_RETURN: opens or submits the chat, so the focus is no longer the window's
+        if (e.VirtualKey == 0x0D) // VK_RETURN
         {
+            // The closed window's box can't take it: it opens or submits the chat.
             _focusLeftByWindow = false;
-            _clickedInWindow = false;
+            // A box the window's click focused takes it (search, run a command) and may keep the focus; else it's the chat.
+            if (!e.IsTextInputFocused) _clickedInWindow = false;
         }
         // Escape closes the window like the game's own panels, without also opening the game menu. This handler runs
         // before Dropdowns' (lower priority first), so an open dropdown is still flagged here and keeps this Escape.

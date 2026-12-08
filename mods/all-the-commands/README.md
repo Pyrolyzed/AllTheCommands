@@ -4,6 +4,6 @@ An in-game window that runs the chat commands (GM Commands, the server's own and
 
 Works with LocalExile 0.7.3-beta (Path of Exile client 3.29.3c or 3.29.3d). Most of the GM Commands tab's commands come from the `gm-commands` mod.
 
-After installing from Waypoint's Browse panel, install and enable **LECE** (LocalExile Client Extender) when Waypoint asks, approve **raw access**, then restart the game from Waypoint. In game, the HUD menu has an **All The Commands** row (with a LECE that has HUD menu entries; it shows after a trip to character select if the mod was turned on in game), and **F8** opens the window (rebind it in the Pause Menu under Mods (LECE 1.6.0+), in Options > Input, or in `Client/Mods/keybinds.json`).
+After installing from Waypoint's Browse panel, install and enable **LECE** (LocalExile Client Extender) when Waypoint asks, approve **raw access**, then restart the game from Waypoint. In game, the HUD menu has an **All The Commands** row (LECE 1.6.11 or later; it shows after a trip to character select if the mod was turned on in game), and **F8** opens the window (rebind it in the Pause Menu under Mods (LECE 1.6.0+), in Options > Input, or in `Client/Mods/keybinds.json`).
 
 This folder exists for Waypoint's Browse panel, which reads `mods/<id>/` for each entry in the repository's `mods.json`. The mod's source and full documentation are at the [repository root](../../README.md).
