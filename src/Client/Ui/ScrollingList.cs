@@ -70,6 +70,8 @@ public sealed class ScrollingList : IDisposable
     /// frames left to wait for it.</summary>
     private float _pendingScroll;
     private int _pendingFrames;
+    /// <summary>Rows a pending ScrollTo needs made (through the last one on screen at its target) before its wait counts down.</summary>
+    private int _pendingLines;
     /// <summary>Wheel notches over this list not yet applied (positive scrolls down); written by the input handler.</summary>
     private int _pendingNotches;
     private readonly IDisposable? _wheelSubscription;
@@ -255,7 +257,7 @@ public sealed class ScrollingList : IDisposable
         if (_pendingFrames > 0)
         {
             // Reading MaxScrollOffset refreshes the range SetScrollOffset clamps to.
-            if (_scroll.MaxScrollOffset + 1f >= _pendingScroll || --_pendingFrames == 0)
+            if (PendingScrollReady(_scroll.MaxScrollOffset, _pendingScroll, _rowControls.Count, _pendingLines, ref _pendingFrames))
             {
                 _pendingFrames = 0;
                 _scroll.SetScrollOffset(_pendingScroll);
@@ -322,6 +324,15 @@ public sealed class ScrollingList : IDisposable
         MoveTo(RowSnap.Settle(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f), offset);
     }
 
+    /// <summary>
+    /// Whether a pending ScrollTo can be set now: the game's range reaches it, or the rows it shows are made and the
+    /// range still has not caught up after <paramref name="frames"/> more frames. A long list makes
+    /// <see cref="RowsPerFrame"/> rows a frame, so a target past the first few hundred rows waits for them rather than
+    /// a fixed number of frames.
+    /// </summary>
+    public static bool PendingScrollReady(float maxOffset, float pending, int built, int needed, ref int frames) =>
+        maxOffset + 1f >= pending || (built >= needed && --frames <= 0);
+
     private void MoveTo(float top, float currentOffset)
     {
         _settledTop = top;
@@ -362,6 +373,7 @@ public sealed class ScrollingList : IDisposable
             // Rounded like MoveTo: the game keeps the offset as a whole number.
             _pendingScroll = MathF.Round(_settledTop / _unitsPerOffset);
             _pendingFrames = 10;
+            _pendingLines = Math.Min(_lines.Count, (int)MathF.Ceiling((_settledTop + _height) / Theme.RowHeight));
             _scrollToUnmeasured = !_scaleKnown;
             _scroll.SetScrollOffset(_pendingScroll);
         }
