@@ -234,7 +234,7 @@ public sealed class ScrollingList : IDisposable
         if (_pendingFrames > 0)
         {
             // Reading MaxScrollOffset refreshes the range SetScrollOffset clamps to.
-            if (_scroll.MaxScrollOffset + 0.5f >= _pendingScroll || --_pendingFrames == 0)
+            if (_scroll.MaxScrollOffset + 1f >= _pendingScroll || --_pendingFrames == 0)
             {
                 _pendingFrames = 0;
                 _scroll.SetScrollOffset(_pendingScroll);
@@ -327,9 +327,12 @@ public sealed class ScrollingList : IDisposable
         float top = _firstLine[index] * Theme.RowHeight;
         if (top < _settledTop || top + Theme.RowHeight > _settledTop + _height)
         {
-            _settledTop = Math.Max(0f, MathF.Floor((top - _height / 3f) / Theme.RowHeight) * Theme.RowHeight);
+            float maxTop = Math.Max(0f, LineCount * Theme.RowHeight - _height);
+            _settledTop = Math.Min(maxTop,
+                Math.Max(0f, MathF.Floor((top - _height / 3f) / Theme.RowHeight) * Theme.RowHeight));
             // Right after SetRows the game's range is still the old rows': clamped now, so finish it in OnFrame.
-            _pendingScroll = _settledTop / _unitsPerOffset;
+            // Rounded like MoveTo: the game keeps the offset as a whole number.
+            _pendingScroll = MathF.Round(_settledTop / _unitsPerOffset);
             _pendingFrames = 10;
             _scroll.SetScrollOffset(_pendingScroll);
         }
