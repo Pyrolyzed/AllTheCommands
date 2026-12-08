@@ -90,10 +90,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         context.TrackDisposable(context.Game.Input.OnMouse(e =>
         {
             if (e.Button != MouseButton.Left || e.Kind != InputEventKind.Down) return;
-        {
             _focusLeftByWindow = false;
-            _clickedInWindow = false;
-        }
             _clickedInWindow = _window?.ContainsPixel(e.X, e.Y) == true;
         }, priority: 50, allowWhenTextInputFocused: true));
 
@@ -191,7 +188,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
         window.Closed += () =>
         {
             _position = window.Position ?? _position;
-            // Any close (the X too): a text box of it that had focus keeps it while hidden.
+            // Any close (the X too): a box of the window that had the focus keeps it while hidden. A click moves the focus
+            // (seen in game: a click on the HUD menu or a label clears it), so after a click on the window the focus is its own.
             if (_context is { } ctx) _focusLeftByWindow |= _clickedInWindow && ctx.Game.Input.IsTextInputFocused;
             if (!ReferenceEquals(_window, window)) return;
             _window = null;

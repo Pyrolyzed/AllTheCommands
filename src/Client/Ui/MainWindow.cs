@@ -199,9 +199,6 @@ public sealed class MainWindow : IDisposable
         return camera.ViewportHeight > 0f ? CameraState.VirtualUiHeight / camera.ViewportHeight : 0f;
     }
 
-    // Input thread: only the drag state changes here; the game thread moves the window. The press is left to the game
-    // (the panel takes it, so no world click): LECE swallows the release of a handled press before mod handlers see it,
-    // and without that release the drag would follow the cursor until the next click.
     /// <summary>Whether the cursor at (<paramref name="x"/>, <paramref name="y"/>) in client pixels is on the live window.</summary>
     public bool ContainsPixel(int x, int y)
     {
@@ -209,6 +206,9 @@ public sealed class MainWindow : IDisposable
         return !_disposed && _interactive && _drag is { } drag && scale > 0f && drag.Contains(x * scale, y * scale);
     }
 
+    // Game thread (LECE input handlers): only the drag state changes here; OnFrame moves the window. The press is left
+    // to the game (the panel takes it, so no world click): LECE swallows the release of a handled press before mod
+    // handlers see it, and without that release the drag would follow the cursor until the next click.
     private void OnMouse(MouseEventArgs e)
     {
         if (_disposed || _drag is not { } drag) return;
