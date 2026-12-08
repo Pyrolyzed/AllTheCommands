@@ -16,6 +16,9 @@ public sealed class MainWindow : IDisposable
     private readonly List<ITabPage> _pages = [];
     private readonly ITabContainer? _tabs;
     private readonly ILabel? _status;
+    private readonly ILabel? _keyHint;
+    private readonly Func<string?>? _toggleKey;
+    private string? _shownKeyHint;
     private readonly CutTextTips _statusTips;
     private readonly IDisposable? _mouse;
     private readonly (float X, float Y)? _startAt;
@@ -31,8 +34,9 @@ public sealed class MainWindow : IDisposable
 
     /// <param name="host">The game's UI root (see <see cref="PanelHost"/>); the window is created inside it.</param>
     /// <param name="position">Where the last window of this session was moved to (its top-left corner), if it was.</param>
+    /// <param name="toggleKey">The key bound to the toggle now (null: unbound), for the footer hint.</param>
     public MainWindow(IClientContext context, IUiControl host, IEnumerable<Func<MainWindow, ITabPage>> pageFactories,
-        (float X, float Y)? position = null)
+        (float X, float Y)? position = null, Func<string?>? toggleKey = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(host);
@@ -57,6 +61,9 @@ public sealed class MainWindow : IDisposable
         {
             _window.Closed += OnWindowClosed;
             _status = _window.Find<ILabel>("status_label");
+            _keyHint = _window.Find<ILabel>("hotkey_hint_label");
+            _toggleKey = toggleKey;
+            ShowToggleKey();
             PanelTooltip.Bind(_window);
 
             if (_window.Find<IButton>("close_button") is { } close)
@@ -105,6 +112,16 @@ public sealed class MainWindow : IDisposable
         _status.ForegroundColor = colour ?? Theme.TextMuted;
     }
 
+    // Panel.ui's "F8 - show or hide" until the first call; written only when the text changes.
+    private void ShowToggleKey()
+    {
+        if (_keyHint is null || _toggleKey is null) return;
+        string hint = ToggleKey.Hint(_toggleKey());
+        if (hint == _shownKeyHint) return;
+        _keyHint.Text = hint;
+        _shownKeyHint = hint;
+    }
+
     /// <summary>Where the window's top-left corner stands, in UI units (the next open in this session keeps it).</summary>
     public (float X, float Y)? Position => _drag?.Position ?? _startAt;
 
@@ -112,6 +129,7 @@ public sealed class MainWindow : IDisposable
     public void OnFrame(float deltaSeconds)
     {
         if (!IsOpen) return;
+        ShowToggleKey(); // a rebind while the window is open
         ApplyDrag();
         foreach (ITabPage page in _pages)
             page.OnFrame(deltaSeconds);

@@ -9,7 +9,7 @@ using LocalExile.Client.Sdk.Engine;
 namespace DualMod.AllTheCommands.Client;
 
 /// <summary>
-/// Client half of <c>all-the-commands</c>: the HUD button and the F8 hotkey that toggle the window, the protocol
+/// Client half of <c>all-the-commands</c>: the HUD button and the hotkey (F8 unless rebound) that toggle the window, the protocol
 /// client, and the list of tabs. To add a tab, add its factory to <see cref="TabFactories"/>.
 /// </summary>
 public sealed class AllTheCommandsClientMod : IClientMod
@@ -18,6 +18,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private CommandClient? _client;
     private FoulbornClient? _foulborn;
     private MainWindow? _window;
+    private SlotButtonTooltip? _slotTip;
     private ReplyGate? _replies;
     // Where the window was dragged to; the next open in this session starts there. Not saved: a position from another
     // resolution or UI scale could open the window off screen, and the centre is a fine start for a new session.
@@ -49,12 +50,15 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _foulborn = new FoulbornClient(context, _replies);
         context.TrackDisposable(_foulborn);
 
-        context.TrackDisposable(context.Game.Screens.RegisterSlotButton(
+        ISlotAttachment slot = context.Game.Screens.RegisterSlotButton(
             ScreenSlot.HudTopRight,
             AllTheCommandsProtocol.SlotButtonId,
             "Commands",
             ToggleWindow,
-            new SlotAttachmentOptions(Order: 50, Width: 108f, Height: 26f, Tooltip: "All The Commands (F8)")));
+            new SlotAttachmentOptions(Order: 50, Width: 108f, Height: 26f));
+        context.TrackDisposable(slot);
+        // The tooltip names the key bound now, not the one bound when LECE mounted the button.
+        _slotTip = new SlotButtonTooltip(context.Game.Tooltips, slot, () => ToggleKey.Tooltip(ToggleKey.Current(context)));
 
         context.TrackDisposable(context.Game.Input.Keybinds.Register(
             AllTheCommandsProtocol.ToggleKeybindId,
@@ -89,6 +93,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
         if (_context is { } context)
             context.Game.Frame -= OnFrame;
         CloseWindow();
+        _slotTip?.Dispose();
+        _slotTip = null;
 #if DEBUG
         _probe?.Dispose();
         _probe = null;
@@ -137,7 +143,8 @@ public sealed class AllTheCommandsClientMod : IClientMod
     // or transient tree; that also covers what the old root-refresh probe (a throwaway top-level Load) worked around.
     private void OpenMainWindow(IClientContext context, IUiControl host, CommandClient client, FoulbornClient foulborn)
     {
-        var window = new MainWindow(context, host, TabFactories(context, client, foulborn), _position);
+        var window = new MainWindow(context, host, TabFactories(context, client, foulborn), _position,
+            () => ToggleKey.Current(context));
         window.Closed += () =>
         {
             _position = window.Position ?? _position;
@@ -164,6 +171,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
 #if DEBUG
         _probe?.OnFrame();
 #endif
+        _slotTip?.OnFrame();
         // Leaving the game (character select, login) frees the game UI the window is mounted in, and a rebuilt UI hangs
         // the HUD under a new root; either way drop the window without touching it: a parent check would read freed
         // memory and could pass. Without a HUD (loading) leave the window alone until it is back. All of this before

@@ -12,7 +12,7 @@ You need LocalExile 0.7.3-beta (Path of Exile client 3.29.3c or 3.29.3d) and, fo
 2. When Waypoint asks, install and enable **LECE** (LocalExile Client Extender) and approve **raw access**. If LECE is off, turn on **Settings → Enable LECE client extender**. Without LECE only the server half runs and no window appears.
 3. Close the game completely and start it again from Waypoint.
 
-In game, a **Commands** button appears in the top-right corner of the HUD, and **F8** opens the window (remappable in `Client/Mods/keybinds.json`). If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`.
+In game, a **Commands** button appears in the top-right corner of the HUD, and **F8** opens the window. If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`. To use another key, rebind "Toggle All The Commands" in the Pause Menu under Mods (LECE 1.6.0+), in Options > Input, or in `Client/Mods/keybinds.json`; the button's tooltip and the window's footer show the key bound now.
 
 You don't need to copy the `Metadata/UI` files by hand: the installer puts them in `Client/Mods/all-the-commands/`.
 
@@ -44,7 +44,7 @@ scripts/deploy.ps1        build + validation + install
 
 The server reloads the mod by itself (hot reload), so the script only restarts the client (`Game.patched.exe`) with the same `--patching-server` as the running game.
 
-In game, open the window with the **Commands** button (HUD, top-right corner) or the **F8** key. Insert is not used: LECE 1.5.0 reserves it for its own overlay.
+In game, open the window with the **Commands** button (HUD, top-right corner) or its key (**F8** unless rebound). Insert is not used: LECE 1.5.0 reserves it for its own overlay.
 
 ## GM Commands tab
 
