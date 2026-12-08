@@ -39,7 +39,12 @@ public sealed class ToggleKeyTests
     [InlineData(0x77, KeyModifiers.None, false)] // F8
     [InlineData(0x87, KeyModifiers.None, false)] // F24
     [InlineData(0x2D, KeyModifiers.None, false)] // Insert
-    [InlineData(0x24, KeyModifiers.None, false)] // Home
+    [InlineData(0x24, KeyModifiers.None, true)] // Home: moves the caret
+    [InlineData(0x23, KeyModifiers.None, true)] // End
+    [InlineData(0x25, KeyModifiers.None, true)] // Left arrow
+    [InlineData(0x28, KeyModifiers.None, true)] // Down arrow
+    [InlineData(0x21, KeyModifiers.None, false)] // Page Up
+    [InlineData(0x22, KeyModifiers.None, false)] // Page Down
     [InlineData(0x4B, KeyModifiers.Control, false)] // Ctrl+K
     [InlineData(0x60, KeyModifiers.Alt, false)]
     public void CanTypeKnowsKeysThatType(int key, KeyModifiers modifiers, bool types) =>

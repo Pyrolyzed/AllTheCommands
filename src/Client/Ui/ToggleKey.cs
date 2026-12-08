@@ -29,12 +29,13 @@ public static class ToggleKey
         catch (Exception) { return null; } // a missing key is not worth an error
     }
 
-    /// <summary>Whether a chord can type into a text box: not with Ctrl or Alt, not a mouse button, and not a function,
-    /// navigation or lock key. Unknown (null) counts as typing, the safe side for a text box.</summary>
+    /// <summary>Whether a chord does something in a text box (types, or moves the caret: arrows, Home, End): not with
+    /// Ctrl or Alt, not a mouse button, and not a function, Page Up/Down, Insert or lock key. Unknown (null) counts as
+    /// typing, the safe side for a text box.</summary>
     public static bool CanType(KeyChord? chord) =>
         chord is not { } c
         || (!c.IsEmpty && !c.IsMouseChord && (c.Modifiers & (KeyModifiers.Control | KeyModifiers.Alt)) == 0
-            && c.VirtualKey is not (>= 0x70 and <= 0x87 or >= 0x21 and <= 0x28 or 0x2D or 0x13 or 0x14 or 0x90 or 0x91));
+            && c.VirtualKey is not (>= 0x70 and <= 0x87 or 0x21 or 0x22 or 0x2D or 0x13 or 0x14 or 0x90 or 0x91));
 
     /// <summary>Whether the toggle key toggles the window (true) or goes to the game as typing (false). It types only
     /// in a text box and only when it can type (Numpad 0 can, F8 cannot), except when the focus is the one a closed
