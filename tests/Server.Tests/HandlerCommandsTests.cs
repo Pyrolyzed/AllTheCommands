@@ -134,6 +134,28 @@ public sealed class HandlerCommandsTests
         Assert.Equal("no data", (await foulborn.BuildAsync("c1", Build(free: true), default)).Message);
     }
 
+    /// <summary>This mod's own chat commands, checked with the player's table at hand (ServerAccess.Refusal(names, handler)).</summary>
+    private static readonly Handler[] Typed = [Handler.Voidstones, Handler.AtlasAll];
+
+    [Fact]
+    public void Typed_commands_are_gated_like_the_window()
+    {
+        string[] every = [.. ServerAccess.Commands.Values.Where(c => c != ServerAccess.OwnTable).Distinct()];
+        foreach (Handler handler in Typed)
+        {
+            string needed = ServerAccess.Commands[handler];
+            Assert.NotEqual(ServerAccess.OwnTable, needed);
+            var access = new ServerAccess(new Table());
+            Assert.Null(access.Refusal(() => every, handler));
+            Assert.Equal($"This needs the /{needed} chat command, which you cannot use on this server.",
+                access.Refusal(() => every.Where(c => c != needed), handler));
+            // Fail-closed: a table that cannot be built, or the server turned off, refuses.
+            Assert.Equal(ServerAccess.CheckFailed, access.Refusal(() => throw new InvalidOperationException("no table"), handler));
+            Assert.NotNull(new ServerAccess(new Table(), enabled: false).Refusal(() => every, handler));
+        }
+        Assert.NotNull(new ServerAccess(new Table()).Refusal(() => every, (Handler)999));
+    }
+
     [Fact]
     public async Task Each_handler_is_gated_on_its_own_chat_command()
     {
@@ -161,6 +183,7 @@ public sealed class HandlerCommandsTests
         {
             string needed = ServerAccess.Commands[handler];
             if (needed == ServerAccess.OwnTable) continue; // Catalog, Values, Execute: the test above
+            if (Typed.Contains(handler)) continue; // this mod's chat commands: Typed_commands_are_gated_like_the_window
             Assert.True(calls.ContainsKey(handler), $"{handler} has no call in this test");
             foreach (bool has in new[] { false, true })
             {

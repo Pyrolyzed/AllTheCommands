@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DualMod.AllTheCommands.Server;
 using DualMod.AllTheCommands.Shared;
 using GameServer.Core;
 using GameServer.Core.Protocol.Instance;
@@ -22,9 +23,12 @@ public static class VoidstonesGatewayCommand
 {
     public const string Usage = "/voidstones (dev: puts the Atlas Voidstones not yet socketed into the inventory; socket them on the Atlas)";
 
-    public static IDisposable Register(string owner) =>
+    // The window's check (ServerAccess, Handler.Voidstones) on the player's own chat command table.
+    public static IDisposable Register(string owner, ServerAccess access) =>
         GameEvents.Command(owner, AllTheCommandsProtocol.VoidstonesCommand, Usage, (player, _) =>
-            GmCommandsGate.Has(player) ? GiveAsync(player) : player.Commands!.Reply(GmCommandsGate.Refusal));
+            access.Refusal(() => Program.Commands(player).Usages.Select(c => c.Name), Handler.Voidstones) is { } refusal
+                ? player.Commands!.Reply(refusal)
+                : GiveAsync(player));
 
     private static async Task GiveAsync(Player player)
     {

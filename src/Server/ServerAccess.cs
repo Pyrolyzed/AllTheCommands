@@ -4,11 +4,13 @@ using DualMod.AllTheCommands.Shared;
 namespace DualMod.AllTheCommands.Server;
 
 /// <summary>Every request handler of the server half, named after its request record (<c>FbBuildRequest</c> is
-/// <see cref="FbBuild"/>), plus <see cref="FbBuildFree"/>, a free-mode build.</summary>
+/// <see cref="FbBuild"/>), plus <see cref="FbBuildFree"/>, a free-mode build, and this mod's own chat commands
+/// (<see cref="Voidstones"/>, <see cref="AtlasAll"/>), typed or run from the window.</summary>
 public enum Handler
 {
     Catalog, Values, Execute, Rolls, RollsBuild,
     FbClasses, FbBases, FbUniques, FbBaseDetail, FbUniqueDetail, FbMods, FbModLookup, FbHeldItem, FbImport, FbBuild, FbBuildFree,
+    Voidstones, AtlasAll,
 }
 
 /// <summary>
@@ -28,7 +30,8 @@ public sealed class ServerAccess(ICommandHost host, bool enabled = true, Action<
     /// <summary>The chat command each handler needs, in one place. Making an item needs /item; a free-mode item (any
     /// modifiers, values out of the game's ranges) and an imported item code (always free mode) need /item_give, which
     /// gives an item as composed. Reading the Item Creator's and the roll editor's data needs /item, as they exist only
-    /// to make items.</summary>
+    /// to make items. /voidstones gives items, so it needs /item; /atlas_all sets saved quest flags and completes the
+    /// Atlas, a GM action with no chat command of its own, so it needs /item too, as the window's other GM actions.</summary>
     public static readonly IReadOnlyDictionary<Handler, string> Commands = new Dictionary<Handler, string>
     {
         [Handler.Catalog] = OwnTable,
@@ -47,6 +50,8 @@ public sealed class ServerAccess(ICommandHost host, bool enabled = true, Action<
         [Handler.FbImport] = "item_give",
         [Handler.FbBuild] = "item",
         [Handler.FbBuildFree] = "item_give",
+        [Handler.Voidstones] = "item",
+        [Handler.AtlasAll] = "item",
     }.ToFrozenDictionary();
 
     /// <summary>Why nobody may use the window: the server's <c>enabled</c> setting is off. Null when it is on.</summary>
@@ -66,10 +71,32 @@ public sealed class ServerAccess(ICommandHost host, bool enabled = true, Action<
         }
         var (commands, error) = Table(connectionId);
         if (commands is null) return (null, error);
-        if (needed.Length > 0 && !commands.Any(c => needed.Equals(c.Name, StringComparison.OrdinalIgnoreCase)))
-            return (null, $"This needs the /{needed} chat command, which you cannot use on this server.");
-        return (commands, null);
+        return Missing(commands.Select(c => c.Name), needed) is { } missing ? (null, missing) : (commands, null);
     }
+
+    /// <summary>Why a player may not use <paramref name="handler"/>, or null when they may, for a typed command: it has
+    /// the player at hand, not a connection, so it passes the player's chat command names. Fail-closed like the window's
+    /// check: names that cannot be read refuse.</summary>
+    public string? Refusal(Func<IEnumerable<string>> commandNames, Handler handler)
+    {
+        if (Off is { } off) return off;
+        if (!Commands.TryGetValue(handler, out string? needed))
+        {
+            log?.Invoke($"all-the-commands: handler {handler} has no chat command entry; refused.");
+            return $"The server does not know which chat command {handler} needs.";
+        }
+        try { return Missing([.. commandNames()], needed); }
+        catch (Exception ex)
+        {
+            log?.Invoke($"all-the-commands: checking the commands for {handler} failed: {ex}");
+            return CheckFailed;
+        }
+    }
+
+    private static string? Missing(IEnumerable<string> commandNames, string needed) =>
+        needed.Length == 0 || commandNames.Any(c => needed.Equals(c, StringComparison.OrdinalIgnoreCase))
+            ? null
+            : $"This needs the /{needed} chat command, which you cannot use on this server.";
 
     // shortcut: builds the player's command table on every request (cheap, nothing runs); cache per connection if it shows up in profiles.
     // Building the table runs every mod's command builder for the player: one that throws refuses the request instead

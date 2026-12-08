@@ -67,11 +67,12 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _serverMod.Attach();
 
         // This mod's own chat commands, listed in the window with every other (VoidstonesGatewayCommand.cs, AtlasAllGatewayCommand.cs).
-        // Typed or run from the window, they follow the window's rules: only with enabled on, and only for a player who has GM Commands.
+        // Typed or run from the window, they follow the window's rules: only with enabled on, and only for a player whose
+        // chat command table passes ServerAccess (Handler.Voidstones, Handler.AtlasAll).
         if (settings.Enabled)
         {
-            _voidstones = VoidstonesGatewayCommand.Register(mod.Manifest.Id);
-            _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id);
+            _voidstones = VoidstonesGatewayCommand.Register(mod.Manifest.Id, access);
+            _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id, access);
         }
 
         // The Foulborn Creator tab (FoulbornGatewayHost.cs): the item data and the item itself come from the live Gateway.
@@ -276,27 +277,5 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         }
 
         private static string SizeName(int size) => size switch { 0 => "small", 1 => "medium", _ => "large" };
-    }
-}
-
-/// <summary>Whether GM Commands is loaded for the player, for this mod's own typed commands.</summary>
-public static class GmCommandsGate
-{
-    public const string Refusal = "This command needs the GM Commands mod (Mods/Binaries/gm-commands).";
-    private const string GmCommandsModId = "gm-commands";
-
-    public static bool Has(Player player)
-    {
-        try
-        {
-            foreach (var (owner, _) in GameEvents.CommandsBuilding.Subscribers(player))
-                if (owner.Equals(GmCommandsModId, StringComparison.OrdinalIgnoreCase))
-                    return true;
-        }
-        catch (Exception)
-        {
-            // A builder list that can't be read: refuse.
-        }
-        return false;
     }
 }

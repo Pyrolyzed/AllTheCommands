@@ -13,6 +13,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using DualMod.AllTheCommands.Server;
 using DualMod.AllTheCommands.Shared;
 using GameServer.Core;
 using GameServer.Modding;
@@ -23,9 +24,12 @@ public static class AtlasAllGatewayCommand
 
     private const string SkillBookPrefix = "Metadata/Items/QuestItems/SkillBooks/AtlasSkillBook";
 
-    public static IDisposable Register(string owner) =>
+    // The window's check (ServerAccess, Handler.AtlasAll) on the player's own chat command table.
+    public static IDisposable Register(string owner, ServerAccess access) =>
         GameEvents.Command(owner, AllTheCommandsProtocol.AtlasAllCommand, Usage, (player, _) =>
-            GmCommandsGate.Has(player) ? RunAsync(player) : player.Commands!.Reply(GmCommandsGate.Refusal));
+            access.Refusal(() => Program.Commands(player).Usages.Select(c => c.Name), Handler.AtlasAll) is { } refusal
+                ? player.Commands!.Reply(refusal)
+                : RunAsync(player));
 
     private static async Task RunAsync(Player player)
     {
