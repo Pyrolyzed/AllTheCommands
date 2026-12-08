@@ -25,20 +25,39 @@ public sealed class ToggleKeyTests
     }
 
     [Theory]
-    [InlineData(false, false, false, true)] // no text box: toggles
-    [InlineData(false, true, false, true)]
-    [InlineData(true, true, false, false)] // typing in the window's box (or any box): types
-    [InlineData(true, true, true, false)]
-    [InlineData(true, false, false, false)] // typing in the chat with the window closed: types
-    [InlineData(true, false, true, true)] // the hidden box of a closed window kept the focus: opens
-    public void ToggleKeyTypesInTextBoxes(bool textFocused, bool windowOpen, bool focusLeftByWindow, bool toggles) =>
-        Assert.Equal(toggles, ToggleKey.Toggles(textFocused, windowOpen, focusLeftByWindow));
+    [InlineData(false, true, false, true)] // no text box: toggles
+    [InlineData(true, true, false, false)] // a key that types, in a text box (the window's, the chat, a stash search): types
+    [InlineData(true, false, false, true)] // F8 types nothing: toggles even in a text box
+    [InlineData(true, true, true, true)] // the focus a closed window left on its hidden box: opens, and closes again
+    public void ToggleKeyTypesInTextBoxes(bool textFocused, bool keyCanType, bool focusLeftByWindow, bool toggles) =>
+        Assert.Equal(toggles, ToggleKey.Toggles(textFocused, keyCanType, focusLeftByWindow));
+
+    [Theory]
+    [InlineData(0x60, KeyModifiers.None, true)] // Numpad 0
+    [InlineData(0x4B, KeyModifiers.Shift, true)] // Shift+K
+    [InlineData(0x20, KeyModifiers.None, true)] // Space
+    [InlineData(0x77, KeyModifiers.None, false)] // F8
+    [InlineData(0x87, KeyModifiers.None, false)] // F24
+    [InlineData(0x2D, KeyModifiers.None, false)] // Insert
+    [InlineData(0x24, KeyModifiers.None, false)] // Home
+    [InlineData(0x4B, KeyModifiers.Control, false)] // Ctrl+K
+    [InlineData(0x60, KeyModifiers.Alt, false)]
+    public void CanTypeKnowsKeysThatType(int key, KeyModifiers modifiers, bool types) =>
+        Assert.Equal(types, ToggleKey.CanType(KeyChord.FromKey(key, modifiers)));
+
+    [Fact]
+    public void CanTypeOfMouseUnboundAndUnknown()
+    {
+        Assert.False(ToggleKey.CanType(KeyChord.FromMouse(MouseButton.Left)));
+        Assert.False(ToggleKey.CanType(KeyChord.None));
+        Assert.True(ToggleKey.CanType(null)); // unknown: let a text box have it
+    }
 
     [Theory]
     [InlineData(0x1B, false, true, false, true)]
     [InlineData(0x1B, true, true, false, false)] // held: one close per press
     [InlineData(0x1B, false, false, false, false)] // window closed: the game menu
-    [InlineData(0x1B, false, true, true, false)] // a dropdown takes it first
+    [InlineData(0x1B, false, true, true, false)] // an open dropdown keeps it
     [InlineData(0x77, false, true, false, false)]
     public void EscapeClosesAnOpenWindow(int key, bool repeat, bool open, bool dropdown, bool closes) =>
         Assert.Equal(closes, ToggleKey.EscapeCloses(key, repeat, open, dropdown));
