@@ -18,6 +18,7 @@
     <Compile Include="..\..\src\Server\UniqueRollsGatewayHost.cs" Link="UniqueRollsGatewayHost.cs" />
     <Compile Include="..\..\src\Server\VoidstonesGatewayCommand.cs" Link="VoidstonesGatewayCommand.cs" />
     <Compile Include="..\..\src\Server\AtlasAllGatewayCommand.cs" Link="AtlasAllGatewayCommand.cs" />
+    <Compile Include="..\..\src\Server\GemGatewayCommand.cs" Link="GemGatewayCommand.cs" />
     <Compile Include="EditTests.cs" />
   </ItemGroup>
   <ItemGroup>

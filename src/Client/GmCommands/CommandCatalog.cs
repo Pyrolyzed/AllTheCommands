@@ -198,12 +198,12 @@ public static class CommandCatalog
         },
         ["gem"] = new(Items, "Create Gem")
         {
-            Description = "Puts a skill or support gem into the inventory at a level and quality.",
+            Description = "Puts a skill or support gem into the inventory at any level and quality. Past the gem's highest level it is made at one past it, corrupted; quality goes to 255.",
             Params =
             [
                 ParamSpec.Lookup("Gem", "gem"),
-                ParamSpec.Number("Level", optional: true, min: 1, max: 40),
-                ParamSpec.Number("Quality", optional: true, min: 0, max: 100),
+                ParamSpec.Number("Level", optional: true, min: 1),
+                ParamSpec.Number("Quality", optional: true, min: 0, max: 255),
             ],
             Validate = v => v[1].Length == 0 && v[2].Length > 0 ? "Quality needs a level too." : null,
         },

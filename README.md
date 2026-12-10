@@ -67,6 +67,7 @@ How it works: at the default look nothing changes. Otherwise the client half ser
 - Parameters are set in text boxes and dropdowns. Item, monster, area, gem, stat, NPC and quest flag fields suggest values from the server's catalogues.
 - Unique and radius jewels have a roll editor for choosing each modifier's value.
 - Destructive commands (passive reset, kill, despawn, etc.) need a second click.
+- `/gem` takes any level and quality (`/gem Herald of Ice 40 40`), in place of GM Commands' own (levels 1 to the gem's cap, quality 0 to 20); see [GemGatewayCommand.cs](src/Server/GemGatewayCommand.cs). A gem's level is worked out by the client from its experience, so it stops at the last level of the game's experience table for that gem (20 for most) plus one corrupted level: a higher level makes the gem at that level, corrupted, and says so. Quality is one byte, 0 to 255. It replaces `/gem` only for players who already have it, and only with **Enable All The Commands** on.
 - How commands look and what parameters they take is described in [CommandCatalog.cs](src/Client/GmCommands/CommandCatalog.cs). A command missing from it still shows up, under "Other".
 
 ## Item Creator tab

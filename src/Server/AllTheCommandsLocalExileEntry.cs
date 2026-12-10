@@ -28,6 +28,7 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
     private AllTheCommandsServerMod? _serverMod;
     private FoulbornServer? _foulborn;
     private IDisposable? _voidstones;
+    private IDisposable? _gem;
     private IDisposable? _atlasAll;
 
     public void Load(IModContext mod)
@@ -76,6 +77,8 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         {
             _voidstones = VoidstonesGatewayCommand.Register(mod.Manifest.Id, access);
             _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id, access);
+            // /gem with any level and quality, in place of GM Commands' own and for the same players (GemGatewayCommand.cs).
+            _gem = GemGatewayCommand.Register(mod.Manifest.Id);
         }
 
         // The Foulborn Creator tab (FoulbornGatewayHost.cs): the item data and the item itself come from the live Gateway.
@@ -101,6 +104,8 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
 
     public void Dispose()
     {
+        _gem?.Dispose();
+        _gem = null;
         _atlasAll?.Dispose();
         _atlasAll = null;
         _voidstones?.Dispose();
