@@ -109,8 +109,11 @@ public sealed class GmCommandsTab : ITabPage
             categoryButton.Clicked += ToggleCategories;
         if (_layout.Find<IUiControl>("category_popup_host") is { } popupHost)
         {
-            _categoryList = new ScrollingList(_context, popupHost, "atc_cat", CategoryPopupWidth,
-                CommandCatalog.CategoryOrder.Count * Theme.RowHeight + Theme.RowHeight, scrollbarRoom: 8f);
+            // A control made in code is centred in its parent, so the host has to be exactly the list's size: in a
+            // shorter one the list hung out over the top, across the button above.
+            float listHeight = (CommandCatalog.CategoryOrder.Count + 1) * Theme.RowHeight; // and "All categories"
+            popupHost.SetSize(CategoryPopupWidth, listHeight);
+            _categoryList = new ScrollingList(_context, popupHost, "atc_cat", CategoryPopupWidth, listHeight, scrollbarRoom: 8f);
             _categoryList.RowSelected += OnCategorySelected;
         }
         ShowCategories();

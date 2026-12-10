@@ -56,7 +56,7 @@ public sealed class CommandClient : IDisposable
     public void RequestValues(string kind, string query)
     {
         _valuesId = ++_nextId;
-        _context.Net.Send(new ValuesRequest(_valuesId, kind, query, AllTheCommandsProtocol.MaxValuesPerRequest));
+        _context.Net.Send(new ValuesRequest(_valuesId, kind, query, AllTheCommandsProtocol.MaxValues(kind)));
     }
 
     /// <summary>Runs a command on the server; false (and nothing sent) while another one is running.</summary>
