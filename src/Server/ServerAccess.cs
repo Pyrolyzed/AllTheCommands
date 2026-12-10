@@ -11,6 +11,7 @@ public enum Handler
     Catalog, Values, Execute, Rolls, RollsBuild,
     FbClasses, FbBases, FbUniques, FbBaseDetail, FbUniqueDetail, FbMods, FbModLookup, FbHeldItem, FbImport, FbBuild, FbBuildFree,
     Voidstones, AtlasAll,
+    Look,
 }
 
 /// <summary>
@@ -52,6 +53,8 @@ public sealed class ServerAccess(ICommandHost host, bool enabled = true, Action<
         [Handler.FbBuildFree] = "item_give",
         [Handler.Voidstones] = "item",
         [Handler.AtlasAll] = "item",
+        // The window's size and text size: only how it looks, for any player in game.
+        [Handler.Look] = OwnTable,
     }.ToFrozenDictionary();
 
     /// <summary>Why nobody may use the window: the server's <c>enabled</c> setting is off. Null when it is on.</summary>

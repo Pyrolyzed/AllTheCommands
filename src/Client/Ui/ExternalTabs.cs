@@ -67,7 +67,7 @@ public static class ExternalTabs
             (parent, text) =>
             {
                 ILabel label = main.Context.Game.Ui.CreateLabel(parent, text, $"atc_ext_error_{d.Id}");
-                label.SetPosition(12f, 12f);
+                label.SetPosition(UiScale.X(12f), UiScale.Y(12f));
                 label.ForegroundColor = Theme.Error;
             })));
 }

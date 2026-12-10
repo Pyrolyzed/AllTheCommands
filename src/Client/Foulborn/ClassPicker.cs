@@ -98,7 +98,7 @@ public sealed class ClassPicker : IDisposable
             int selected = SelectedIndex - i * _rowsPerColumn;
             _lists[i]?.SetRows(rows, selected >= 0 && selected < rows.Count ? selected : -1);
         }
-        _popup?.SetSize(Columns * ColumnWidth + 10f, Math.Min(_rowsPerColumn, RowsShown) * Theme.RowHeight + 10f);
+        _popup?.SetSize(UiScale.X(Columns * ColumnWidth + 10f), UiScale.Y(Math.Min(_rowsPerColumn, RowsShown) * Theme.RowHeight + 10f));
     }
 
     public void Dispose()

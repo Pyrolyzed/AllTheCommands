@@ -17,6 +17,7 @@ public static class Theme
     public const string Warning = "rgb(222, 170, 84)";
     public const string Error = "rgb(214, 96, 78)";
 
-    /// <summary>A list row's height, in the 1600-high UI space.</summary>
+    /// <summary>A list row's height, in the 1600-high UI space, in design units (<see cref="UiScale.Y"/> gives it at
+    /// the window's size now).</summary>
     public const float RowHeight = 30f;
 }

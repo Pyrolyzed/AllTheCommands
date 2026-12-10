@@ -44,6 +44,19 @@ public static class AllTheCommandsProtocol
     /// <summary>Most completion values returned for one request of <paramref name="kind"/>.</summary>
     public static int MaxValues(string kind) =>
         kind.Equals(UniqueJewelKind, StringComparison.OrdinalIgnoreCase) ? MaxJewelValuesPerRequest : MaxValuesPerRequest;
+
+    /// <summary>The window's size and text size (settings.json windowScale, textScale), in percent: 100 is the window
+    /// as it always was. Smaller is not offered: LECE's tab strip keeps its own height, so a shorter tab page would
+    /// cut the bottom of its layout off.</summary>
+    public const int DefaultScale = 100;
+    public const int MaxWindowScale = 150;
+    public const int MaxTextScale = 150;
+
+    /// <summary><paramref name="percent"/> within <see cref="DefaultScale"/>..<see cref="MaxWindowScale"/>.</summary>
+    public static int ClampWindowScale(int percent) => Math.Clamp(percent, DefaultScale, MaxWindowScale);
+
+    /// <summary><paramref name="percent"/> within <see cref="DefaultScale"/>..<see cref="MaxTextScale"/>.</summary>
+    public static int ClampTextScale(int percent) => Math.Clamp(percent, DefaultScale, MaxTextScale);
 }
 
 /// <summary>One chat command as the server registered it.</summary>
@@ -102,3 +115,11 @@ public sealed record RollsBuildRequest(int RequestId, string Unique, IReadOnlyLi
 
 /// <summary>S→C: whether the item is in the inventory, and what to tell the player.</summary>
 public sealed record RollsBuildResponse(int RequestId, string Unique, bool Success, string Message);
+
+/// <summary>C→S: asks for the window's look, which the server's settings hold (Waypoint shows them; a client mod's own
+/// settings would only show in game).</summary>
+public sealed record LookRequest(int RequestId);
+
+/// <summary>S→C: the window's size and text size, in percent of the default look (see
+/// <see cref="AllTheCommandsProtocol.DefaultScale"/>).</summary>
+public sealed record LookResponse(int RequestId, int WindowScale, int TextScale);

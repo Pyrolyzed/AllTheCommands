@@ -124,7 +124,7 @@ internal static class UiBits
     {
         IComboBox combo = ui.CreateComboBox(host, id);
         combo.SetPosition(0f, 0f);
-        combo.SetSize(width, height);
+        combo.SetSize(UiScale.X(width), UiScale.Y(height));
         foreach (string item in items) combo.AddItem(item);
         combo.SelectedIndex = 0;
         Dropdowns.Track(combo);

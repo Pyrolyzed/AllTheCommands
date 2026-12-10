@@ -37,8 +37,9 @@ public sealed class MainWindow : IDisposable
     /// <param name="host">The game's UI root (see <see cref="PanelHost"/>); the window is created inside it.</param>
     /// <param name="position">Where the last window of this session was moved to (its top-left corner), if it was.</param>
     /// <param name="toggleKey">The key bound to the toggle now (null: unbound), for the footer hint.</param>
+    /// <param name="startTab">The tab shown first (the window is opened again on the tab it was showing).</param>
     public MainWindow(IClientContext context, IUiControl host, IEnumerable<Func<MainWindow, ITabPage>> pageFactories,
-        (float X, float Y)? position = null, Func<string?>? toggleKey = null)
+        (float X, float Y)? position = null, Func<string?>? toggleKey = null, int startTab = 0)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(host);
@@ -73,8 +74,8 @@ public sealed class MainWindow : IDisposable
 
             IUiControl tabsHost = _window.Require<IUiControl>("tabs_host");
             _tabs = context.Game.Ui.CreateTabContainer(tabsHost, "atc_tabs");
-            _tabs.SetPosition(6f, 6f);
-            _tabs.SetSize(tabsHost.Rect.Width - 12f, tabsHost.Rect.Height - 12f);
+            _tabs.SetPosition(UiScale.X(6f), UiScale.Y(6f));
+            _tabs.SetSize(tabsHost.Rect.Width - UiScale.X(12f), tabsHost.Rect.Height - UiScale.Y(12f));
 
             // A page is built the first time its tab shows: building every tab at open was most of the open's lag.
             foreach (Func<MainWindow, ITabPage> factory in pageFactories)
@@ -85,12 +86,14 @@ public sealed class MainWindow : IDisposable
                 _built.Add(false);
             }
 
-            _tabs.ActiveTabChanged += OnActiveTabChanged;
             if (_pages.Count > 0)
             {
-                _tabs.SelectTab(0);
-                Show(0);
+                // Selected before listening, so the first tab is built once.
+                int first = startTab >= 0 && startTab < _pages.Count ? startTab : 0;
+                _tabs.SelectTab(first);
+                Show(first);
             }
+            _tabs.ActiveTabChanged += OnActiveTabChanged;
 
             _startAt = position;
             _drag = CreateDrag(position);
@@ -106,6 +109,9 @@ public sealed class MainWindow : IDisposable
     public IClientContext Context => _context;
 
     public bool IsOpen => !_disposed && _window.IsOpen;
+
+    /// <summary>The tab showing now.</summary>
+    public int ActiveTab => _disposed || _tabs is null ? 0 : _tabs.ActiveTabIndex;
 
     /// <summary>Shows a line in the footer.</summary>
     public void SetStatus(string text, string? colour = null)

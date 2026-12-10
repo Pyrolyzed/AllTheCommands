@@ -58,13 +58,16 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         // why instead of timing out); free mode (no game rules) only when the server's owner turned it on.
         Settings settings = new(Enabled: true, FreeMode: false);
         try { settings = mod.Settings<Settings>(); }
-        catch (Exception ex) { mod.Log($"[all-the-commands] settings unreadable, using enabled on, free mode off: {ex.Message}"); }
+        catch (Exception ex) { mod.Log($"[all-the-commands] settings unreadable, using enabled on, free mode off, default window: {ex.Message}"); }
         bool allowFree = settings.FreeMode;
 
         var commandHost = new GatewayCommandHost(_gatewayHost);
         var access = new ServerAccess(commandHost, settings.Enabled, mod.Log);
         _serverMod = new AllTheCommandsServerMod(_gatewayHost.Bridge, commandHost, mod.Log, access);
         _serverMod.Attach();
+        // The window's size and text size: the client asks for them, as Waypoint saves them here. Changing one reloads
+        // this mod, and the client asks again when the window next opens or an area is entered.
+        _serverMod.AttachLook(settings.WindowScale, settings.TextScale);
 
         // This mod's own chat commands, listed in the window with every other (VoidstonesGatewayCommand.cs, AtlasAllGatewayCommand.cs).
         // Typed or run from the window, they follow the window's rules: only with enabled on, and only for a player whose
@@ -86,12 +89,15 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _serverMod.AttachRolls(new UniqueRollsGatewayHost(
             connectionId => host.TryGetPlayer(connectionId, out object? obj) && obj is Player p && !p.Closed ? p : null,
             mod.Log));
-        mod.Log($"Loaded 'all-the-commands' (GM Commands window bridge, Item Creator, free mode {(allowFree ? "on" : "off")})" +
+        mod.Log($"Loaded 'all-the-commands' (GM Commands window bridge, Item Creator, free mode {(allowFree ? "on" : "off")}, " +
+            $"window {settings.WindowScale}%, text {settings.TextScale}%)" +
             (settings.Enabled ? "." : "; turned off by its enabled setting: every request is refused."));
     }
 
-    /// <summary>settings.json, as LocalExile binds it.</summary>
-    private sealed record Settings(bool Enabled, bool FreeMode);
+    /// <summary>settings.json, as LocalExile binds it. A settings file from before 1.6.0 has no windowScale or textScale:
+    /// the window keeps its old look.</summary>
+    private sealed record Settings(bool Enabled, bool FreeMode,
+        int WindowScale = AllTheCommandsProtocol.DefaultScale, int TextScale = AllTheCommandsProtocol.DefaultScale);
 
     public void Dispose()
     {

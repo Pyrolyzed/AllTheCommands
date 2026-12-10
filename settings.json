@@ -12,6 +12,24 @@
       "default": false,
       "label": "Allow Item Creator free mode",
       "description": "Lets players build Item Creator items in free mode: any modifier of the game data, any count, values far past their ranges. Off: only items the game's rules allow."
+    },
+    "windowScale": {
+      "type": "integer",
+      "default": 100,
+      "min": 100,
+      "max": 150,
+      "step": 5,
+      "label": "Window size (%)",
+      "description": "How big the F8 window is, in percent of its default size: everything in it (panels, lists, rows, buttons and text) grows alike. Applies the next time the window opens or an area is entered; an open window is rebuilt at the new size."
+    },
+    "textScale": {
+      "type": "integer",
+      "default": 100,
+      "min": 100,
+      "max": 150,
+      "step": 5,
+      "label": "Text size (%)",
+      "description": "How big the window's text is, in percent of the window size above. Rows, lines and the window grow taller with it, not wider, so a line holds fewer characters (a cut text shows in full when hovered). Window size times text size stops at 150%, so the window still fits the screen: past that the text grows no more."
     }
   }
 }

@@ -32,6 +32,7 @@ public sealed class CommandClient : IDisposable
         _subscriptions.Add(context.Net.On<ValuesResponse>(r => OnGameThread(() => HandleValues(r))));
         _subscriptions.Add(context.Net.On<ExecuteResponse>(r => OnGameThread(() => HandleExecute(r))));
         _subscriptions.Add(context.Net.On<RollsResponse>(r => OnGameThread(() => HandleRolls(r))));
+        _subscriptions.Add(context.Net.On<LookResponse>(r => OnGameThread(() => LookReceived?.Invoke(r))));
         _subscriptions.Add(context.Net.On<RollsBuildResponse>(r => OnGameThread(() =>
             HandleExecute(new ExecuteResponse(r.RequestId, _executeCommand ?? string.Empty, r.Success, r.Message, [])))));
     }
@@ -45,6 +46,11 @@ public sealed class CommandClient : IDisposable
     public event Action<ValuesResponse>? ValuesReceived;
     public event Action<ExecuteResponse>? ExecuteCompleted;
     public event Action<RollsResponse>? RollsReceived;
+    /// <summary>The server's window size and text size settings (a server half before 1.6.0 never answers).</summary>
+    public event Action<LookResponse>? LookReceived;
+
+    /// <summary>Asks for the window's size and text size.</summary>
+    public void RequestLook() => _context.Net.Send(new LookRequest(++_nextId));
 
     public void RequestCatalog()
     {
@@ -146,5 +152,6 @@ public sealed class CommandClient : IDisposable
         ValuesReceived = null;
         ExecuteCompleted = null;
         RollsReceived = null;
+        LookReceived = null;
     }
 }

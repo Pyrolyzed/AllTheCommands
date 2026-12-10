@@ -67,7 +67,7 @@ public sealed class GmCommandsTab : ITabPage
 
         IUiControl host = ui.CreateFrame(page, "atc_gm_tab_host");
         host.SetPosition(0f, 0f);
-        host.SetSize(1144f, 700f);
+        host.SetSize(UiScale.X(1144f), UiScale.Y(700f));
         IUiWindow hosted = ui.CreateWindowInto(host, path, null);
         if (hosted.NativeHandle != nint.Zero)
         {
@@ -78,6 +78,7 @@ public sealed class GmCommandsTab : ITabPage
         // A failed load can leave a half-built window behind: hide it rather than leave debris on the page.
         host.Visible = false;
         _context.Logger.Error($"The game could not load {path}; see nativemods-shim.log.");
+        UiScale.ReportRefused(path);
         return null;
     }
 
@@ -112,7 +113,7 @@ public sealed class GmCommandsTab : ITabPage
             // A control made in code is centred in its parent, so the host has to be exactly the list's size: in a
             // shorter one the list hung out over the top, across the button above.
             float listHeight = (CommandCatalog.CategoryOrder.Count + 1) * Theme.RowHeight; // and "All categories"
-            popupHost.SetSize(CategoryPopupWidth, listHeight);
+            popupHost.SetSize(UiScale.X(CategoryPopupWidth), UiScale.Y(listHeight));
             _categoryList = new ScrollingList(_context, popupHost, "atc_cat", CategoryPopupWidth, listHeight, scrollbarRoom: 8f);
             _categoryList.RowSelected += OnCategorySelected;
         }
@@ -268,7 +269,7 @@ public sealed class GmCommandsTab : ITabPage
         if (_categoryValue is not null) _categoryValue.Text = CurrentCategory;
         _categoryList?.SetRows([.. _categories.Select(c => new ListRow(c, Theme.Text))], _categoryIndex);
         // The panel fits the rows, so it never shows empty space or a scrollbar.
-        _categoryPopup?.SetSize(CategoryPopupWidth, _categories.Count * Theme.RowHeight + 10f);
+        _categoryPopup?.SetSize(UiScale.X(CategoryPopupWidth), UiScale.Y(_categories.Count * Theme.RowHeight + 10f));
     }
 
     private void ToggleCategories()

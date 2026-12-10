@@ -17,6 +17,7 @@ public sealed record ListRow(string Text, string Colour, bool Selectable = true,
 /// rows out and clipped them its own way: the last rows of a long list were cut off). Each row is ListRow.ui loaded
 /// into a Frame made in code: a Label made in code has no font and draws nothing. A row is a BasicButton, so a click
 /// selects it, and the selected row shows its highlight. The list height should be a whole number of rows.
+/// Sizes are given in design units and laid out at the window's size now (<see cref="UiScale"/>), rows included.
 /// A list made with <c>wrap</c> shows a text too long for one row over as many rows as it needs (the lines after the
 /// first indented); the lines of one entry are clicked and highlighted together, and indices stay the entries'.
 /// </summary>
@@ -40,12 +41,16 @@ public sealed class ScrollingList : IDisposable
     private readonly IClientContext _context;
     private readonly IScrollableFrame _scroll;
     private readonly string _idPrefix;
+    /// <summary>The list's and a row's size in layout units (the design sizes at the window's size when it was made).</summary>
     private readonly float _width;
     private readonly float _height;
     private readonly float _rowWidth;
+    private readonly float _rowHeight;
+    /// <summary>A row's label width in design units, for fitting its text (<see cref="TextFit"/>).</summary>
+    private readonly float _labelDesignWidth;
 
     /// <summary>How many characters one row shows before its text is cut (for wrapping long texts into rows).</summary>
-    public int RowChars => TextFit.Chars(_rowWidth - 10f, _charWidth);
+    public int RowChars => TextFit.Chars(_labelDesignWidth, _charWidth);
     private readonly string _rowUi;
     private readonly float _charWidth;
     private readonly bool _wrap;
@@ -84,10 +89,13 @@ public sealed class ScrollingList : IDisposable
     private bool _probing;
     private bool _scrollToUnmeasured;
     private bool _warned;
+    private bool _refusalReported;
 
     /// <summary>Raised with the clicked row index (never a header).</summary>
     public event Action<int>? RowSelected;
 
+    /// <param name="width">Width in design units.</param>
+    /// <param name="height">Height in design units (a whole number of <see cref="Theme.RowHeight"/>).</param>
     /// <param name="small">Rows in the small font (for long values such as suggestions).</param>
     /// <param name="scrollbarRoom">Width kept free on the right for the scrollbar; a list sized to never scroll can
     /// keep less.</param>
@@ -98,14 +106,16 @@ public sealed class ScrollingList : IDisposable
         _wrap = wrap;
         _context = context;
         _idPrefix = idPrefix;
-        _width = width;
-        _height = height;
-        _rowWidth = width - scrollbarRoom;
+        _width = UiScale.X(width);
+        _height = UiScale.Y(height);
+        _rowWidth = UiScale.X(width - scrollbarRoom);
+        _rowHeight = UiScale.Y(Theme.RowHeight);
+        _labelDesignWidth = width - scrollbarRoom - 10f;
         _rowUi = small ? AllTheCommandsProtocol.ListRowSmallUiPath : AllTheCommandsProtocol.ListRowUiPath;
         _charWidth = small ? TextFit.Small : TextFit.Normal;
         _scroll = context.Game.Ui.CreateScrollableFrame(host, $"{idPrefix}_scroll");
         _scroll.SetPosition(0f, 0f);
-        _scroll.SetSize(width, height);
+        _scroll.SetSize(_width, _height);
 
         // The game's own wheel step is a fraction of a row and animates toward a target of its own, which pulls back
         // any offset set while it runs (the list crawled, jumped, then slid back). Over the list, the wheel is ours:
@@ -171,7 +181,7 @@ public sealed class ScrollingList : IDisposable
     }
 
     /// <summary>Rows made in the frame the list is filled: what shows, plus a wheel notch; the rest follow a frame later.</summary>
-    private int FirstBuild => (int)MathF.Ceiling(_height / Theme.RowHeight) + RowsPerNotch;
+    private int FirstBuild => (int)MathF.Ceiling(_height / _rowHeight) + RowsPerNotch;
 
     /// <summary>Rows made per later frame until the list is complete.</summary>
     private const int RowsPerFrame = 24;
@@ -180,7 +190,7 @@ public sealed class ScrollingList : IDisposable
     private void BuildLines(int count)
     {
         IUiService ui = _context.Game.Ui;
-        float labelWidth = _rowWidth - 10f;
+        float labelWidth = _rowWidth - UiScale.X(10f);
         int end = Math.Min(_lines.Count, _rowControls.Count + count);
         for (int i = _rowControls.Count; i < end; i++)
         {
@@ -189,27 +199,32 @@ public sealed class ScrollingList : IDisposable
             IUiControl frame = ui.CreateFrame(_scroll.ContentContainer, $"{_idPrefix}_row_{serial}");
             // A Frame made in code is centred in its parent and its position is an offset from there (measured in
             // game: a 344x30 row in a 388x300 list sat 22 right and 135 down), so take the centring back out.
-            frame.SetPosition(-(_width - _rowWidth) / 2f, i * Theme.RowHeight - (_height - Theme.RowHeight) / 2f);
-            frame.SetSize(_rowWidth, Theme.RowHeight);
+            frame.SetPosition(-(_width - _rowWidth) / 2f, i * _rowHeight - (_height - _rowHeight) / 2f);
+            frame.SetSize(_rowWidth, _rowHeight);
 
             // No window id: a registered id outlives a window the game freed (leaving the game), and the next list's row
             // with the same id would "replace" the freed one.
             IUiWindow window = ui.CreateWindowInto(frame, _rowUi, null);
+            if (window.NativeHandle == nint.Zero && !_refusalReported)
+            {
+                _refusalReported = true;
+                UiScale.ReportRefused(_rowUi);
+            }
             IButton? button = window.Find<IButton>("row_button");
             IUiControl? highlight = window.Find<IUiControl>("row_highlight");
-            window.SetSize(_rowWidth, Theme.RowHeight); // the window is the row_root frame
-            button?.SetSize(_rowWidth, Theme.RowHeight);
+            window.SetSize(_rowWidth, _rowHeight); // the window is the row_root frame
+            button?.SetSize(_rowWidth, _rowHeight);
             if (button is null && !_warned)
             {
                 _warned = true;
                 _context.Logger.Warn($"{_rowUi} has no row_button; list rows cannot be clicked.");
             }
-            highlight?.SetSize(_rowWidth, Theme.RowHeight - 2f);
+            highlight?.SetSize(_rowWidth, _rowHeight - UiScale.Y(2f));
             if (highlight is not null && index == _selected) highlight.Visible = true; // selected before this row was made
             if (window.Find<ILabel>("row_label") is { } label)
             {
-                label.SetSize(labelWidth, Theme.RowHeight);
-                label.Text = TextFit.Fit(text, labelWidth, _charWidth);
+                label.SetSize(labelWidth, _rowHeight);
+                label.Text = TextFit.Fit(text, _labelDesignWidth, _charWidth);
                 label.ForegroundColor = row.Colour;
             }
             if (button is not null)
@@ -251,7 +266,7 @@ public sealed class ScrollingList : IDisposable
     public void OnFrame()
     {
         // Not pushed to the game as its range (see SetRows); only for where the list may settle.
-        float maxTop = Math.Max(0f, LineCount * Theme.RowHeight - _height);
+        float maxTop = Math.Max(0f, LineCount * _rowHeight - _height);
 
         if (_rowControls.Count < _lines.Count)
             BuildLines(RowsPerFrame);
@@ -278,7 +293,7 @@ public sealed class ScrollingList : IDisposable
         int notches = Interlocked.Exchange(ref _pendingNotches, 0);
         if (notches != 0)
         {
-            float target = RowSnap.Settle(_settledTop, _settledTop + Math.Sign(notches), Theme.RowHeight, maxTop,
+            float target = RowSnap.Settle(_settledTop, _settledTop + Math.Sign(notches), _rowHeight, maxTop,
                 Math.Abs(notches) * RowsPerNotch);
             MoveTo(target, _scroll.ScrollOffset);
             return;
@@ -333,12 +348,12 @@ public sealed class ScrollingList : IDisposable
         // made the list crawl on its own.
         if (RowSnap.IsOwnStop(offset, _ownOffset))
         {
-            _settledTop = RowSnap.Accept(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f);
+            _settledTop = RowSnap.Accept(_settledTop, top, _rowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f);
             return;
         }
 
         // A move that was not the list's (the scrollbar): settle on the nearest row, at least one in its direction.
-        MoveTo(RowSnap.Settle(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f), offset);
+        MoveTo(RowSnap.Settle(_settledTop, top, _rowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f), offset);
     }
 
     /// <summary>
@@ -381,17 +396,17 @@ public sealed class ScrollingList : IDisposable
     public void ScrollTo(int index)
     {
         if (index < 0 || index >= _rows.Count) return;
-        float top = _firstLine[index] * Theme.RowHeight;
-        if (top < _settledTop || top + Theme.RowHeight > _settledTop + _height)
+        float top = _firstLine[index] * _rowHeight;
+        if (top < _settledTop || top + _rowHeight > _settledTop + _height)
         {
-            float maxTop = Math.Max(0f, LineCount * Theme.RowHeight - _height);
+            float maxTop = Math.Max(0f, LineCount * _rowHeight - _height);
             _settledTop = Math.Min(maxTop,
-                Math.Max(0f, MathF.Floor((top - _height / 3f) / Theme.RowHeight) * Theme.RowHeight));
+                Math.Max(0f, MathF.Floor((top - _height / 3f) / _rowHeight) * _rowHeight));
             // Right after SetRows the game's range is still the old rows': clamped now, so finish it in OnFrame.
             // Rounded like MoveTo: the game keeps the offset as a whole number.
             _pendingScroll = MathF.Round(_settledTop / _unitsPerOffset);
             _pendingFrames = 10;
-            _pendingLines = Math.Min(_lines.Count, (int)MathF.Ceiling((_settledTop + _height) / Theme.RowHeight));
+            _pendingLines = Math.Min(_lines.Count, (int)MathF.Ceiling((_settledTop + _height) / _rowHeight));
             _scrollToUnmeasured = !_scaleKnown;
             _scroll.SetScrollOffset(_pendingScroll);
             _ownOffset = _scroll.ScrollOffset;

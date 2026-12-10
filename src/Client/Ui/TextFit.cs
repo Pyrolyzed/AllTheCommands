@@ -5,13 +5,18 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// lines spill over whatever sits below it, so every runtime text is cut to fit first, ending in "...".
 /// The game cannot be asked how wide a text is, so widths are estimated per font, on the generous side (measured in
 /// game: Fonts.Normal fits 45-52 characters in 660 units depending on the letters, Fonts.SmallNormal 11 in 140).
+/// Widths are design units (the .ui files as shipped); with the text grown more than the window
+/// (<see cref="UiFactors.TextPerWidth"/>) each character takes more of them.
 /// </summary>
 public static class TextFit
 {
-    /// <summary>Average width of one character, in .ui units.</summary>
-    public const float Normal = 15f;
-    public const float Small = 12.5f;
-    public const float SmallCaps = 14f;
+    /// <summary>Average width of one character, in design .ui units, at the window's text size now.</summary>
+    public static float Normal => Scaled(15f);
+    public static float Small => Scaled(12.5f);
+    public static float SmallCaps => Scaled(14f);
+
+    /// <summary>A character width measured at the default look, at the window's text size now.</summary>
+    public static float Scaled(float charWidth) => charWidth * UiScale.Current.TextPerWidth;
 
     /// <summary>How many characters fit in <paramref name="width"/> units.</summary>
     public static int Chars(float width, float charWidth) => Math.Max(4, (int)(width / charWidth));

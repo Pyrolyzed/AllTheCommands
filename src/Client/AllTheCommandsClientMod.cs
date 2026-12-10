@@ -23,6 +23,10 @@ public sealed class AllTheCommandsClientMod : IClientMod
     private IHudMenuEntry? _menuEntry;
     private string? _menuLabel;
     private ReplyGate? _replies;
+    // The window's size and text size, from the server's settings; scales the .ui files and the layout code.
+    private UiLook? _look;
+    // A layout of the scaled window was refused: scale less and open it again, at the next frame.
+    private bool _layoutRefused;
     // Where the window was dragged to; the next open in this session starts there. Not saved: a position from another
     // resolution or UI scale could open the window off screen, and the centre is a fine start for a new session.
     private (float X, float Y)? _position;
@@ -57,6 +61,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
         context.TrackDisposable(_client);
         _foulborn = new FoulbornClient(context, _replies);
         context.TrackDisposable(_foulborn);
+        _look = new UiLook(context);
+        _client.LookReceived += OnLook;
+        UiScale.LayoutRefused += OnLayoutRefused;
 
         // A row in the game's HUD menu (Options, Social, ...); the HUD shows it from the next character-select round trip.
         // HUD menu entries came in LECE 1.6.11, which mod.json requires.
@@ -102,6 +109,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         context.Game.Lifecycle.AreaLeft += OnAreaChanged;
         context.Game.Lifecycle.AreaEntered += OnAreaChanged;
         context.Game.Frame += OnFrame;
+        if (context.Game.Screens.IsInGame) RequestLook(); // a reload in game: no area entered until the next
         context.Logger.Info("Loaded all-the-commands client module.");
     }
 
@@ -125,6 +133,9 @@ public sealed class AllTheCommandsClientMod : IClientMod
             context.Game.Lifecycle.AreaEntered -= OnAreaChanged;
         }
         CloseWindow();
+        UiScale.LayoutRefused -= OnLayoutRefused;
+        _look?.Dispose(); // the .ui patches go, and the scale is back to the default for the next load
+        _look = null;
         _menuEntry = null; // disposed by the context (TrackDisposable)
 #if DEBUG
         _probe?.Dispose();
@@ -140,14 +151,19 @@ public sealed class AllTheCommandsClientMod : IClientMod
 
     private void ToggleWindow() => OnGameThread(() =>
     {
-        if (_unloading || _context is not { } context || _client is not { } client || _foulborn is not { } foulborn)
-            return;
-
+        if (_unloading) return;
         if (_window is { IsOpen: true })
         {
             CloseWindow();
             return;
         }
+        OpenWindow();
+    });
+
+    private void OpenWindow(int startTab = 0)
+    {
+        if (_unloading || _context is not { } context || _client is not { } client || _foulborn is not { } foulborn)
+            return;
 
         // Like the game's own panels, none over the pause menu. LECE (1.6.11) still fires mod keybinds while it is open.
         if (context.Game.Screens.IsPanelOpen(GamePanel.EscapeMenu))
@@ -166,24 +182,74 @@ public sealed class AllTheCommandsClientMod : IClientMod
             return;
         }
 
-        try
+        while (true)
         {
-            OpenMainWindow(context, host, client, foulborn);
+            try
+            {
+                OpenMainWindow(context, host, client, foulborn, startTab);
+                break;
+            }
+            catch (Exception ex)
+            {
+                context.Logger.Error($"All The Commands window failed to open: {ex}");
+                CloseWindow();
+                // A scaled Panel.ui the game refused: try again with less scaling (this step answers a tab's refusal too).
+                if (_look?.StepDown() == true)
+                {
+                    _layoutRefused = false;
+                    ShowLookNotice(context);
+                    continue;
+                }
+                context.Game.Toasts.Show("All The Commands", "The window failed to open; see the client log.", ToastSeverity.Error);
+                return;
+            }
         }
-        catch (Exception ex)
+        // The settings may have changed since the last area (Waypoint reloads the server half): an answer that differs
+        // builds the window again.
+        RequestLook();
+    }
+
+    private void RequestLook()
+    {
+        try { _client?.RequestLook(); }
+        catch (Exception ex) { _context?.Logger.Warn($"Could not ask the server for the window size: {ex.Message}"); }
+    }
+
+    /// <summary>The server's window size and text size: a change builds an open window again at the new size.</summary>
+    private void OnLook(LookResponse response)
+    {
+        if (_unloading || _look is not { } look || !look.Differs(response.WindowScale, response.TextScale)) return;
+        // A window keeps the scale it was built at: close it first, then build it again at the new one.
+        if (_window is { IsOpen: true } open)
         {
-            context.Logger.Error($"All The Commands window failed to open: {ex}");
-            context.Game.Toasts.Show("All The Commands", "The window failed to open; see the client log.", ToastSeverity.Error);
+            int tab = open.ActiveTab;
             CloseWindow();
+            if (_window is not null) return; // no HUD right now (it closes once there is): the next open asks again
+            look.Apply(response.WindowScale, response.TextScale);
+            OpenWindow(tab);
+            return;
         }
-    });
+        look.Apply(response.WindowScale, response.TextScale);
+    }
+
+    private void OnLayoutRefused(string path)
+    {
+        _context?.Logger.Warn($"The game refused the scaled {path}.");
+        _layoutRefused = true;
+    }
+
+    private void ShowLookNotice(IClientContext context)
+    {
+        if (_look?.Notice is { } notice)
+            context.Game.Toasts.Show("All The Commands", notice, ToastSeverity.Warning);
+    }
 
     // The window goes into the game's real UI root (PanelHost) instead of LECE's captured root, which can be a detached
     // or transient tree; that also covers what the old root-refresh probe (a throwaway top-level Load) worked around.
-    private void OpenMainWindow(IClientContext context, IUiControl host, CommandClient client, FoulbornClient foulborn)
+    private void OpenMainWindow(IClientContext context, IUiControl host, CommandClient client, FoulbornClient foulborn, int startTab)
     {
         var window = new MainWindow(context, host, TabFactories(context, client, foulborn), _position,
-            () => ToggleKey.Current(context));
+            () => ToggleKey.Current(context), startTab);
         window.Closed += () =>
         {
             _position = window.Position ?? _position;
@@ -229,10 +295,13 @@ public sealed class AllTheCommandsClientMod : IClientMod
         }
     }
 
-    private void OnAreaChanged<T>(T _) => OnGameThread(() =>
+    private void OnAreaChanged<T>(T area) => OnGameThread(() =>
     {
         if (!_unloading && _window is not null)
             CloseWindow(); // during the load (no HUD) it waits for the next frame that can tell
+        // Each area asks for the window's size again, so the next open already has it.
+        if (!_unloading && area is AreaEventArgs)
+            RequestLook();
     });
 
     private void OnFrame(float deltaSeconds)
@@ -276,6 +345,22 @@ public sealed class AllTheCommandsClientMod : IClientMod
             if (_closeWhenBack)
             {
                 CloseWindow();
+                return;
+            }
+        }
+        if (_layoutRefused && _context is { } refusedIn)
+        {
+            _layoutRefused = false;
+            // The window opened with a tab the game would not lay out: open it again on that tab, less scaled.
+            int tab = _window?.ActiveTab ?? 0;
+            if (_look?.StepDown() == true)
+            {
+                ShowLookNotice(refusedIn);
+                if (_window is not null)
+                {
+                    CloseWindow();
+                    if (_window is null) OpenWindow(tab);
+                }
                 return;
             }
         }

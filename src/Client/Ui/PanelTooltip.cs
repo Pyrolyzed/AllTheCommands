@@ -10,6 +10,7 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// fits, so every long line wrapped inside its label over its neighbours, and the overlay showed up far from the
 /// hovered control. This one wraps its lines to fit (<see cref="TextFit"/>) and stays inside the window, next to the
 /// hovered control. Same shape as <see cref="ITooltipService.AttachTooltip"/>; game thread.
+/// Its sizes are design units (Panel.ui as shipped), laid out at the window's size now (<see cref="UiScale"/>).
 /// </summary>
 public static class PanelTooltip
 {
@@ -28,7 +29,7 @@ public static class PanelTooltip
     private const float LineHeight = 26f;
     private const float SectionGap = 8f;
     private const float TitleCharWidth = 17f; // Fonts.NormalSC, on the generous side
-    public static readonly int LineChars = TextFit.Chars(Width - 2 * Pad, TextFit.Small);
+    public static int LineChars => TextFit.Chars(Width - 2 * Pad, TextFit.Small);
 
     private static readonly List<Entry> Entries = [];
     private static IClientContext? _context;
@@ -212,7 +213,7 @@ public static class PanelTooltip
             _title.Visible = hasTitle;
             if (hasTitle)
             {
-                _title.Text = TextFit.Fit(content.Title, Width - 2 * Pad, TitleCharWidth);
+                _title.Text = TextFit.Fit(content.Title, Width - 2 * Pad, TextFit.Scaled(TitleCharWidth));
                 _title.ForegroundColor = content.TitleColor ?? Theme.Gold;
                 y += TitleHeight;
             }
@@ -220,7 +221,7 @@ public static class PanelTooltip
 
         IReadOnlyList<(string Text, string Colour, bool GapBefore)> lines = Layout(content);
         float height = y + Pad + lines.Count * LineHeight + lines.Count(l => l.GapBefore) * SectionGap;
-        frame.SetSize(Width, height);
+        frame.SetSize(UiScale.X(Width), UiScale.Y(height));
         if (_title is not null && hasTitle) Place(_title, Width, height, Width - 2 * Pad, TitleHeight, Pad, Pad);
         for (int i = 0; i < MaxLines; i++)
         {
@@ -238,14 +239,15 @@ public static class PanelTooltip
             y += LineHeight;
         }
 
-        // The hovered control's rect is in screen UI units, the frame's location in the window's own.
+        // The hovered control's rect is in screen UI units, the frame's location in the window's own (design units here).
         UiRect panel = _window!.Rect;
         UiRect anchor = entry.Control.Rect;
         float scale = panel.Width > 0f ? panel.Width / PanelWidth : 1f;
-        if (scale is < 0.25f or > 4f) scale = 1f;
-        float panelHeight = panel.Height > 0f ? panel.Height / scale : 1000f;
-        float left = (anchor.X - panel.X) / scale, top = (anchor.Y - panel.Y) / scale;
-        float right = left + anchor.Width / scale, bottom = top + anchor.Height / scale;
+        if (scale is < 0.25f or > 6f) scale = 1f;
+        float scaleY = VerticalScale(scale);
+        float panelHeight = panel.Height > 0f ? panel.Height / scaleY : 1000f;
+        float left = (anchor.X - panel.X) / scale, top = (anchor.Y - panel.Y) / scaleY;
+        float right = left + anchor.Width / scale, bottom = top + anchor.Height / scaleY;
 
         float x = right + 10f;
         if (x + Width > PanelWidth - 4f) x = left - Width - 10f; // no room on the right: the left
@@ -260,7 +262,7 @@ public static class PanelTooltip
         x = Math.Clamp(x, 4f, Math.Max(4f, PanelWidth - Width - 4f));
         ty = Math.Clamp(ty, 4f, Math.Max(4f, panelHeight - height - 4f));
 
-        frame.SetSize(Width, height);
+        frame.SetSize(UiScale.X(Width), UiScale.Y(height));
         _want = (x, ty);
         _fixes = 0;
         Place(frame, PanelWidth, panelHeight, Width, height, x + _correction.X, ty + _correction.Y);
@@ -273,9 +275,14 @@ public static class PanelTooltip
     /// (<paramref name="x"/>, <paramref name="y"/>) in a parent of <paramref name="parentWidth"/> x
     /// <paramref name="parentHeight"/>. Under LECE 1.6.0 SetPosition is an offset from where the control sits centred in
     /// its parent (measured in game: a 720-wide tooltip set to x=422 in the 1460-wide window drew at x=792).
+    /// All in design units, set at the window's size now.
     /// </summary>
     private static void Place(IUiControl control, float parentWidth, float parentHeight, float width, float height, float x, float y) =>
-        control.SetPosition(x - (parentWidth - width) / 2f, y - (parentHeight - height) / 2f);
+        control.SetPosition(UiScale.X(x - (parentWidth - width) / 2f), UiScale.Y(y - (parentHeight - height) / 2f));
+
+    /// <summary>Screen units per vertical design unit, from <paramref name="scale"/>, the horizontal one: they differ
+    /// when the text grew more than the window (heights grow with it, widths don't).</summary>
+    private static float VerticalScale(float scale) => scale * UiScale.Current.Y / UiScale.Current.X;
 
     /// <summary>Should the frame not land where it was put (another LECE build placing differently), moves it by what
     /// it missed, a few times at most; the correction is kept for the next tooltip.</summary>
@@ -284,12 +291,12 @@ public static class PanelTooltip
         if (_shown is null || _frame is not { } frame || _window is not { } window || _fixes >= 3) return;
         UiRect panel = window.Rect, rect = frame.Rect;
         if (panel.Width <= 0f || rect.Width <= 0f) return;
-        float scale = panel.Width / PanelWidth;
-        float dx = _want.X - (rect.X - panel.X) / scale, dy = _want.Y - (rect.Y - panel.Y) / scale;
+        float scale = panel.Width / PanelWidth, scaleY = VerticalScale(scale);
+        float dx = _want.X - (rect.X - panel.X) / scale, dy = _want.Y - (rect.Y - panel.Y) / scaleY;
         if (Math.Abs(dx) < 3f && Math.Abs(dy) < 3f) return;
         _fixes++;
         _correction = (_correction.X + dx, _correction.Y + dy);
-        float panelHeight = panel.Height / scale, height = rect.Height / scale;
+        float panelHeight = panel.Height / scaleY, height = rect.Height / scaleY;
         Place(frame, PanelWidth, panelHeight, Width, height, _want.X + _correction.X, _want.Y + _correction.Y);
     }
 

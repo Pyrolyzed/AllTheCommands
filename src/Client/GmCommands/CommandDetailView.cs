@@ -26,8 +26,8 @@ public sealed class CommandDetailView : IDisposable
     private const float SuggestionsCaptionWidth = 460f;
     private const float SuggestionsSourceWidth = 462f;
     private const float ResultWidth = 660f;
-    private static readonly int DescriptionWidth = TextFit.Chars(TextWidth, TextFit.Normal);
-    private static readonly int WarningWidth = TextFit.Chars(ParamInputWidth, TextFit.Small);
+    private static int DescriptionWidth => TextFit.Chars(TextWidth, TextFit.Normal);
+    private static int WarningWidth => TextFit.Chars(ParamInputWidth, TextFit.Small);
     private const float ConfirmWindow = 4f;
     private const float LookupDelay = 0.3f;
     // The unique roll editor (unique and radius jewels): one row per modifier, up to two editable values each.
@@ -105,7 +105,7 @@ public sealed class CommandDetailView : IDisposable
         _source = context.Game.Ui.CreateComboBox(_sourceHost, "suggestions_source");
         Dropdowns.Track(_source);
         _source.SetPosition(0f, 0f);
-        _source.SetSize(SuggestionsSourceWidth, 32f);
+        _source.SetSize(UiScale.X(SuggestionsSourceWidth), UiScale.Y(32f));
         _source.SelectionChanged += OnSourceChanged;
         for (int i = 0; i < DescriptionLines; i++)
             _description[i] = root.Require<ILabel>($"desc_line_{i}");
@@ -119,7 +119,7 @@ public sealed class CommandDetailView : IDisposable
             IComboBox combo = context.Game.Ui.CreateComboBox(choiceHost, $"param_choice_{i}");
             Dropdowns.Track(combo);
             combo.SetPosition(0f, 0f);
-            combo.SetSize(ParamInputWidth, 32f);
+            combo.SetSize(UiScale.X(ParamInputWidth), UiScale.Y(32f));
             _slots[i] = new ParamSlot(
                 root.Require<IUiControl>($"param_row_{i}"),
                 root.Require<ILabel>($"param_label_{i}"),
@@ -202,7 +202,7 @@ public sealed class CommandDetailView : IDisposable
         }
 
         _category.Text = TextFit.Fit(entry.Category.ToUpperInvariant(), TextWidth, TextFit.SmallCaps);
-        _title.Text = TextFit.Fit(entry.Title, TextWidth, 24f);
+        _title.Text = TextFit.Fit(entry.Title, TextWidth, TextFit.Scaled(24f));
         _usage.Text = TextFit.Fit(entry.ShortUsage, TextWidth, TextFit.Small);
         SetDescription(entry.Description);
         SetWarning(entry.Warning);
@@ -721,9 +721,9 @@ public sealed class CommandDetailView : IDisposable
         {
             // The button fills the room the value boxes leave; its text is the affix without the words all share.
             float buttonWidth = width - 6f;
-            row.Pick.SetSize(buttonWidth, RollRowHeight);
-            row.PickText.SetSize(buttonWidth - 34f, RollRowHeight);
-            row.PickArrow.SetPosition(buttonWidth - 26f, 0f);
+            row.Pick.SetSize(UiScale.X(buttonWidth), UiScale.Y(RollRowHeight));
+            row.PickText.SetSize(UiScale.X(buttonWidth - 34f), UiScale.Y(RollRowHeight));
+            row.PickArrow.SetPosition(UiScale.X(buttonWidth - 26f), 0f);
             string shown = AffixText.Short(string.Join(" / ", ShownLines(index, mod)), AffixPrefix(mod));
             row.PickText.Text = TextFit.Fit(shown, buttonWidth - 40f, TextFit.Small);
             row.PickText.ForegroundColor = index == _affixRow ? Theme.Gold : Theme.Text;

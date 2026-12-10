@@ -40,6 +40,37 @@ public sealed class AllTheCommandsServerMod : IDisposable
             await session.SendAsync(channel, await ExecuteAsync(session.ConnectionId, request, ct), cancellationToken: ct)));
     }
 
+    /// <summary>
+    /// Answers the window's look requests with the server's windowScale and textScale settings (kept within their
+    /// limits), for any player in game (<see cref="Handler.Look"/>). A refused request gets no answer: the window keeps
+    /// the look it has, and with enabled off it only says the mod is off anyway.
+    /// </summary>
+    public void AttachLook(int windowScale, int textScale)
+    {
+        string channel = AllTheCommandsProtocol.ChannelName;
+        _subscriptions.Add(_bridge.On<LookRequest>(channel, async (session, request, ct) =>
+        {
+            if (BuildLook(session.ConnectionId, request, windowScale, textScale) is { } look)
+                await session.SendAsync(channel, look, cancellationToken: ct);
+        }));
+    }
+
+    /// <summary>The look for <paramref name="request"/>, or null when the player may not ask (not in game, mod off).</summary>
+    public LookResponse? BuildLook(string connectionId, LookRequest request, int windowScale, int textScale)
+    {
+        try
+        {
+            if (_access.Refusal(connectionId, Handler.Look) is not null) return null;
+        }
+        catch (Exception ex)
+        {
+            _log($"[all-the-commands] look request failed: {ex.Message}");
+            return null;
+        }
+        return new LookResponse(request.RequestId, AllTheCommandsProtocol.ClampWindowScale(windowScale),
+            AllTheCommandsProtocol.ClampTextScale(textScale));
+    }
+
     /// <summary>Answers the unique roll editor's requests with <paramref name="rolls"/>.</summary>
     public void AttachRolls(IUniqueRollsHost rolls)
     {

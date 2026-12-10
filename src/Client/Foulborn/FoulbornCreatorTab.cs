@@ -125,11 +125,12 @@ public sealed class FoulbornCreatorTab : ITabPage
         _context.Logger.Warn($"Loading {path} into the tab page failed; retrying inside a plain frame.");
         IUiControl host = ui.CreateFrame(page, "atc_fb_tab_host");
         host.SetPosition(0f, 0f);
-        host.SetSize(1424f, 820f);
+        host.SetSize(UiScale.X(1424f), UiScale.Y(820f));
         IUiWindow hosted = ui.CreateWindowInto(host, path, null);
         if (hosted.NativeHandle != nint.Zero) return hosted;
         host.Visible = false;
         _context.Logger.Error($"The game could not load {path}; see nativemods-shim.log.");
+        UiScale.ReportRefused(path);
         return null;
     }
 

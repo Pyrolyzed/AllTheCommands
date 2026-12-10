@@ -12,7 +12,7 @@ You need LocalExile 0.7.3-beta (Path of Exile client 3.29.3c or 3.29.3d) and, fo
 2. When Waypoint asks, install and enable **LECE** (LocalExile Client Extender) and approve **raw access**. If LECE is off, turn on **Settings → Enable LECE client extender**. Without LECE only the server half runs and no window appears.
 3. Close the game completely and start it again from Waypoint.
 
-In game, the HUD menu (the menu holding Options and Social) has an **All The Commands** row, and **F8** opens the window. If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`. To use another key, rebind "Toggle All The Commands" in the Pause Menu under Mods, in Options > Input, or in `Client/Mods/keybinds.json`; the menu row and the window's footer show the key bound now. The mod needs LECE 1.6.11 or later (HUD menu entries).
+In game, the HUD menu (the menu holding Options and Social) has an **All The Commands** row, and **F8** opens the window. To make the window or its text bigger, see [Window size and text size](#window-size-and-text-size). If neither shows up, check that LECE is enabled and look in `logs\nativemods-shim.log`. To use another key, rebind "Toggle All The Commands" in the Pause Menu under Mods, in Options > Input, or in `Client/Mods/keybinds.json`; the menu row and the window's footer show the key bound now. The mod needs LECE 1.6.11 or later (HUD menu entries).
 
 You don't need to copy the `Metadata/UI` files by hand: the installer puts them in `Client/Mods/all-the-commands/`.
 
@@ -46,6 +46,19 @@ scripts/deploy.ps1        build + validation + install
 The server reloads the mod by itself (hot reload), so the script only restarts the client (`Game.patched.exe`) with the same `--patching-server` as the running game.
 
 In game, open the window from the HUD menu (**All The Commands** row) or with its key (**F8** unless rebound). Insert is not used: LECE 1.5.0 reserves it for its own overlay.
+
+## Window size and text size
+
+Two settings in Waypoint, in the mod's settings, make the window bigger. Both are in percent, from 100 (the window as it always was, and the default) to 150, in steps of 5:
+
+- **Window size** (`windowScale`): the whole window grows alike: panels, lists, rows, buttons and text. A line holds as many characters as before.
+- **Text size** (`textScale`): the text grows by this much more, on top of the window size. Rows, lines, panels and the window grow taller with it so no line runs into the next, but not wider, so a line holds fewer characters; a text cut short shows in full when hovered. A fixed caption ("Clear", "Search commands") grows only as far as it still fits its box.
+
+The window has to fit the screen: window size times text size stops at 150% for heights and text (the window is then about 1470 of the screen's 1600 UI units high), so at a window size of 150% a bigger text size changes nothing. At 150% the window is about 2190 units wide, which fits a 16:9 or 16:10 screen; on a 4:3 screen keep the window size at 145% or less.
+
+They are the server's settings, so Waypoint shows them; the client half asks for them (`LookRequest`, which any player in game may send) each time an area is entered and each time the window opens. Changing one in Waypoint reloads the server half, and an open window is built again at the new size, on the tab it was showing. A server half older than 1.6.0 does not answer, and the window keeps its default look. With **Enable All The Commands** off the server answers nothing, so the window keeps the look it has.
+
+How it works: at the default look nothing changes. Otherwise the client half serves its five `.ui` files through a LECE text patch (`IFileOverlayService.RegisterTextPatch`, [UiLayoutPatch.cs](src/Client/Ui/UiLayoutPatch.cs)) that multiplies every size, location and margin by the window's factor for its axis and gives every font an explicit size (`font = Fonts.SmallNormal, 35, false, false;`, the game's own syntax); the layout code sizes what it makes at runtime the same way ([UiScale.cs](src/Client/Ui/UiScale.cs)). Controls LECE makes itself (the tab strip, the drop-down lists, scrollbars) keep their own size and font. If the game ever refuses a scaled layout, the window opens again with the text boxes' text at its default size, then at the default look, and says so; changing a setting tries again in full.
 
 ## GM Commands tab
 
