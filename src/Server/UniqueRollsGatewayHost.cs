@@ -30,7 +30,12 @@ public sealed class UniqueRollsGatewayHost(Func<string, Player?> playerOf, Actio
 
         var choices = Game.UniquesFor(player).Find(request.Unique) is { } definition ? Choices(definition) : null;
         var mods = detail.Implicits.Select(m => Mod(m, "implicit"))
-            .Concat(detail.Explicits.Select(m => Mod(m, "explicit") with { Options = Options(catalog, items.Mods, choices, m.Id) }))
+            .Concat(detail.Explicits.Select(m => Mod(m, "explicit") with
+            {
+                Options = IsNotableMod(items.Mods.ById(m.Id))
+                    ? NotableOptions(player.Character.ClassRow)
+                    : Options(catalog, items.Mods, choices, m.Id),
+            }))
             .ToList();
         return new RollsResponse(request.RequestId, request.Unique, true, null, mods);
     }
@@ -62,6 +67,31 @@ public sealed class UniqueRollsGatewayHost(Func<string, Player?> playerOf, Actio
             fixedValues = RollChoices.FixedValues(variants.Select(v => (v.ModId, v.Value)));
         }
         return pools.Count > 0 ? new AffixChoices(pools, fixedValues) : null;
+    }
+
+    /// <summary>Whether a modifier is a Forbidden Flame's or Flesh's: its value is the ascendancy notable it allocates.</summary>
+    static bool IsNotableMod(ModCatalog.Mod? mod) =>
+        mod is { Stats.Count: > 0 } && mod.Stats[0].Id is Stat.UniqueJewelGrantsNotableHashPart1 or Stat.UniqueJewelGrantsNotableHashPart2;
+
+    /// <summary>
+    /// Every ascendancy notable a Forbidden jewel can have, as "Notable (Ascendancy)": the player's own class first (the
+    /// pair works only for that class), then by class, ascendancy and name. Without values, the notable being the choice:
+    /// a few hundred options have to fit in one 64 KB message.
+    /// </summary>
+    static IReadOnlyList<RollChoice>? NotableOptions(int playerClass)
+    {
+        var ascendancies = ClientTables.TableOrEmpty("Ascendancy")
+            .ToDictionary(row => row.Index, row => row.Text("Name") ?? row.Text("Id") ?? "");
+        var notables = new Dictionary<int, (int Class, string Ascendancy, string Name)>();
+        foreach (var row in ClientTables.TableOrEmpty("PassiveSkills"))
+            if (row.IntOrNull("PassiveSkillGraphId") is int graph && ForbiddenJewels.ClassRowOf(graph) is int cls
+                && row.IntOrNull("AscendancyKey") is int key && row.Text("Name") is { Length: > 0 } name)
+                notables.TryAdd(graph, (cls, ascendancies.GetValueOrDefault(key, ""), name));
+        if (notables.Count == 0) return null;
+        return [.. notables
+            .OrderBy(n => n.Value.Class == playerClass ? 0 : 1).ThenBy(n => n.Value.Class)
+            .ThenBy(n => n.Value.Ascendancy, StringComparer.Ordinal).ThenBy(n => n.Value.Name, StringComparer.Ordinal)
+            .Select(n => new RollChoice(RollChoices.NotableId(n.Key), [$"{n.Value.Name} ({n.Value.Ascendancy})"], []))];
     }
 
     sealed record AffixChoices(List<IReadOnlyList<string>> Pools, IReadOnlyDictionary<string, int> FixedValues);
@@ -108,8 +138,9 @@ public sealed class UniqueRollsGatewayHost(Func<string, Player?> playerOf, Actio
         // The chosen affixes: each row only to one of its own options (the pools Describe offered), none twice.
         var choices = Choices(definition);
         List<string> rolledIds = [.. listed.Select(m => items.Mods.ByHash(m.Hash)!.Id)];
-        List<IReadOnlyList<string>?> options = [.. listed.Select((m, k) => m.Section == ModSection.Explicit && choices is not null
-            ? RollChoices.PoolOf(rolledIds[k], choices.Pools) : null)];
+        List<IReadOnlyList<string>?> options = [.. listed.Select((m, k) => m.Section != ModSection.Explicit ? null
+            : IsNotableMod(items.Mods.ByHash(m.Hash)) ? NotableOptions(player.Character.ClassRow)?.Select(o => o.Id).ToList()
+            : choices is not null ? RollChoices.PoolOf(rolledIds[k], choices.Pools) : null)];
         if (RollChoices.Validate(rolledIds, request.ModIds, options) is { } choiceError)
             return Fail(choiceError);
         var effective = RollChoices.Effective(rolledIds, request.ModIds);
@@ -118,6 +149,11 @@ public sealed class UniqueRollsGatewayHost(Func<string, Player?> playerOf, Actio
         for (int k = 0; k < listed.Count; k++)
         {
             ItemMod original = listed[k];
+            if (RollChoices.NotableOf(effective[k]) is int notable)
+            {
+                chosen[original] = original with { Values = [notable, .. original.Values.Skip(1)] };
+                continue;
+            }
             bool swapped = effective[k] != rolledIds[k];
             if (items.Mods.ById(effective[k]) is not { } mod)
                 return Fail($"The server has no affix {effective[k]}.");

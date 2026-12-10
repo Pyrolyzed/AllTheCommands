@@ -13,6 +13,29 @@ public sealed class RollChoicesTests
     public void PoolOf_is_null_for_a_fixed_mod() => Assert.Null(RollChoices.PoolOf("z", [["a"]]));
 
     [Fact]
+    public void Notable_ids_round_trip_and_mod_ids_are_not_notables()
+    {
+        Assert.Equal(40813, RollChoices.NotableOf(RollChoices.NotableId(40813)));
+        Assert.Null(RollChoices.NotableOf("PuzzlePieceCleansingFireUnique__1"));
+        Assert.Null(RollChoices.NotableOf("#x"));
+    }
+
+    [Fact]
+    public void A_notable_is_chosen_in_place_of_the_rolled_mod()
+    {
+        Assert.Null(RollChoices.Validate(["mod"], ["#12"], [["#11", "#12"]]));
+        Assert.Equal(["#12"], RollChoices.Effective(["mod"], ["#12"]));
+        Assert.NotNull(RollChoices.Validate(["mod"], ["#13"], [["#11", "#12"]]));
+    }
+
+    [Fact]
+    public void Unique_jewels_are_listed_whole()
+    {
+        Assert.Equal(AllTheCommandsProtocol.MaxJewelValuesPerRequest, AllTheCommandsProtocol.MaxValues("unique_jewel"));
+        Assert.Equal(AllTheCommandsProtocol.MaxValuesPerRequest, AllTheCommandsProtocol.MaxValues("item"));
+    }
+
+    [Fact]
     public void Null_or_same_choice_keeps_the_rolled_mod() =>
         Assert.Null(RollChoices.Validate(["a", "fixed"], [null, "fixed"], [["a", "b"], null]));
 

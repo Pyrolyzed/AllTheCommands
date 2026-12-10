@@ -19,6 +19,14 @@ public static class RollChoices
             .Where(g => g.All(v => v.Value is not null) && g.Select(v => v.Value).Distinct().Count() == 1)
             .ToDictionary(g => g.Key, g => g.First().Value!.Value, StringComparer.Ordinal);
 
+    /// <summary>The option id of a Forbidden Flame or Flesh notable: the same modifier, its value the notable's graph id.</summary>
+    public static string NotableId(int graph) => "#" + graph.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>The graph id in a <see cref="NotableId"/>, or null for a Mods Id.</summary>
+    public static int? NotableOf(string id) =>
+        id.StartsWith('#') && int.TryParse(id.AsSpan(1), System.Globalization.NumberStyles.None,
+            System.Globalization.CultureInfo.InvariantCulture, out int graph) ? graph : null;
+
     /// <summary>The affix of each row: the chosen one where there is one, else the rolled one.</summary>
     public static IReadOnlyList<string> Effective(IReadOnlyList<string> rolled, IReadOnlyList<string?>? chosen) =>
         [.. rolled.Select((id, i) => chosen is not null && i < chosen.Count && chosen[i] is { } pick ? pick : id)];

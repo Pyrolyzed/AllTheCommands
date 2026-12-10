@@ -107,7 +107,7 @@ public sealed class AllTheCommandsServerMod : IDisposable
 
     private ValuesResponse RankValues(ValuesRequest request, string kind, string query)
     {
-        int limit = Math.Clamp(request.Limit, 1, AllTheCommandsProtocol.MaxValuesPerRequest);
+        int limit = Math.Clamp(request.Limit, 1, AllTheCommandsProtocol.MaxValues(kind));
         if (_host.GetValues(kind) is not { } all)
             return new ValuesResponse(request.RequestId, kind, query, [], 0);
 

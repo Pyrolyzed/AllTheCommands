@@ -37,6 +37,13 @@ public static class AllTheCommandsProtocol
 
     /// <summary>Most completion values returned for one <see cref="ValuesRequest"/>.</summary>
     public const int MaxValuesPerRequest = 40;
+
+    /// <summary>The same for unique jewels: the whole list, so none is hidden until it is searched for.</summary>
+    public const int MaxJewelValuesPerRequest = 250;
+
+    /// <summary>Most completion values returned for one request of <paramref name="kind"/>.</summary>
+    public static int MaxValues(string kind) =>
+        kind.Equals(UniqueJewelKind, StringComparison.OrdinalIgnoreCase) ? MaxJewelValuesPerRequest : MaxValuesPerRequest;
 }
 
 /// <summary>One chat command as the server registered it.</summary>
