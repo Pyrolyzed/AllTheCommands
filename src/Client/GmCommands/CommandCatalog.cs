@@ -481,7 +481,7 @@ public static class CommandCatalog
         },
         ["trials"] = new(Quests, "Trials of Ascendancy")
         {
-            Params = [ParamSpec.OptionalChoice("State", "On", "on", "off"), ParamSpec.OptionalChoice("Labyrinth", "All", "1", "2", "3", "4")],
+            Params = [ParamSpec.RequiredChoice("State", "on", "off"), ParamSpec.OptionalChoice("Labyrinth", "All", "1", "2", "3", "4")],
         },
         ["quest_preset"] = new(Quests, "Quest Preset")
         {
