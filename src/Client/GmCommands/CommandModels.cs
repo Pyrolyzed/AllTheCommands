@@ -1,3 +1,4 @@
+using DualMod.AllTheCommands.Shared;
 namespace DualMod.AllTheCommands.Client.GmCommands;
 
 /// <summary>How a parameter is edited.</summary>
@@ -158,18 +159,9 @@ public sealed record CommandEntry(
     public string ShortUsage => UsageText.ShortUsage(Usage);
 
     /// <summary>Whether the command matches every word of a search query (name, title, category, description).</summary>
-    public bool Matches(string query)
-    {
-        if (string.IsNullOrWhiteSpace(query)) return true;
-        foreach (string word in query.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            string w = word.TrimStart('/');
-            if (!Name.Contains(w, StringComparison.OrdinalIgnoreCase)
-                && !Title.Contains(w, StringComparison.OrdinalIgnoreCase)
-                && !Category.Contains(w, StringComparison.OrdinalIgnoreCase)
-                && !Description.Contains(w, StringComparison.OrdinalIgnoreCase))
-                return false;
-        }
-        return true;
-    }
+    /// <summary>How well the query matches the command, fzf style (see <see cref="FuzzySearch"/>), or null; an empty
+    /// query matches every command.</summary>
+    public int? Score(FuzzySearch search) => search.Score("/" + Name, Title, Category, Description);
+
+    public bool Matches(string query) => Score(FuzzySearch.Parse(query)) is not null;
 }
