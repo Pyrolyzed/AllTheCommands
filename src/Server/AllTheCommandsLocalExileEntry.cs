@@ -29,6 +29,7 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
     private FoulbornServer? _foulborn;
     private IDisposable? _voidstones;
     private IDisposable? _atlasAll;
+    private IDisposable? _customStatRows;
 
     public void Load(IModContext mod)
     {
@@ -75,6 +76,10 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
             _atlasAll = AtlasAllGatewayCommand.Register(mod.Manifest.Id, access);
         }
 
+        // The Mods rows the client half appends for stats no stock row carries (CustomStatRowsGatewayHost.cs), before the
+        // Creator's free-mode list is built from the catalog.
+        if (allowFree) _customStatRows = CustomStatRowsGatewayHost.Register(mod.Manifest.Id, mod.Log);
+
         // The Foulborn Creator tab (FoulbornGatewayHost.cs): the item data and the item itself come from the live Gateway.
         LocalExileGatewayHost host = _gatewayHost;
         _foulborn = new FoulbornServer(_gatewayHost.Bridge, new FoulbornGatewayHost(
@@ -101,6 +106,8 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
         _voidstones = null;
         _foulborn?.Dispose();
         _foulborn = null;
+        _customStatRows?.Dispose();
+        _customStatRows = null;
         _serverMod?.Dispose();
         _serverMod = null;
         _gatewayHost?.Dispose();

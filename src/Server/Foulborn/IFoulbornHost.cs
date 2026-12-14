@@ -34,6 +34,10 @@ public interface IFoulbornCatalog
 
     /// <summary>A modifier's lines at these values (one per stat), as the item shows them.</summary>
     IReadOnlyList<string> Word(FbModInfo mod, IReadOnlyList<int> values);
+
+    /// <summary>Free mode: the modifiers that can carry a typed stat no modifier words alone (<see cref="StatCarriers"/>),
+    /// or null when the host has none.</summary>
+    StatCarriers? Carriers => null;
 }
 
 /// <summary>What building an item did. <paramref name="NoRoom"/>: built, but the inventory had no room for it.</summary>

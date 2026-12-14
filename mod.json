@@ -33,6 +33,9 @@
       "Metadata/UI/Mods/all-the-commands/ListRowSmall.ui"
     ],
     "replaces": [],
+    "datPatches": [
+      "patches/all-the-commands.datpatch.json"
+    ],
     "rawAccess": true,
     "rawAccessJustification": "Reads and sets the text of .ui TextBoxes on 3.29.3d, where LECE's ui_textbox_get_text/set_text reject them (their vtable is the derived TextBox at image_base+0x30321C0, not +0x30321A0): reads the content wstring at +0x338 after VirtualQuery checks, and writes through the game's own set-text (interface +0x298, slot 2) only when the vtable slots match. No hooks or patches; remove once LECE accepts these text boxes.",
     "customOpcodes": [],

@@ -16,6 +16,9 @@ public static partial class ModTextMatcher
     /// <summary>Most modifiers offered for one line, and most suggestions for one that is not understood.</summary>
     private const int MaxCandidates = 3, MaxSuggestions = 3;
 
+    /// <summary>Most modifiers worded to check one line in free mode's stat fallback (each is worded once).</summary>
+    private const int MaxCarriersTried = 50;
+
     // Far from 0, so plurals and "always" variants of a wording are past, yet within what free mode allows.
     private const int Probe = 60_000;
 
@@ -90,8 +93,11 @@ public static partial class ModTextMatcher
     /// <summary>Everything one request is read against.</summary>
     /// <param name="Groups">The item's own pools, most wanted first; the pools of one group are equal.</param>
     /// <param name="Word">A modifier's lines at given values.</param>
+    /// <param name="Carriers">Free mode, a line no modifier words alone: the modifiers that have its stats
+    /// (<see cref="StatCarriers"/>), or null.</param>
     public sealed record Scope(IReadOnlyList<IReadOnlyList<(string Pool, IReadOnlyList<FbModInfo> Mods)>> Groups,
-        IReadOnlyList<FbModInfo> AnyMods, Func<FbModInfo, IReadOnlyList<int>, IReadOnlyList<string>> Word, bool Free);
+        IReadOnlyList<FbModInfo> AnyMods, Func<FbModInfo, IReadOnlyList<int>, IReadOnlyList<string>> Word, bool Free,
+        StatCarriers? Carriers = null);
 
     // The all-modifiers list is made once per league, so its index is too.
     private static readonly ConditionalWeakTable<IReadOnlyList<FbModInfo>, Index> AnyIndexes = new();
@@ -174,6 +180,11 @@ public static partial class ModTextMatcher
                         ? new FbTextMod(line, [first], null, [])
                         : new FbTextMod(line, [], $"Free mode takes values up to {FoulbornProtocol.FreeValueLimit.ToString("N0", CultureInfo.InvariantCulture)}.", []);
             }
+            // No modifier words the line alone: one that has its stats carries it, the others at 0 (not shown).
+            if (scope.Carriers is { } carriers && !wanted.Template.Contains('\n'))
+                foreach (var (mod, values) in carriers.For(line).Take(MaxCarriersTried))
+                    if (values.All(v => Math.Abs((long)v) <= FoulbornProtocol.FreeValueLimit) && Show(mod, values, scope.Word).Same(wanted))
+                        return new FbTextMod(line, [new FbTextCandidate(pool, mod, values)], null, []);
             return Unknown(line, wanted, any);
         }
 
@@ -257,11 +268,7 @@ public static partial class ModTextMatcher
     /// <param name="from">The values it has now, kept where the text does not show them.</param>
     public static int[]? Solve(FbModInfo mod, Parsed wanted, Func<FbModInfo, IReadOnlyList<int>, IReadOnlyList<string>> word, int[]? from = null)
     {
-        Parsed Show(int[] values)
-        {
-            var lines = word(mod, values).Select(l => Parse(l)).ToList();
-            return new Parsed(string.Join('\n', lines.Select(l => l.Template)), [.. lines.SelectMany(l => l.Numbers)]);
-        }
+        Parsed Show(int[] values) => ModTextMatcher.Show(mod, values, word);
         int[] top = [.. mod.Stats.Select(s => s.Max)], bottom = [.. mod.Stats.Select(s => s.Min)];
         int[][] starts = from is null ? [top, bottom] : [from, top, bottom];
         foreach (int[] start in starts)
@@ -303,6 +310,13 @@ public static partial class ModTextMatcher
             if (Show(values).Same(wanted)) return values;
         }
         return null;
+    }
+
+    /// <summary>A modifier's wording at these values, as one text split into template and numbers.</summary>
+    private static Parsed Show(FbModInfo mod, IReadOnlyList<int> values, Func<FbModInfo, IReadOnlyList<int>, IReadOnlyList<string>> word)
+    {
+        var lines = word(mod, values).Select(l => Parse(l)).ToList();
+        return new Parsed(string.Join('\n', lines.Select(l => l.Template)), [.. lines.SelectMany(l => l.Numbers)]);
     }
 
     /// <summary>Splits a text into template and numbers. A range "(10-20)" counts as the number <paramref name="roll"/>
