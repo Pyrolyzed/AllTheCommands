@@ -63,6 +63,8 @@ public sealed class CommandDetailView : IDisposable
     private readonly List<IDisposable> _tooltips = [];
     private IDisposable? _resultTooltip;
     private readonly string?[] _hintText = new string?[SlotCount];
+    // Each choice parameter's pick, kept in managed memory (the combo is native).
+    private readonly int[] _choice = new int[SlotCount];
     private readonly ILabel _rollsCaption;
     private readonly RollRow[] _rollRows = new RollRow[RollRows];
     private RollsResponse? _rolls;
@@ -136,7 +138,7 @@ public sealed class CommandDetailView : IDisposable
                 ? TooltipContent.FromLines(_slots[index].Label.Text, [new TooltipLine(hint, Theme.TextMuted)], titleColor: Theme.Gold)
                 : null));
             _slots[i].Input.Submitted += _ => OnExecuteClicked();
-            combo.SelectionChanged += _ => Disarm();
+            combo.SelectionChanged += _ => { _choice[index] = combo.SelectedIndex; Disarm(); };
         }
 
         _rollsCaption = root.Require<ILabel>("rolls_caption");
@@ -237,7 +239,7 @@ public sealed class CommandDetailView : IDisposable
                 slot.Combo.ClearItems();
                 foreach (ChoiceOption option in spec.Choices)
                     slot.Combo.AddItem(option.Display);
-                slot.Combo.SelectedIndex = spec.Choices.Count > 0 ? 0 : -1;
+                slot.Combo.SelectedIndex = _choice[i] = spec.Choices.Count > 0 ? 0 : -1;
             }
             else
             {
@@ -270,6 +272,32 @@ public sealed class CommandDetailView : IDisposable
         int lookup = FirstLookupSlot(entry);
         if (lookup >= 0)
             BeginLookup(lookup, immediately: true);
+    }
+
+    /// <summary>The shown command's parameter values (a choice as its index), from managed copies only: safe after the
+    /// game freed the controls.</summary>
+    public string[] Values() => _entry is { } entry
+        ? [.. Enumerable.Range(0, Math.Min(entry.Params.Count, SlotCount)).Select(i =>
+            entry.Params[i].Kind == ParamKind.Choice ? _choice[i].ToString(System.Globalization.CultureInfo.InvariantCulture) : _slots[i].LastText)]
+        : [];
+
+    /// <summary>Puts <see cref="Values"/> kept from an earlier window back into the shown command's parameters.</summary>
+    public void RestoreValues(IReadOnlyList<string> values)
+    {
+        if (_entry is not { } entry) return;
+        for (int i = 0; i < values.Count && i < entry.Params.Count && i < SlotCount; i++)
+        {
+            if (entry.Params[i].Kind == ParamKind.Choice)
+            {
+                if (int.TryParse(values[i], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int pick)
+                    && pick >= 0 && pick < entry.Params[i].Choices.Count)
+                    _slots[i].Combo.SelectedIndex = _choice[i] = pick;
+            }
+            else
+                _slots[i].SetTextSilently(values[i]);
+        }
+        UpdatePreview();
+        UpdateExecuteState();
     }
 
     public void OnFrame(float deltaSeconds)

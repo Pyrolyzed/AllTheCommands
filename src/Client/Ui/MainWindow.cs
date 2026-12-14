@@ -90,8 +90,18 @@ public sealed class MainWindow : IDisposable
             _tabs.ActiveTabChanged += OnActiveTabChanged;
             if (_pages.Count > 0)
             {
-                _tabs.SelectTab(0);
-                Show(0);
+                // The tab shown when the window last closed, if it is still there.
+                int start = Math.Max(0, _pages.FindIndex(p => p.Title == _lastTab));
+                _tabs.SelectTab(start);
+                try { Show(start); }
+                catch (Exception ex) when (start != 0)
+                {
+                    // A kept tab that fails must not stop every later open: the window falls back to the first one.
+                    _context.Logger.Error($"Tab '{_pages[start].Title}' failed to build: {ex}");
+                    _lastTab = null;
+                    _tabs.SelectTab(0);
+                    Show(0);
+                }
             }
 
             _startAt = position;
@@ -347,9 +357,13 @@ public sealed class MainWindow : IDisposable
         _statusTips.Dispose();
     }
 
+    // The tab last shown, by title, while the game runs: the next window opens on it.
+    private static string? _lastTab;
+
     private void OnActiveTabChanged(int index)
     {
         if (index < 0 || index >= _pages.Count) return;
+        _lastTab = _pages[index].Title;
         try { Show(index); }
         catch (Exception ex)
         {

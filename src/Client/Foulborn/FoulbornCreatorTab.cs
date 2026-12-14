@@ -19,7 +19,11 @@ public sealed class FoulbornCreatorTab : ITabPage
     private readonly IClientContext _context;
     private readonly FoulbornClient _client;
     private readonly MainWindow _main;
-    private readonly FoulbornDraft _draft = new();
+    // The item being made and the modifier list's settings outlive the window: closing it frees this tab, and the next
+    // open picks up where this one left off. Reset starts over.
+    private static FoulbornDraft? _keptDraft;
+    private static AffixBrowser.State? _keptBrowser;
+    private readonly FoulbornDraft _draft = _keptDraft ??= new FoulbornDraft();
     private readonly Random _random = new();
 
     private IUiWindow? _layout;
@@ -117,7 +121,25 @@ public sealed class FoulbornCreatorTab : ITabPage
         _client.PreviewReceived += OnPreview;
         _client.GenerateCompleted += OnGenerated;
 
-        SwitchMode(FoulbornMode.Unique, force: true);
+        ShowFree();
+        if (_draft.HasItem) Reopen();
+        else SwitchMode(_draft.Mode, force: true);
+    }
+
+    /// <summary>The window opened again on an item: everything is shown from the kept draft.</summary>
+    private void Reopen()
+    {
+        ShowModeCaptions();
+        _source?.SetMode(_draft.Mode);
+        ItemChanged(newItem: true);
+        if (_keptBrowser is { } browser) _browser?.Restore(browser);
+        Say("Back where you left off; Reset starts a new item.", Theme.TextMuted);
+    }
+
+    private void ShowModeCaptions()
+    {
+        if (_uniqueModeCaption is not null) _uniqueModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Unique ? Theme.Gold : Theme.TextMuted;
+        if (_baseModeCaption is not null) _baseModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Base ? Theme.Gold : Theme.TextMuted;
     }
 
     private IUiWindow? LoadLayout(IUiControl page)
@@ -709,8 +731,7 @@ public sealed class FoulbornCreatorTab : ITabPage
     private void LoadPreset(FoulbornPreset preset)
     {
         _draft.Load(preset);
-        if (_uniqueModeCaption is not null) _uniqueModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Unique ? Theme.Gold : Theme.TextMuted;
-        if (_baseModeCaption is not null) _baseModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Base ? Theme.Gold : Theme.TextMuted;
+        ShowModeCaptions();
         _source?.SetMode(_draft.Mode);
         ShowFree();
         ItemChanged(newItem: true);
@@ -826,6 +847,7 @@ public sealed class FoulbornCreatorTab : ITabPage
         _client.HeldReceived -= OnHeld;
         _client.PreviewReceived -= OnPreview;
         _client.GenerateCompleted -= OnGenerated;
+        if (_browser is not null) _keptBrowser = _browser.Current;
         _source?.Dispose();
         _browser?.Dispose();
         _editor?.Dispose();

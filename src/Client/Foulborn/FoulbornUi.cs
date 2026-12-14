@@ -73,6 +73,9 @@ public sealed class PolledTextBox
 
     public string Text => TextBoxText.Read(Box).Trim();
 
+    /// <summary>The text as last polled: managed, so it can be read after the game freed the box.</summary>
+    public string Seen => _seen.Trim();
+
     public event Action<string>? Settled;
 
     /// <summary>Sets the text without raising <see cref="Settled"/>.</summary>
