@@ -22,7 +22,9 @@ public sealed class CommandDetailView : IDisposable
     private static float ParamLabelWidth => ParamInputWidth / 2f;
     private static float ParamHintWidth => ParamInputWidth / 2f;
     private static float SuggestionsWidth => ParamInputWidth - 8f;
-    private const float SuggestionsHeight = 20 * Theme.RowHeight;
+    /// <summary>The suggestion list's rows on a page (gen_ui.py: suggestions_host is 18 rows).</summary>
+    private const int SuggestionRows = 18;
+    private const float SuggestionsHeight = SuggestionRows * Theme.RowHeight;
     private static float SuggestionsCaptionWidth => ParamInputWidth;
     private static float SuggestionsSourceWidth => ParamInputWidth;
     private static float ResultWidth => ParamInputWidth;
@@ -59,7 +61,7 @@ public sealed class CommandDetailView : IDisposable
     private readonly List<int> _sourceSlots = [];
     private bool _sourceSyncing;
     private string _searchSeen = string.Empty;
-    private readonly ScrollingList _suggestions;
+    private readonly PagedList _suggestions;
     private readonly List<IDisposable> _tooltips = [];
     private IDisposable? _resultTooltip;
     private readonly string?[] _hintText = new string?[SlotCount];
@@ -170,7 +172,8 @@ public sealed class CommandDetailView : IDisposable
             _previewLines[i] = root.Require<ILabel>($"preview_line_{i}");
 
         IUiControl suggestionsHost = root.Require<IUiControl>("suggestions_host");
-        _suggestions = new ScrollingList(context, suggestionsHost, "atc_suggest", SuggestionsWidth, SuggestionsHeight, small: true, wrap: true);
+        _suggestions = new PagedList(new ScrollingList(context, suggestionsHost, "atc_suggest", SuggestionsWidth, SuggestionsHeight, small: true, wrap: true),
+            new PagerView(root, "sugg"), SuggestionRows);
         _suggestions.RowSelected += OnSuggestionSelected;
 
         _execute.Clicked += OnExecuteClicked;

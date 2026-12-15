@@ -244,7 +244,8 @@ def gm_tab(W, LW, suffix):
             picker('category_button', 'category', 600, 26, 380, 40, 'All categories')
             label('result_count_label', R - 600, 26, 600, 40, '', SMALL, MUTED, 'MiddleRight')
         with frame('list_panel', 0, 80, LW, 1144, WELL, EDGE):
-            frame('list_host', 8, 14, LW - 16, 31 * ROW).leaf()
+            frame('list_host', 8, 14, LW - 16, 29 * ROW).leaf()      # GmCommandsTab.ListRows
+            pager('cmd', 8, 1144 - 56, LW - 16, 40)
         D = R - LW - 14
         with card('detail_panel', LW + 14, 80, D, 1144):
             I = D - 48                  # WindowLayout.DetailWidth
@@ -276,8 +277,9 @@ def gm_tab(W, LW, suffix):
             label('suggestions_caption', rx, 264, C, 26, colour=CAPTION, hidden=True)
             textbox('suggestions_search', rx, 294, C, 40, hidden=True)
             combo_host('suggestions_source_host', rx, 340, C, hidden=True)
-            with frame('suggestions_panel', rx, 384, C, 20 * ROW + 12, WELL, WELL_EDGE, hidden=True):
-                frame('suggestions_host', 4, 6, C - 8, 20 * ROW).leaf()
+            with frame('suggestions_panel', rx, 384, C, 18 * ROW + 60, WELL, WELL_EDGE, hidden=True):
+                frame('suggestions_host', 4, 6, C - 8, 18 * ROW).leaf()  # CommandDetailView.SuggestionRows
+                pager('sugg', 4, 18 * ROW + 14, C - 8, 40)
             button('execute_button', lx, 820, 320, 56, 'Execute', True, NORMALSC)
             # Beside the last parameters: they and the note never show together.
             for i in range(5):

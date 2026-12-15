@@ -27,7 +27,9 @@ public sealed class GmCommandsTab : ITabPage
     private ScrollingList? _categoryList;
     private int _categoryIndex;
     private ILabel? _count;
-    private ScrollingList? _list;
+    private PagedList? _list;
+    /// <summary>The command list's rows on a page (gen_ui.py: list_host is 29 rows).</summary>
+    private const int ListRows = 29;
     private CommandDetailView? _detail;
 
     private IReadOnlyList<CommandEntry> _entries = [];
@@ -135,7 +137,8 @@ public sealed class GmCommandsTab : ITabPage
         ShowCategories();
 
         IUiControl listHost = _layout.Require<IUiControl>("list_host");
-        _list = new ScrollingList(_context, listHost, "atc_cmd", WindowLayout.Current.CommandList, 31 * Theme.RowHeight);
+        _list = new PagedList(new ScrollingList(_context, listHost, "atc_cmd", WindowLayout.Current.CommandList, ListRows * Theme.RowHeight),
+            new PagerView(_layout, "cmd"), ListRows);
         _list.RowSelected += OnRowSelected;
 
         _detail = new CommandDetailView(_context, _client, _main, _layout.Require<IUiControl>("detail_panel"));
@@ -265,12 +268,9 @@ public sealed class GmCommandsTab : ITabPage
         if (rows.Count == 0)
             rows.Add(new ListRow(searching ? $"No command matches \"{query}\"" : "No commands", Theme.TextFaint, Selectable: false));
 
-        float top = _list.Top;
-        _list.SetRows(rows, selectRow);
+        _list.SetRows(rows, selectRow, keepPage: keepTop);
         if (!_listDescribed) { _listDescribed = true; _context.Logger.Info($"[list] {_list.Describe()}"); }
-        // Opening or closing a category changes only what is below its header, so the list stays where it is.
-        if (keepTop) _list.ScrollToTop(top);
-        else if (selectRow >= 0) _list.ScrollTo(selectRow);
+        // Opening or closing a category changes only what is below its header, so the list stays on its page.
         if (_count is not null)
             _count.Text = visible.Count == _entries.Count
                 ? $"{_entries.Count} commands"
