@@ -324,41 +324,21 @@ public sealed class FoulbornServer : IDisposable
         ((request.ExcludeIds ?? []).Take(FoulbornProtocol.MaxExcluded).ToHashSet(StringComparer.Ordinal),
          (request.ExcludeFamilies ?? []).Take(FoulbornProtocol.MaxExcluded).ToHashSet());
 
-    /// <summary>Modifiers whose id, name or wording contains the query, of one side ("prefix", "suffix") and tag.</summary>
+    /// <summary>Modifiers of one side ("prefix", "suffix") and tag that the query matches, fzf style (see
+    /// <see cref="FuzzySearch"/>) on their wording, name, id or source; best match first.</summary>
     public static List<FbModInfo> FilterMods(IEnumerable<FbModInfo> pool, string? query, string? side, string? tag)
     {
-        query = (query ?? string.Empty).Trim();
         int generation = side switch { "prefix" => 1, "suffix" => 2, _ => 0 };
-        return [.. pool.Where(m =>
-            (generation == 0 || m.Generation == generation)
-            && (string.IsNullOrEmpty(tag) || m.Tags.Contains(tag, StringComparer.Ordinal))
-            && (query.Length == 0
-                || m.Id.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || m.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || m.Source.Contains(query, StringComparison.OrdinalIgnoreCase)
-                || m.Lines.Any(l => l.Contains(query, StringComparison.OrdinalIgnoreCase))))];
+        return FuzzySearch.Filter(pool.Where(m =>
+                (generation == 0 || m.Generation == generation)
+                && (string.IsNullOrEmpty(tag) || m.Tags.Contains(tag, StringComparer.Ordinal))),
+            query, m => [string.Join('\n', m.Lines), m.Name, m.Id, m.Source]);
     }
 
-    /// <summary>Best first: exact, prefix, contains in the name, then in the detail; alphabetical within each.</summary>
-    public static List<T> Ranked<T>(IEnumerable<T> items, string? query, Func<T, string> name, Func<T, string> detail)
-    {
-        query = (query ?? string.Empty).Trim();
-        return [.. items
-            .Select(item => (Item: item, Rank: Rank(name(item), detail(item), query)))
-            .Where(x => x.Rank >= 0)
-            .OrderBy(x => x.Rank)
-            .ThenBy(x => name(x.Item), StringComparer.OrdinalIgnoreCase)
-            .Select(x => x.Item)];
-    }
-
-    private static int Rank(string name, string detail, string query)
-    {
-        if (query.Length == 0) return 3;
-        if (name.Equals(query, StringComparison.OrdinalIgnoreCase)) return 0;
-        if (name.StartsWith(query, StringComparison.OrdinalIgnoreCase)) return 1;
-        if (name.Contains(query, StringComparison.OrdinalIgnoreCase)) return 2;
-        return detail.Contains(query, StringComparison.OrdinalIgnoreCase) ? 3 : -1;
-    }
+    /// <summary>The items the query matches, fzf style (see <see cref="FuzzySearch"/>) on the name or the detail: best
+    /// match first, then by name.</summary>
+    public static List<T> Ranked<T>(IEnumerable<T> items, string? query, Func<T, string> name, Func<T, string> detail) =>
+        FuzzySearch.Filter(items.OrderBy(name, StringComparer.OrdinalIgnoreCase), query, item => [name(item), detail(item)]);
 
     public static (IReadOnlyList<T> Page, int Offset) Page<T>(IReadOnlyList<T> items, int offset, int limit)
     {

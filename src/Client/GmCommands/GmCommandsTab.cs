@@ -229,8 +229,14 @@ public sealed class GmCommandsTab : ITabPage
         string query = _search is null ? string.Empty : TextBoxText.Read(_search).Trim();
         string category = CurrentCategory;
 
-        List<CommandEntry> visible = [.. _entries.Where(e =>
-            (category == AllCategories || e.Category == category) && e.Matches(query))];
+        // fzf-style: the best matches first (within their category when the list is grouped).
+        var search = FuzzySearch.Parse(query);
+        List<CommandEntry> visible = [.. _entries
+            .Where(e => category == AllCategories || e.Category == category)
+            .Select(e => (Entry: e, Score: e.Score(search)))
+            .Where(x => x.Score is not null)
+            .OrderByDescending(x => x.Score)
+            .Select(x => x.Entry)];
 
         bool grouped = category == AllCategories;
         // A search opens every category it found something in, so its headers have nothing to open or close.
