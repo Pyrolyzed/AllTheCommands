@@ -46,6 +46,12 @@ public sealed class GmCommandsTab : ITabPage
     private bool _catalogRequested;
     private bool _listDescribed;
 
+    // Where the tab was when the window closed (search, category, command and its values): the next open starts there.
+    private static string _keptSearch = string.Empty;
+    private static string? _keptCategory, _keptCommand;
+    private static string[] _keptValues = [];
+    private bool _restorePending = true;
+
     public GmCommandsTab(IClientContext context, CommandClient client, MainWindow main)
     {
         _context = context;
@@ -100,6 +106,11 @@ public sealed class GmCommandsTab : ITabPage
         _search = _layout.Require<ITextBox>("search_box");
         _search.MaxLength = 64;
         _search.Submitted += _ => { _searchDelay = -1f; Refilter(); };
+        if (_keptSearch.Length > 0)
+        {
+            TextBoxText.Write(_search, _keptSearch);
+            _searchSeen = TextBoxText.Read(_search);
+        }
 
         if (_layout.Find<IButton>("clear_search_button") is { } clear)
             clear.Clicked += ClearSearch;
@@ -191,13 +202,25 @@ public sealed class GmCommandsTab : ITabPage
         if (_shownCommands is not null && CommandCatalog.SameCommands(_shownCommands, response.Commands)) return;
         _shownCommands = response.Commands;
         _entries = CommandCatalog.Build(response.Commands);
-        string previous = CurrentCategory;
+        string previous = _restorePending && _keptCategory is { } kept ? kept : CurrentCategory;
         _categories = [AllCategories, .. _entries.Select(e => e.Category).Distinct().OrderBy(CommandCatalog.CategoryIndex)];
         _categoryIndex = Math.Max(0, _categories.IndexOf(previous));
         ShowCategories();
 
         _main.SetStatus($"{_entries.Count} commands from GM Commands", Theme.TextMuted);
+        CommandEntry? reopen = null;
+        if (_restorePending)
+        {
+            _restorePending = false;
+            reopen = _entries.FirstOrDefault(e => e.Name == _keptCommand);
+            if (reopen is not null) _selected = reopen;
+        }
         Refilter();
+        if (reopen is not null)
+        {
+            _detail?.ShowEntry(reopen);
+            _detail?.RestoreValues(_keptValues);
+        }
     }
 
     private void Refilter(bool keepTop = false)
@@ -335,6 +358,14 @@ public sealed class GmCommandsTab : ITabPage
 
     public void Dispose()
     {
+        // Managed copies only: the game may have freed the controls already.
+        if (!_restorePending)
+        {
+            _keptSearch = _searchSeen.Trim();
+            _keptCategory = CurrentCategory;
+            _keptCommand = _selected?.Name;
+            _keptValues = _detail?.Values() ?? [];
+        }
         _client.CatalogReceived -= OnCatalog;
         _detail?.Dispose();
         _list?.Dispose();

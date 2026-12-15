@@ -34,6 +34,26 @@ public sealed class AffixBrowser : IDisposable
     private int _offset, _total;
     private int _selected = -1;
     private string _signature = "";
+    private int _poolIndex, _sideIndex;
+    private string? _tag, _pendingTag;
+    private int _pendingOffset;
+
+    /// <summary>What the list is set to (pool, side, category, search, page), to reopen the window on it.</summary>
+    public sealed record State(int Pool, int Side, string? Tag, string Search, int Offset);
+
+    /// <summary>The list's settings now, from managed copies only (safe after the game freed the controls).</summary>
+    public State Current => new(_poolIndex, _sideIndex, _tag, _search.Seen, _offset);
+
+    /// <summary>Puts the list back on <paramref name="state"/>, after <see cref="SetDraft"/> filled the pools.</summary>
+    public void Restore(State state)
+    {
+        if (state.Pool >= 0 && state.Pool < _pools.Count) _poolCombo.SelectedIndex = state.Pool;
+        if (state.Side >= 0 && state.Side < Sides.Length) _sideCombo.SelectedIndex = state.Side;
+        _search.Write(state.Search);
+        _pendingTag = state.Tag;
+        _pendingOffset = state.Offset;
+        Reload(state.Offset, force: true);
+    }
 
     /// <summary>Raised with the chosen modifier and its pool when the player adds it.</summary>
     public event Action<FbModInfo, string>? AddRequested;
@@ -114,6 +134,9 @@ public sealed class AffixBrowser : IDisposable
         bool sided = Pool is FoulbornPool.Affix or FoulbornPool.Essence or FoulbornPool.AnyExplicit;
         string side = sided ? _sideCombo.SelectedIndex switch { 1 => "prefix", 2 => "suffix", _ => "" } : "";
         string tag = _tagCombo.SelectedIndex > 0 && _tagCombo.SelectedIndex - 1 < _tags.Count ? _tags[_tagCombo.SelectedIndex - 1] : "";
+        _poolIndex = _poolCombo.SelectedIndex;
+        _sideIndex = _sideCombo.SelectedIndex;
+        _tag = tag.Length > 0 ? tag : null;
         // A Foulborn modifier replaces a slot, so only the ones already chosen are left out; any other pool leaves out the
         // item's modifiers and their families.
         bool mutated = Pool == FoulbornPool.Mutated;
@@ -157,9 +180,19 @@ public sealed class AffixBrowser : IDisposable
         _selected = -1;
         if (!_tags.SequenceEqual(response.Tags))
         {
-            string? keep = _tagCombo.SelectedText;
+            string? keep = _pendingTag ?? _tagCombo.SelectedText;
             _tags = [.. response.Tags];
             UiBits.Refill(_tagCombo, [AllTags, .. _tags], keep);
+            // Reopened on a category: its list is asked for now that the category is in the picker.
+            if (_pendingTag is { } pending)
+            {
+                _pendingTag = null;
+                if (_tags.Contains(pending))
+                {
+                    Reload(_pendingOffset, force: true);
+                    return;
+                }
+            }
         }
         var rows = _mods.Select(m => new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m))).ToList();
         if (rows.Count == 0) rows.Add(new ListRow("Nothing matches (or it would clash with the item)", Theme.TextFaint, Selectable: false));
