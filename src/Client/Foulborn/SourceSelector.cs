@@ -14,7 +14,8 @@ namespace DualMod.AllTheCommands.Client.Foulborn;
 /// </summary>
 public sealed class SourceSelector : IDisposable
 {
-    private const int PageSize = 40;
+    /// <summary>As many as the list shows, so it never scrolls beside its pager (gen_ui.py: listbox('source_list', ..., 24)).</summary>
+    private const int PageSize = 24;
     private static float ListWidth => WindowLayout.Current.SourceList;
     private const string AllClasses = "All item classes";
 
@@ -35,6 +36,8 @@ public sealed class SourceSelector : IDisposable
     private string _mode = FoulbornMode.Unique;
     private UniqueFilter _filter = UniqueFilter.FoulbornOnly;
     private int _offset;
+    private readonly PagerView _pager;
+    private readonly PagerState _pages = new();
     private int _total;
     private string? _selectedKey;
 
@@ -69,10 +72,8 @@ public sealed class SourceSelector : IDisposable
                 FillClasses();
                 Reload(0);
             };
-        if (layout.Find<IButton>("source_prev_button") is { } prev)
-            prev.Clicked += () => { if (_offset > 0) Reload(Math.Max(0, _offset - PageSize)); };
-        if (layout.Find<IButton>("source_next_button") is { } next)
-            next.Clicked += () => { if (_offset + PageSize < _total) Reload(_offset + PageSize); };
+        _pager = new PagerView(layout, "source");
+        _pager.PageChosen += page => Reload((page - 1) * PageSize);
 
         _list = new ScrollingList(context, layout.Require<IUiControl>("source_list_host"), "atc_fb_src", ListWidth, 24 * Theme.RowHeight, wrap: true);
         _list.RowSelected += OnRowSelected;
@@ -184,8 +185,9 @@ public sealed class SourceSelector : IDisposable
         if (rows.Count == 0) rows.Add(new ListRow(empty, Theme.TextFaint, Selectable: false));
         _list.SetRows(rows, selected);
         if (_count is not null) _count.Text = $"{_total} found";
-        int pages = Math.Max(1, (_total + PageSize - 1) / PageSize);
-        if (_page is not null) _page.Text = $"Page {_offset / PageSize + 1} of {pages}";
+        _pages.At(_offset, _total, PageSize);
+        _pager.Show(_pages);
+        if (_page is not null) _page.Text = "";
     }
 
     private void OnRowSelected(int index)

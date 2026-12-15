@@ -419,7 +419,7 @@ begin Frame
 		begin BasicButton
 			id = source_prev_button;
 			location = 12, 1122;
-			size = 80, 36;
+			size = 40, 36;
 			mouse_enabled = true;
 			background_colour = argb( 255, 36, 20, 21 );
 			pixel_border_colour = rgb( 90, 32, 35 );
@@ -427,7 +427,7 @@ begin Frame
 			begin Label
 				id = source_prev_label;
 				location = 0, 0;
-				size = 80, 36;
+				size = 40, 36;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
@@ -437,21 +437,234 @@ begin Frame
 			end
 		end
 
-		begin Label
-			id = source_page_label;
-			location = 100, 1122;
-			size = 240, 36;
-			auto_size = false;
-			text_align = MiddleCentre;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 224, 207, 198 );
-			text = "";
+		begin BasicButton
+			id = source_page_0_button;
+			location = 58, 1122;
+			size = 40, 36;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = source_page_0_highlight;
+				location = 0, 0;
+				size = 40, 36;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = source_page_0_label;
+				location = 0, 0;
+				size = 40, 36;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = source_page_1_button;
+			location = 104, 1122;
+			size = 40, 36;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = source_page_1_highlight;
+				location = 0, 0;
+				size = 40, 36;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = source_page_1_label;
+				location = 0, 0;
+				size = 40, 36;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = source_page_2_button;
+			location = 150, 1122;
+			size = 40, 36;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = source_page_2_highlight;
+				location = 0, 0;
+				size = 40, 36;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = source_page_2_label;
+				location = 0, 0;
+				size = 40, 36;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = source_page_3_button;
+			location = 196, 1122;
+			size = 40, 36;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = source_page_3_highlight;
+				location = 0, 0;
+				size = 40, 36;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = source_page_3_label;
+				location = 0, 0;
+				size = 40, 36;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = source_page_4_button;
+			location = 242, 1122;
+			size = 40, 36;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = source_page_4_highlight;
+				location = 0, 0;
+				size = 40, 36;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = source_page_4_label;
+				location = 0, 0;
+				size = 40, 36;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = source_page_5_button;
+			location = 288, 1122;
+			size = 40, 36;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = source_page_5_highlight;
+				location = 0, 0;
+				size = 40, 36;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = source_page_5_label;
+				location = 0, 0;
+				size = 40, 36;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = source_page_6_button;
+			location = 334, 1122;
+			size = 40, 36;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = source_page_6_highlight;
+				location = 0, 0;
+				size = 40, 36;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = source_page_6_label;
+				location = 0, 0;
+				size = 40, 36;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
 		end
 
 		begin BasicButton
 			id = source_next_button;
-			location = 348, 1122;
-			size = 80, 36;
+			location = 380, 1122;
+			size = 40, 36;
 			mouse_enabled = true;
 			background_colour = argb( 255, 36, 20, 21 );
 			pixel_border_colour = rgb( 90, 32, 35 );
@@ -459,7 +672,7 @@ begin Frame
 			begin Label
 				id = source_next_label;
 				location = 0, 0;
-				size = 80, 36;
+				size = 40, 36;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
@@ -467,6 +680,17 @@ begin Frame
 				mouse_enabled = false;
 				text = ">";
 			end
+		end
+
+		begin Label
+			id = source_page_label;
+			location = 420, 1122;
+			size = 8, 36;
+			auto_size = false;
+			text_align = MiddleRight;
+			font = Fonts.SmallNormal;
+			foreground_colour = rgb( 224, 207, 198 );
+			text = "";
 		end
 	end
 
@@ -559,7 +783,7 @@ begin Frame
 		begin BasicButton
 			id = browser_prev_button;
 			location = 12, 586;
-			size = 64, 42;
+			size = 45, 42;
 			mouse_enabled = true;
 			background_colour = argb( 255, 36, 20, 21 );
 			pixel_border_colour = rgb( 90, 32, 35 );
@@ -567,7 +791,7 @@ begin Frame
 			begin Label
 				id = browser_prev_label;
 				location = 0, 0;
-				size = 64, 42;
+				size = 45, 42;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
@@ -577,21 +801,234 @@ begin Frame
 			end
 		end
 
-		begin Label
-			id = browser_page_label;
-			location = 84, 586;
-			size = 260, 42;
-			auto_size = false;
-			text_align = MiddleCentre;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 224, 207, 198 );
-			text = "";
+		begin BasicButton
+			id = browser_page_0_button;
+			location = 63, 586;
+			size = 45, 42;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = browser_page_0_highlight;
+				location = 0, 0;
+				size = 45, 42;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = browser_page_0_label;
+				location = 0, 0;
+				size = 45, 42;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = browser_page_1_button;
+			location = 114, 586;
+			size = 45, 42;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = browser_page_1_highlight;
+				location = 0, 0;
+				size = 45, 42;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = browser_page_1_label;
+				location = 0, 0;
+				size = 45, 42;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = browser_page_2_button;
+			location = 165, 586;
+			size = 45, 42;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = browser_page_2_highlight;
+				location = 0, 0;
+				size = 45, 42;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = browser_page_2_label;
+				location = 0, 0;
+				size = 45, 42;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = browser_page_3_button;
+			location = 216, 586;
+			size = 45, 42;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = browser_page_3_highlight;
+				location = 0, 0;
+				size = 45, 42;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = browser_page_3_label;
+				location = 0, 0;
+				size = 45, 42;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = browser_page_4_button;
+			location = 267, 586;
+			size = 45, 42;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = browser_page_4_highlight;
+				location = 0, 0;
+				size = 45, 42;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = browser_page_4_label;
+				location = 0, 0;
+				size = 45, 42;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = browser_page_5_button;
+			location = 318, 586;
+			size = 45, 42;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = browser_page_5_highlight;
+				location = 0, 0;
+				size = 45, 42;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = browser_page_5_label;
+				location = 0, 0;
+				size = 45, 42;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin BasicButton
+			id = browser_page_6_button;
+			location = 369, 586;
+			size = 45, 42;
+			visible = false;
+			mouse_enabled = true;
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Frame
+				id = browser_page_6_highlight;
+				location = 0, 0;
+				size = 45, 42;
+				visible = false;
+				mouse_enabled = false;
+				background_colour = argb( 255, 179, 35, 29 );
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Label
+				id = browser_page_6_label;
+				location = 0, 0;
+				size = 45, 42;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
 		end
 
 		begin BasicButton
 			id = browser_next_button;
-			location = 352, 586;
-			size = 64, 42;
+			location = 420, 586;
+			size = 45, 42;
 			mouse_enabled = true;
 			background_colour = argb( 255, 36, 20, 21 );
 			pixel_border_colour = rgb( 90, 32, 35 );
@@ -599,7 +1036,7 @@ begin Frame
 			begin Label
 				id = browser_next_label;
 				location = 0, 0;
-				size = 64, 42;
+				size = 45, 42;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
@@ -607,6 +1044,17 @@ begin Frame
 				mouse_enabled = false;
 				text = ">";
 			end
+		end
+
+		begin Label
+			id = browser_page_label;
+			location = 465, 586;
+			size = 31, 42;
+			auto_size = false;
+			text_align = MiddleCentre;
+			font = Fonts.SmallNormal;
+			foreground_colour = rgb( 224, 207, 198 );
+			text = "";
 		end
 
 		begin BasicButton

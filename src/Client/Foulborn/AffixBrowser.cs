@@ -13,7 +13,8 @@ namespace DualMod.AllTheCommands.Client.Foulborn;
 /// </summary>
 public sealed class AffixBrowser : IDisposable
 {
-    private const int PageSize = 50;
+    /// <summary>As many as the list shows, so it never scrolls beside its pager (gen_ui.py: listbox('browser_list', ..., 12)).</summary>
+    private const int PageSize = 12;
     private static float ListWidth => WindowLayout.Current.ModifierList;
     private const string AllTags = "All categories";
     private static readonly string[] Sides = ["Both sides", "Prefixes only", "Suffixes only"];
@@ -32,6 +33,8 @@ public sealed class AffixBrowser : IDisposable
     private List<string> _tags = [];
     private FoulbornDraft? _draft;
     private int _offset, _total;
+    private readonly PagerView _pager;
+    private readonly PagerState _pages = new();
     private int _selected = -1;
     private string _signature = "";
     private int _poolIndex, _sideIndex;
@@ -77,10 +80,8 @@ public sealed class AffixBrowser : IDisposable
         _search = new PolledTextBox(layout.Require<ITextBox>("browser_search_box"), 64);
         _search.Settled += _ => Reload(0, force: true);
 
-        if (layout.Find<IButton>("browser_prev_button") is { } prev)
-            prev.Clicked += () => { if (_offset > 0) Reload(Math.Max(0, _offset - PageSize), force: true); };
-        if (layout.Find<IButton>("browser_next_button") is { } next)
-            next.Clicked += () => { if (_offset + PageSize < _total) Reload(_offset + PageSize, force: true); };
+        _pager = new PagerView(layout, "browser");
+        _pager.PageChosen += page => Reload((page - 1) * PageSize, force: true);
         if (layout.Find<IButton>("browser_add_button") is { } add)
             add.Clicked += AddSelected;
 
@@ -197,8 +198,9 @@ public sealed class AffixBrowser : IDisposable
         var rows = _mods.Select(m => new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m))).ToList();
         if (rows.Count == 0) rows.Add(new ListRow("Nothing matches (or it would clash with the item)", Theme.TextFaint, Selectable: false));
         _list.SetRows(rows);
-        int pages = Math.Max(1, (_total + PageSize - 1) / PageSize);
-        if (_page is not null) _page.Text = $"{_total} - page {_offset / PageSize + 1}/{pages}";
+        _pages.At(_offset, _total, PageSize);
+        _pager.Show(_pages);
+        if (_page is not null) _page.Text = $"{_total} found";
     }
 
     private void AddSelected()
@@ -271,6 +273,8 @@ public sealed class AffixBrowser : IDisposable
         _selected = -1;
         _list.SetRows([new ListRow(text, Theme.TextFaint, Selectable: false)]);
         if (_page is not null) _page.Text = string.Empty;
+        _pages.At(0, 0, PageSize);
+        _pager.Show(_pages);
     }
 
     public void Dispose()

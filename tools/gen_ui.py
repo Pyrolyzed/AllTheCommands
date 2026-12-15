@@ -139,6 +139,24 @@ def popup(id, x, y, wd, h):
     return frame(id, x, y, wd, h, CARD, EDGE_STRONG, hidden=True, mouse='true')
 
 
+PAGER_BUTTONS = 7  # PagerView's buttons: PageStrip never needs more
+
+
+def pager(prefix, x, y, wd, h):
+    """A numbered pager: < (prev), PAGER_BUTTONS page buttons, > (next), over wd units. PagerView fills it; a page
+    button's _highlight marks the current page."""
+    gap = 6
+    each = min(48, (wd - gap * (PAGER_BUTTONS + 1)) // (PAGER_BUTTONS + 2))
+    button(f'{prefix}_prev_button', x, y, each, h, '<')
+    for i in range(PAGER_BUTTONS):
+        bx = x + (i + 1) * (each + gap)
+        with push(f'{prefix}_page_{i}_button', bx, y, each, h, RAISED, EDGE, hidden=True):
+            frame(f'{prefix}_page_{i}_highlight', 0, 0, each, h, ACCENT, ACCENT_BRIGHT, hidden=True, mouse='false').leaf()
+            label(f'{prefix}_page_{i}_label', 0, 0, each, h, '', SMALL, TEXT, 'MiddleCentre', passive=True)
+    button(f'{prefix}_next_button', x + (PAGER_BUTTONS + 1) * (each + gap), y, each, h, '>')
+    return (PAGER_BUTTONS + 2) * each + (PAGER_BUTTONS + 1) * gap
+
+
 def row_of(x, wd, n, gap=8):
     """n equal columns over wd units: their (x, width)s."""
     each = (wd - gap * (n - 1)) // n
@@ -311,9 +329,8 @@ def item_tab(W, S, P, suffix):
             button('source_toggle_button', 12, 200, 250, 36, 'Foulborn: only')
             label('source_count_label', 270, 200, S - 282, 36, '', SMALL, MUTED, 'MiddleRight')
             listbox('source_list', 6, 246, S - 12, 24)
-            button('source_prev_button', 12, 1122, 80, 36, '<')
-            label('source_page_label', 100, 1122, S - 200, 36, '', SMALL, MUTED, 'MiddleCentre')
-            button('source_next_button', S - 92, 1122, 80, 36, '>')
+            used = pager('source', 12, 1122, S - 24, 36)
+            label('source_page_label', 12 + used, 1122, max(0, S - 24 - used), 36, '', SMALL, MUTED, 'MiddleRight')
         with card('browser_panel', S + 12, 56, M, 640):
             halves = row_of(12, M - 24, 2)
             (lx, half), (rx, _) = halves  # half: WindowLayout.FilterWidth
@@ -324,9 +341,8 @@ def item_tab(W, S, P, suffix):
             combo_host('tag_host', lx, 94, half)
             textbox('browser_search_box', rx, 94, half, 36)
             listbox('browser_list', 6, 140, M - 12, 12)
-            button('browser_prev_button', 12, 586, 64, 42, '<')
-            label('browser_page_label', 84, 586, 260, 42, '', SMALL, MUTED, 'MiddleCentre')
-            button('browser_next_button', 352, 586, 64, 42, '>')
+            used = pager('browser', 12, 586, min(460, M - 340), 42)
+            label('browser_page_label', 12 + used, 586, max(0, M - 336 - used), 42, '', SMALL, MUTED, 'MiddleCentre')
             button('browser_add_button', M - 312, 586, 300, 42, 'Add to item', True)
         with card('editor_panel', S + 12, 708, M, 516):
             label('editor_title', 12, 10, 330, 36, '3. EDIT MODIFIERS', NORMALSC, GOLD, outline=True)
