@@ -95,10 +95,10 @@ public sealed partial class WindowLayoutTests
 
         List<Box> gm = Read(at.Ui(AllTheCommandsProtocol.GmTabUiPath));
         Is(gm, "gm_tab_root", at.Tab, WindowLayout.TabHeight);
-        Is(gm, "list_host", at.CommandList, 31 * Theme.RowHeight);
+        Is(gm, "list_host", at.CommandList, 29 * Theme.RowHeight);
         Is(gm, "detail_title", at.DetailWidth, 44f);
         Is(gm, "param_choice_host_0", at.ParamWidth, 36f);
-        Is(gm, "suggestions_host", at.ParamWidth - 8f, 20 * Theme.RowHeight);
+        Is(gm, "suggestions_host", at.ParamWidth - 8f, 18 * Theme.RowHeight);
         Is(gm, "roll_label_0", at.ParamWidth - 96f, 36f);
 
         List<Box> items = Read(at.Ui(AllTheCommandsProtocol.FoulbornTabUiPath));
