@@ -15,24 +15,84 @@ begin Frame
 		location = 0, 0;
 		size = 2330, 44;
 
-		begin BasicButton
-			id = free_button;
+		begin Label
+			id = free_caption;
 			location = 0, 0;
-			size = 170, 44;
-			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
+			size = 56, 44;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.SmallNormalSC;
+			foreground_colour = rgb( 255, 122, 92 );
+			text = "Free";
+		end
+
+		begin Frame
+			id = free_switch;
+			location = 60, 2;
+			size = 120, 40;
+			background_colour = argb( 255, 7, 5, 5 );
 			pixel_border_colour = rgb( 90, 32, 35 );
 
-			begin Label
-				id = free_label;
+			begin BasicButton
+				id = free_switch_0_button;
 				location = 0, 0;
-				size = 170, 44;
-				auto_size = false;
-				text_align = MiddleCentre;
-				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 255, 246, 238 );
-				mouse_enabled = false;
-				text = "Free: off";
+				size = 60, 40;
+				mouse_enabled = true;
+				background_colour = argb( 0, 0, 0, 0 );
+				pixel_border_colour = rgb( 90, 32, 35 );
+
+				begin Frame
+					id = free_switch_0_highlight;
+					location = 0, 0;
+					size = 60, 40;
+					visible = false;
+					mouse_enabled = false;
+					background_colour = argb( 255, 122, 24, 20 );
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = free_switch_0_label;
+					location = 0, 0;
+					size = 60, 40;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.SmallNormal;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "Off";
+				end
+			end
+
+			begin BasicButton
+				id = free_switch_1_button;
+				location = 60, 0;
+				size = 60, 40;
+				mouse_enabled = true;
+				background_colour = argb( 0, 0, 0, 0 );
+				pixel_border_colour = rgb( 90, 32, 35 );
+
+				begin Frame
+					id = free_switch_1_highlight;
+					location = 0, 0;
+					size = 60, 40;
+					visible = false;
+					mouse_enabled = false;
+					background_colour = argb( 255, 122, 24, 20 );
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = free_switch_1_label;
+					location = 0, 0;
+					size = 60, 40;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.SmallNormal;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "On";
+				end
 			end
 		end
 
@@ -253,45 +313,73 @@ begin Frame
 			text = "1. CHOOSE A UNIQUE";
 		end
 
-		begin BasicButton
-			id = mode_unique_button;
+		begin Frame
+			id = mode_switch;
 			location = 12, 50;
-			size = 264, 40;
-			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
+			size = 536, 40;
+			background_colour = argb( 255, 7, 5, 5 );
 			pixel_border_colour = rgb( 90, 32, 35 );
 
-			begin Label
-				id = mode_unique_label;
+			begin BasicButton
+				id = mode_switch_0_button;
 				location = 0, 0;
-				size = 264, 40;
-				auto_size = false;
-				text_align = MiddleCentre;
-				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 255, 246, 238 );
-				mouse_enabled = false;
-				text = "Unique items";
+				size = 268, 40;
+				mouse_enabled = true;
+				background_colour = argb( 0, 0, 0, 0 );
+				pixel_border_colour = rgb( 90, 32, 35 );
+
+				begin Frame
+					id = mode_switch_0_highlight;
+					location = 0, 0;
+					size = 268, 40;
+					visible = false;
+					mouse_enabled = false;
+					background_colour = argb( 255, 122, 24, 20 );
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = mode_switch_0_label;
+					location = 0, 0;
+					size = 268, 40;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.SmallNormal;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "Unique items";
+				end
 			end
-		end
 
-		begin BasicButton
-			id = mode_base_button;
-			location = 284, 50;
-			size = 264, 40;
-			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			begin BasicButton
+				id = mode_switch_1_button;
+				location = 268, 0;
+				size = 268, 40;
+				mouse_enabled = true;
+				background_colour = argb( 0, 0, 0, 0 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
-			begin Label
-				id = mode_base_label;
-				location = 0, 0;
-				size = 264, 40;
-				auto_size = false;
-				text_align = MiddleCentre;
-				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 255, 246, 238 );
-				mouse_enabled = false;
-				text = "Item bases";
+				begin Frame
+					id = mode_switch_1_highlight;
+					location = 0, 0;
+					size = 268, 40;
+					visible = false;
+					mouse_enabled = false;
+					background_colour = argb( 255, 122, 24, 20 );
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = mode_switch_1_label;
+					location = 0, 0;
+					size = 268, 40;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.SmallNormal;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "Item bases";
+				end
 			end
 		end
 

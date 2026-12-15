@@ -67,6 +67,9 @@ public sealed class CommandDetailView : IDisposable
     private readonly string?[] _hintText = new string?[SlotCount];
     // Each choice parameter's pick, kept in managed memory (the combo is native).
     private readonly int[] _choice = new int[SlotCount];
+    /// <summary>A choice of at most this many options shows as a switch instead of a drop-down (gen_ui.py: param_switch_{i} has 3).</summary>
+    private const int SwitchOptions = 3;
+    private readonly SegmentedSwitch[] _switches = new SegmentedSwitch[SlotCount];
     private readonly ILabel _rollsCaption;
     private readonly RollRow[] _rollRows = new RollRow[RollRows];
     private RollsResponse? _rolls;
@@ -141,6 +144,8 @@ public sealed class CommandDetailView : IDisposable
                 : null));
             _slots[i].Input.Submitted += _ => OnExecuteClicked();
             combo.SelectionChanged += _ => { _choice[index] = combo.SelectedIndex; Disarm(); };
+            _switches[i] = new SegmentedSwitch(root, $"param_switch_{i}", SwitchOptions, ParamInputWidth, 36f);
+            _switches[i].Changed += pick => { _choice[index] = pick; Disarm(); };
         }
 
         _rollsCaption = root.Require<ILabel>("rolls_caption");
@@ -236,13 +241,16 @@ public sealed class CommandDetailView : IDisposable
 
             bool isChoice = spec.Kind == ParamKind.Choice;
             slot.Input.Visible = !isChoice;
-            slot.ChoiceHost.Visible = isChoice;
+            bool asSwitch = isChoice && spec.Choices.Count is > 1 and <= SwitchOptions;
+            slot.ChoiceHost.Visible = isChoice && !asSwitch;
+            _switches[i].Visible = asSwitch;
             if (isChoice)
             {
                 slot.Combo.ClearItems();
                 foreach (ChoiceOption option in spec.Choices)
                     slot.Combo.AddItem(option.Display);
                 slot.Combo.SelectedIndex = _choice[i] = spec.Choices.Count > 0 ? 0 : -1;
+                if (asSwitch) _switches[i].SetOptions([.. spec.Choices.Select(c => c.Display)], 0);
             }
             else
             {
@@ -294,7 +302,10 @@ public sealed class CommandDetailView : IDisposable
             {
                 if (int.TryParse(values[i], System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out int pick)
                     && pick >= 0 && pick < entry.Params[i].Choices.Count)
+                {
                     _slots[i].Combo.SelectedIndex = _choice[i] = pick;
+                    _switches[i].Select(pick);
+                }
             }
             else
                 _slots[i].SetTextSilently(values[i]);

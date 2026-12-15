@@ -157,6 +157,16 @@ def pager(prefix, x, y, wd, h):
     return (PAGER_BUTTONS + 2) * each + (PAGER_BUTTONS + 1) * gap
 
 
+def switch(id, x, y, wd, h, options, hidden=False):
+    """2-3 options side by side, one on (SegmentedSwitch). Code spreads the options in use over wd and hides the rest."""
+    with frame(id, x, y, wd, h, WELL, EDGE, hidden=hidden):
+        for i, text in enumerate(options):
+            ox, ow = wd * i // len(options), wd * (i + 1) // len(options) - wd * i // len(options)
+            with push(f'{id}_{i}_button', ox, 0, ow, h, 'argb( 0, 0, 0, 0 )', EDGE):
+                frame(f'{id}_{i}_highlight', 0, 0, ow, h, SELECTED, ACCENT_BRIGHT, hidden=True, mouse='false').leaf()
+                label(f'{id}_{i}_label', 0, 0, ow, h, text, SMALL, MUTED, 'MiddleCentre', passive=True)
+
+
 def row_of(x, wd, n, gap=8):
     """n equal columns over wd units: their (x, width)s."""
     each = (wd - gap * (n - 1)) // n
@@ -263,6 +273,7 @@ def gm_tab(W, LW, suffix):
                     label(f'param_hint_{i}', C // 2, 0, C // 2, 26, '', SMALL, MUTED, 'MiddleRight')
                     textbox(f'param_input_{i}', 0, 30, C, 36)
                     combo_host(f'param_choice_host_{i}', 0, 30, C, hidden=True)
+                    switch(f'param_switch_{i}', 0, 30, C, 36, ('', '', ''), hidden=True)
             label('rolls_caption', lx, 374, C, 26, colour=CAPTION)
             one = C - 96                # WindowLayout.RollOneBoxLabelWidth
             for i in range(10):
@@ -301,7 +312,8 @@ def item_tab(W, S, P, suffix):
     with tab_root('fb_tab_root', R):
         with frame('toolbar', 0, 0, R, 44):
             # Free mode: any modifier on any item, any number of them, any value (the server skips the rules).
-            button('free_button', 0, 0, 170, 44, 'Free: off')
+            label('free_caption', 0, 0, 56, 44, 'Free', colour=GOLD)
+            switch('free_switch', 60, 2, 120, 40, ('Off', 'On'))     # FoulbornCreatorTab.FreeSwitchWidth
             host, name = (470, 440) if R > 2000 else (310, 260)
             x = 190
             label('preset_caption', x, 0, 92, 44, 'Preset', colour=GOLD)
@@ -322,8 +334,7 @@ def item_tab(W, S, P, suffix):
         with card('source_panel', 0, 56, S, 1168):
             I = S - 24                  # WindowLayout.SourceWidth
             label('source_title', 12, 10, I, 32, '1. CHOOSE A UNIQUE', NORMALSC, GOLD, outline=True)
-            for (x, wd), id, text in zip(row_of(12, I, 2), ('unique', 'base'), ('Unique items', 'Item bases')):
-                button(f'mode_{id}_button', x, 50, wd, 40, text)
+            switch('mode_switch', 12, 50, I, 40, ('Unique items', 'Item bases'))
             textbox('source_search_box', 12, 100, I - 118, 40)
             button('source_clear_button', S - 122, 100, 110, 40, 'Clear')
             # A native ComboBox drops down only a few rows, so this button opens class_popup instead.

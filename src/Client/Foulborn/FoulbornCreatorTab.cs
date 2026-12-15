@@ -33,7 +33,9 @@ public sealed class FoulbornCreatorTab : ITabPage
     private ItemPreviewPanel? _preview;
     private PresetBar? _presets;
     private CutTextTips? _tips;
-    private ILabel? _uniqueModeCaption, _baseModeCaption, _freeCaption;
+    /// <summary>gen_ui.py: switch('free_switch', ..., 120, 40, ...).</summary>
+    private const float FreeSwitchWidth = 120f;
+    private SegmentedSwitch? _modeSwitch, _freeSwitch;
     private bool _classesRequested;
     private float _previewIn = -1f;
     private FoulbornItemCode? _pendingCode;
@@ -68,12 +70,12 @@ public sealed class FoulbornCreatorTab : ITabPage
         _tips = new CutTextTips();
         UiBits.Tips = _tips;
 
-        _uniqueModeCaption = UiBits.CaptionOf(_layout, "mode_unique_button");
-        _baseModeCaption = UiBits.CaptionOf(_layout, "mode_base_button");
-        if (_layout.Find<IButton>("mode_unique_button") is { } unique) unique.Clicked += () => SwitchMode(FoulbornMode.Unique);
-        if (_layout.Find<IButton>("mode_base_button") is { } baseButton) baseButton.Clicked += () => SwitchMode(FoulbornMode.Base);
-        _freeCaption = UiBits.CaptionOf(_layout, "free_button");
-        if (_layout.Find<IButton>("free_button") is { } free) free.Clicked += ToggleFree;
+        _modeSwitch = new SegmentedSwitch(_layout, "mode_switch", 2, WindowLayout.Current.SourceWidth, 40f);
+        _modeSwitch.SetOptions(["Unique items", "Item bases"], 0);
+        _modeSwitch.Changed += i => SwitchMode(i == 0 ? FoulbornMode.Unique : FoulbornMode.Base);
+        _freeSwitch = new SegmentedSwitch(_layout, "free_switch", 2, FreeSwitchWidth, 40f);
+        _freeSwitch.SetOptions(["Off", "On"], 0);
+        _freeSwitch.Changed += i => { if ((i == 1) != _draft.Free) ToggleFree(); };
 
         _source = new SourceSelector(_context, _client, _layout);
         _source.UniquePicked += u => { _client.RequestUniqueDetail(u.Name); Say($"Loading {u.Name}...", Theme.TextMuted); };
@@ -138,8 +140,7 @@ public sealed class FoulbornCreatorTab : ITabPage
 
     private void ShowModeCaptions()
     {
-        if (_uniqueModeCaption is not null) _uniqueModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Unique ? Theme.Gold : Theme.TextMuted;
-        if (_baseModeCaption is not null) _baseModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Base ? Theme.Gold : Theme.TextMuted;
+        _modeSwitch?.Select(_draft.Mode == FoulbornMode.Base ? 1 : 0);
     }
 
     private IUiWindow? LoadLayout(IUiControl page)
@@ -209,8 +210,7 @@ public sealed class FoulbornCreatorTab : ITabPage
     {
         if (!force && mode == _draft.Mode) return;
         _draft.Reset(mode);
-        if (_uniqueModeCaption is not null) _uniqueModeCaption.ForegroundColor = mode == FoulbornMode.Unique ? Theme.Gold : Theme.TextMuted;
-        if (_baseModeCaption is not null) _baseModeCaption.ForegroundColor = mode == FoulbornMode.Base ? Theme.Gold : Theme.TextMuted;
+        _modeSwitch?.Select(mode == FoulbornMode.Base ? 1 : 0);
         _source?.SetMode(mode);
         ItemChanged(newItem: true);
         _preview?.Clear(mode == FoulbornMode.Unique
@@ -457,9 +457,7 @@ public sealed class FoulbornCreatorTab : ITabPage
 
     private void ShowFree()
     {
-        if (_freeCaption is null) return;
-        _freeCaption.Text = _draft.Free ? "Free: ON" : "Free: off";
-        _freeCaption.ForegroundColor = _draft.Free ? Theme.Warning : Theme.TextMuted;
+        _freeSwitch?.Select(_draft.Free ? 1 : 0);
     }
 
     // ---- item codes ----
