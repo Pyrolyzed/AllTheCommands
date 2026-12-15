@@ -199,14 +199,16 @@ public sealed record FbModInfo(string Id, string Name, int Generation, int Level
 public sealed record FbClassInfo(string Id, string Name, int Bases, int Uniques, int Legacy = 0);
 
 /// <summary>One craftable base.</summary>
+/// <param name="ArtPath">Its inventory art (ItemVisualIdentity DDSFile); null when the tables give none.</param>
 public sealed record FbBaseInfo(string Id, string Name, string ClassId, string ClassName, int DropLevel, int Width, int Height,
-    bool Quality, IReadOnlyList<string> ImplicitLines);
+    bool Quality, IReadOnlyList<string> ImplicitLines, string? ArtPath = null);
 
 /// <summary>One unique (one entry per variant: "Name (Variant)").</summary>
 /// <param name="Mutations">How many MutatedUnique* (Foulborn) modifiers it has; 0 means no Foulborn version exists.</param>
 /// <param name="Legacy">An older version of the unique (Path of Building's legacy variants), not the one the game drops.</param>
+/// <param name="ArtPath">Its inventory art (its own, else its base's); null when the tables give none.</param>
 public sealed record FbUniqueInfo(string Name, string BaseId, string BaseName, string ClassId, string ClassName, int Mutations,
-    bool Legacy = false);
+    bool Legacy = false, string? ArtPath = null);
 
 /// <summary>C→S: the item classes.</summary>
 public sealed record FbClassesRequest(int RequestId);

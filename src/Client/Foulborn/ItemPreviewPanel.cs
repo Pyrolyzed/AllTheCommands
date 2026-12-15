@@ -69,9 +69,14 @@ public sealed class ItemPreviewPanel : IDisposable
     public event Action<int, int>? PropertiesApplied;
     public event Action<string>? RarityChanged;
 
+    /// <summary>gen_ui.py: preview_art_host is 88x84; the art keeps 4 units of it free on each side.</summary>
+    private const float ArtBoxWidth = 80f, ArtBoxHeight = 76f;
+    private readonly ItemArtView _art;
+
     public ItemPreviewPanel(IClientContext context, IUiWindow layout)
     {
         _context = context;
+        _art = new ItemArtView(context, layout, ArtBoxWidth, ArtBoxHeight);
         _name = layout.Find<ILabel>("preview_name");
         _base = layout.Find<ILabel>("preview_base");
         _props = layout.Find<ILabel>("preview_props");
@@ -147,6 +152,8 @@ public sealed class ItemPreviewPanel : IDisposable
     public void ShowDraft(FoulbornDraft draft)
     {
         _itemLevel.Write(draft.ItemLevel.ToString(CultureInfo.InvariantCulture));
+        string? art = draft.HasItem ? draft.Unique?.ArtPath ?? draft.Base?.ArtPath : null;
+        _art.Show(art, draft.Base?.Width ?? 1, draft.Base?.Height ?? 1);
         _quality.Write(draft.Quality.ToString(CultureInfo.InvariantCulture));
         if (_rarityHost is not null) _rarityHost.Visible = draft.Mode == FoulbornMode.Base;
         string[] rarities = draft.Free ? FreeRarities : Rarities;
@@ -390,6 +397,7 @@ public sealed class ItemPreviewPanel : IDisposable
     {
         foreach (IDisposable tooltip in _tooltips) tooltip.Dispose();
         _tooltips.Clear();
+        _art.Dispose();
         CustomTyped = null;
         CustomPasteClicked = null;
         ModClicked = null;

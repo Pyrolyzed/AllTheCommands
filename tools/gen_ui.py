@@ -428,9 +428,11 @@ def item_tab(W, S, P, suffix):
             I = P - 24                  # WindowLayout.PreviewWidth
             (lx, half), (rx, _) = row_of(12, I, 2)
             title('preview_title', 12, 10, I, 'PREVIEW', 4)
-            with frame('preview_header', 12, 48, I, 84, 'argb( 255, 58, 26, 10 )', 'rgb( 168, 87, 47 )'):
-                label('preview_name', 0, 6, I, 40, '', LARGESC, UNIQUE, 'MiddleCentre', outline=True)
-                label('preview_base', 0, 46, I, 32, '', NORMAL, UNIQUE, 'MiddleCentre')
+            with frame('preview_header', 12, 48, I - 96, 84, 'argb( 255, 58, 26, 10 )', 'rgb( 168, 87, 47 )'):
+                label('preview_name', 0, 6, I - 96, 40, '', LARGESC, UNIQUE, 'MiddleCentre', outline=True)
+                label('preview_base', 0, 46, I - 96, 32, '', NORMAL, UNIQUE, 'MiddleCentre')
+            # The item's inventory art (ItemArtView), shrunk to fit.
+            frame('preview_art_host', I - 76, 48, 88, 84, WELL, EDGE, hidden=True).leaf()
             label('preview_props', 12, 138, I, 30, '', SMALL, 'rgb( 170, 170, 170 )', 'MiddleCentre')
             label('preview_flags', 12, 168, I, 30, '', SMALLSC, FOULBORN, 'MiddleCentre')
             divider('preview_divider', 30, 202, P - 60)
