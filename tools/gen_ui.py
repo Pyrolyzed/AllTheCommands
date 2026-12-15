@@ -283,6 +283,7 @@ def gm_tab(W, LW, suffix):
             label('search_caption', 2, 0, 400, 24, 'Search commands')
             textbox('search_box', 0, 26, 460, 40)
             button('clear_search_button', 470, 26, 110, 40, 'Clear')
+            group_rule('toolbar_rule', 591, 26, 40)
             label('category_caption', 602, 0, 380, 24, 'Category')
             picker('category_button', 'category', 600, 26, 380, 40, 'All categories')
             label('result_count_label', R - 600, 26, 600, 40, '', SMALL, MUTED, 'MiddleRight')
@@ -295,15 +296,20 @@ def gm_tab(W, LW, suffix):
             (lx, C), (rx, _) = row_of(24, I, 2, 24)  # C: WindowLayout.ParamWidth
             label('detail_category', 24, 16, I, 26, colour=CAPTION)
             label('detail_title', 24, 44, I, 44, 'Choose a command', LARGESC, HEADING, outline=True)
-            label('detail_usage', 24, 92, I, 28, '', SMALL, MUTED)
+            label('detail_usage', 24, 92, I, 28, '', SMALL, MUTED, hidden=True)
+            # The usage in colours (UsageText.Parts): the code lays out what it uses, left to right.
+            with frame('usage_well', 24, 90, I, 32, WELL, EDGE):
+                for k in range(12):          # CommandDetailView.UsageParts
+                    label(f'usage_part_{k}', 10, 0, 40, 32, '', SMALL, TEXT, hidden=True)
             divider('detail_divider', 24, 130, I)
             for i in range(3):
                 label(f'desc_line_{i}', 24, 146 + 34 * i, I, 34, '', NORMAL, TEXT)
             label('params_caption', lx, 264, C, 26, colour=CAPTION)
             for i in range(6):
                 with frame(f'param_row_{i}', lx, 298 + 76 * i, C, 66):
-                    label(f'param_label_{i}', 0, 0, C // 2, 26, 'Parameter')
-                    label(f'param_hint_{i}', C // 2, 0, C // 2, 26, '', SMALL, MUTED, 'MiddleRight')
+                    label(f'param_required_{i}', 0, 0, 16, 26, '*', SMALL, ACCENT_BRIGHT, hidden=True)
+                    label(f'param_label_{i}', 16, 0, C // 2 - 16, 26, 'Parameter')
+                    label(f'param_hint_{i}', C // 2, 0, C // 2, 26, '', SMALL, FAINT, 'MiddleRight')
                     textbox(f'param_input_{i}', 0, 30, C, 36)
                     combo_host(f'param_choice_host_{i}', 0, 30, C, hidden=True)
                     switch(f'param_switch_{i}', 0, 30, C, 36, ('', '', ''), hidden=True)
@@ -451,7 +457,7 @@ def list_row(name, font):
             with frame('row_highlight', 0, 1, 400, ROW - 2, SELECTED, ACCENT_BRIGHT, hidden=True, mouse='false'):
                 frame('row_bar', 0, 0, 4, ROW - 2, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
             label('row_label', 8, 0, 390, ROW, '', font, TEXT, passive=True)
-            label('row_note', 250, 0, 140, ROW, '', font, FAINT, 'MiddleRight', passive=True)  # ScrollingList.NoteWidth
+            label('row_note', 190, 0, 200, ROW, '', font, FAINT, 'MiddleRight', passive=True)  # ScrollingList.NoteWidth
     save(name, "one row of a ScrollingList, loaded once per row into the row's own frame (a Label made in code has no font\n"
          "// and draws nothing). row_button takes the click; it is not the root, which is merged into the window, so code could not find it.")
 

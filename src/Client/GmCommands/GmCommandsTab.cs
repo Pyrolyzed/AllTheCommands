@@ -262,7 +262,7 @@ public sealed class GmCommandsTab : ITabPage
             if (entry.Name == _selected?.Name)
                 selectRow = rows.Count;
             rows.Add(new ListRow((grouped ? "      " : string.Empty) + entry.Title, entry.Destructive ? Theme.Warning : Theme.Text,
-                Tooltip: () => Tooltip(entry)));
+                Tooltip: () => Tooltip(entry), Note: "/" + entry.Name));
         }
 
         if (rows.Count == 0)

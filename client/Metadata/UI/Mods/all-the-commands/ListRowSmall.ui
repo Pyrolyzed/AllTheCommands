@@ -58,8 +58,8 @@ begin Frame
 
 		begin Label
 			id = row_note;
-			location = 250, 0;
-			size = 140, 36;
+			location = 190, 0;
+			size = 200, 36;
 			auto_size = false;
 			text_align = MiddleRight;
 			font = Fonts.SmallNormal;

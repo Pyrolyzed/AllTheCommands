@@ -42,7 +42,7 @@ public sealed class ScrollingList : IDisposable
     private const string Continuation = "   ";
 
     /// <summary>The width of a row's note (gen_ui.py: list_row's row_note).</summary>
-    private const float NoteWidth = 140f;
+    private const float NoteWidth = 200f;
 
     private readonly IClientContext _context;
     private readonly IScrollableFrame _scroll;

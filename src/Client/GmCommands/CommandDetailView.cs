@@ -67,6 +67,11 @@ public sealed class CommandDetailView : IDisposable
     private readonly string?[] _hintText = new string?[SlotCount];
     // Each choice parameter's pick, kept in managed memory (the combo is native).
     private readonly int[] _choice = new int[SlotCount];
+    /// <summary>The coloured pieces of the usage line (gen_ui.py: usage_part_0..11, 10 units in from usage_well).</summary>
+    private const int UsageParts = 12;
+    private readonly ILabel?[] _usageParts = new ILabel?[UsageParts];
+    private readonly ILabel?[] _required = new ILabel?[SlotCount];
+    private readonly ResultBar _resultBar;
     /// <summary>A choice of at most this many options shows as a switch instead of a drop-down (gen_ui.py: param_switch_{i} has 3).</summary>
     private const int SwitchOptions = 3;
     private readonly SegmentedSwitch[] _switches = new SegmentedSwitch[SlotCount];
@@ -103,6 +108,9 @@ public sealed class CommandDetailView : IDisposable
         _usage = root.Require<ILabel>("detail_usage");
         _paramsCaption = root.Require<ILabel>("params_caption");
         _result = root.Require<ILabel>("result_label");
+        _resultBar = new ResultBar(root, "result_bar");
+        for (int k = 0; k < UsageParts; k++)
+            _usageParts[k] = root.Find<ILabel>($"usage_part_{k}");
         _execute = root.Require<IButton>("execute_button");
         _executeLabel = root.Require<ILabel>("execute_label");
         _suggestionsCaption = root.Require<ILabel>("suggestions_caption");
@@ -144,6 +152,7 @@ public sealed class CommandDetailView : IDisposable
                 : null));
             _slots[i].Input.Submitted += _ => OnExecuteClicked();
             combo.SelectionChanged += _ => { _choice[index] = combo.SelectedIndex; Disarm(); };
+            _required[i] = root.Find<ILabel>($"param_required_{i}");
             _switches[i] = new SegmentedSwitch(root, $"param_switch_{i}", SwitchOptions, ParamInputWidth, 36f);
             _switches[i].Changed += pick => { _choice[index] = pick; Disarm(); };
         }
@@ -206,6 +215,7 @@ public sealed class CommandDetailView : IDisposable
             _category.Text = string.Empty;
             _title.Text = "Choose a command";
             _usage.Text = string.Empty;
+            ShowUsage(string.Empty);
             SetDescription("Pick a command on the left. Hover one to read what it does.");
             _paramsCaption.Text = string.Empty;
             SetWarning(null);
@@ -218,6 +228,7 @@ public sealed class CommandDetailView : IDisposable
         _category.Text = TextFit.Fit(entry.Category.ToUpperInvariant(), TextWidth, TextFit.SmallCaps);
         _title.Text = TextFit.Fit(entry.Title, TextWidth, 24f);
         _usage.Text = TextFit.Fit(entry.ShortUsage, TextWidth, TextFit.Small);
+        ShowUsage(entry.ShortUsage);
         SetDescription(entry.Description);
         SetWarning(entry.Warning);
         _paramsCaption.Text = entry.Params.Count == 0 ? "No parameters needed" : "Parameters";
@@ -235,7 +246,8 @@ public sealed class CommandDetailView : IDisposable
 
             ParamSpec spec = entry.Params[i];
             slot.Row.Visible = true;
-            slot.Label.Text = TextFit.Fit(spec.Label, ParamLabelWidth, TextFit.SmallCaps);
+            slot.Label.Text = TextFit.Fit(spec.Label, ParamLabelWidth - RequiredMarkWidth, TextFit.SmallCaps);
+            if (_required[i] is { } mark) mark.Visible = !spec.Optional;
             _hintText[i] = spec.Hint;
             slot.Hint.Text = TextFit.Fit(spec.Hint, ParamHintWidth, TextFit.Small);
 
@@ -670,8 +682,19 @@ public sealed class CommandDetailView : IDisposable
     private void SetResult(string message, string colour, IReadOnlyList<string> replies)
     {
         IReadOnlyList<string> shown = UsageText.Wrap(message, TextFit.Chars(ResultWidth, TextFit.Small), 1);
-        _result.Text = shown.Count > 0 ? shown[0] : string.Empty;
-        _result.ForegroundColor = colour;
+        // A finished or refused command shows in the green or red bar; "Running ..." stays a plain line.
+        bool done = colour == Theme.Success, failed = colour == Theme.Error || colour == Theme.Warning;
+        if (message.Length > 0 && (done || failed))
+        {
+            _resultBar.Show(done, message);
+            _result.Text = string.Empty;
+        }
+        else
+        {
+            _resultBar.Hide();
+            _result.Text = shown.Count > 0 ? shown[0] : string.Empty;
+            _result.ForegroundColor = colour;
+        }
 
         _resultTooltip?.Dispose();
         _resultTooltip = null;
@@ -684,6 +707,47 @@ public sealed class CommandDetailView : IDisposable
                 titleColor: Theme.Gold));
         }
     }
+
+    /// <summary>The '*' before a required parameter's name (gen_ui.py: param_required_{i}).</summary>
+    private const float RequiredMarkWidth = 16f;
+
+    /// <summary>The usage line in colours: command red, required gold, optional muted, the rest plain.</summary>
+    private void ShowUsage(string usage)
+    {
+        _usage.Visible = false;
+        IReadOnlyList<UsagePart> parts = usage.Length == 0 ? [] : UsageText.Parts(usage);
+        float x = UsageInset, room = TextWidth - 2 * UsageInset;
+        for (int k = 0; k < UsageParts; k++)
+        {
+            if (_usageParts[k] is not { } label) continue;
+            bool shown = k < parts.Count && x < room;
+            label.Visible = shown;
+            if (!shown) continue;
+            UsagePart part = parts[k];
+            // The last label that fits takes the rest of the line, cut to it.
+            bool last = k == UsageParts - 1 || k == parts.Count - 1;
+            float width = MathF.Min(room - x, part.Text.Length * TextFit.Small + 4f);
+            if (k == UsageParts - 1 && parts.Count > UsageParts) width = room - x;
+            string text = k == UsageParts - 1 && parts.Count > UsageParts
+                ? string.Concat(parts.Skip(k).Select(p => p.Text))
+                : part.Text;
+            label.SetPosition(x, 0f);
+            label.SetSize(width, 32f);
+            label.Text = TextFit.Fit(text, width, TextFit.Small);
+            label.ForegroundColor = part.Kind switch
+            {
+                UsagePartKind.Command => Theme.AccentBright,
+                UsagePartKind.Required => Theme.Changed,
+                UsagePartKind.Optional => Theme.TextMuted,
+                _ => Theme.Text,
+            };
+            x += width;
+            if (last) x = room;
+        }
+    }
+
+    /// <summary>gen_ui.py: the usage parts start 10 units into usage_well.</summary>
+    private const float UsageInset = 10f;
 
     /// <summary>Unique and radius jewels: their first parameter names a unique whose rolls can be chosen.</summary>
     private static bool HasRolls(CommandEntry entry) =>
