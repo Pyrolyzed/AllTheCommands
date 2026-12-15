@@ -8,7 +8,8 @@
 // - ServerConfig.ClientFolder: the installed client half's datpatch, Client/Mods/all-the-commands/files/patches;
 // - ContentRowMap.Load / Find: the row index and HASH16 LECE's merger gave each appended row. A row the map lacks (the
 //   client half not installed, or LECE off) is not registered: the client could not show it;
-// - Program.Stats.Key + ClientTables "Stats" (IsLocal, IsScalable): each stat's key and kind, as ExcitingItems reads them;
+// - ClientTables "Stats" (IsLocal, IsScalable): each stat's kind, as ExcitingItems reads them; a stat's key is its row
+//   index + 1, as Program.Stats.Key gives it;
 // - ModCatalog.RegisterOverlay: the row, for every league's catalog (removed when this mod unloads).
 
 using System;
@@ -42,13 +43,12 @@ public static class CustomStatRowsGatewayHost
             {
                 if (map.Find("Mods", row.Key) is not { Hash16: ushort hash and not 0 } entry) { unmapped++; continue; }
                 var stats = new List<ModCatalog.ModStat>();
-                foreach (var (name, min, max) in row.Stats)
+                foreach (var (index, min, max) in row.Stats)
                 {
-                    if (Program.Stats.Key(name) is not uint key) break;
-                    int index = (int)key - 1;
-                    bool local = index >= 0 && index < statsTable.Count && statsTable[index].Bool("IsLocal");
-                    bool scalable = index < 0 || index >= statsTable.Count || (statsTable[index].BoolOrNull("IsScalable") ?? true);
-                    stats.Add(new ModCatalog.ModStat(key, min, max, local) { Scalable = scalable });
+                    if (index >= statsTable.Count) break;
+                    bool local = statsTable[index].Bool("IsLocal");
+                    bool scalable = statsTable[index].BoolOrNull("IsScalable") ?? true;
+                    stats.Add(new ModCatalog.ModStat((uint)index + 1, min, max, local) { Scalable = scalable });
                 }
                 if (stats.Count != row.Stats.Count) { unknown++; continue; }
                 registered.Add(ModCatalog.RegisterOverlay(owner,
