@@ -102,7 +102,7 @@ public sealed partial class WindowLayoutTests
         Is(gm, "roll_label_0", at.ParamWidth - 96f, 36f);
 
         List<Box> items = Read(at.Ui(AllTheCommandsProtocol.FoulbornTabUiPath));
-        Is(items, "source_title", at.SourceWidth, 32f);
+        Is(items, "source_title", at.SourceWidth - StepBadge.TitleRoom, 32f);
         Is(items, "source_list_host", at.SourceList, 24 * Theme.RowHeight);
         Is(items, "browser_list_host", at.ModifierList, 12 * Theme.RowHeight);
         Is(items, "editor_list_host", at.ModifierList, 8 * Theme.RowHeight);
