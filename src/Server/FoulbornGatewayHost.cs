@@ -317,6 +317,7 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
         _implicitSources = new(BuildImplicitSources);
         // PublicationOnly: a failed build is not cached, so the next request tries again instead of failing until a restart.
         _anyMods = new(BuildAnyMods, LazyThreadSafetyMode.PublicationOnly);
+        _carriers = new(BuildCarriers, LazyThreadSafetyMode.PublicationOnly);
     }
 
     /// <summary>Adds an entry per legacy version (LegacyUniques) the game data can make: its unique is in the data, its
@@ -416,6 +417,17 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
         };
 
     public FbModInfo? AnyMod(string id) => _anyMods.Value.ById.GetValueOrDefault(id);
+
+    // Free mode's typed lines no modifier words alone: built on first use, over the same list as AnyMod.
+    readonly Lazy<StatCarriers> _carriers;
+
+    public StatCarriers? Carriers => _carriers.Value;
+
+    StatCarriers BuildCarriers() => new(
+        Descriptions.All.Select(d => new StatDescription(d.Stats, [.. d.Variants.Select(v => new StatVariant(v.Conditions, v.Text, v.Handlers))])),
+        _anyMods.Value.List,
+        // A modifier that grants a skill, a buff or a monster on death does that at any value: it carries nothing else.
+        info => _items.Mods.ById(info.Id) is { GrantedEffects: 0, BuffTemplate: null, MonsterOnDeath.Length: 0 });
 
     public IReadOnlyList<string> Word(FbModInfo mod, IReadOnlyList<int> values) =>
         _items.Mods.ById(mod.Id) is { } data ? ValueLines(data, values) : [];

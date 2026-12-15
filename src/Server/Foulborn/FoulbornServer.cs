@@ -258,7 +258,7 @@ public sealed class FoulbornServer : IDisposable
                 ? [[FoulbornPool.Mutated], [FoulbornPool.Affix], [FoulbornPool.UniqueImplicit], [FoulbornPool.Corrupted]]
                 : [[FoulbornPool.Affix, FoulbornPool.Essence], [FoulbornPool.Eldritch], [FoulbornPool.UniqueImplicit], [FoulbornPool.Corrupted]];
             var scope = new ModTextMatcher.Scope([.. groups.Select(g => g.Select(p => (p, Pool(p))).ToList())],
-                Pool(FoulbornPool.AnyExplicit), catalog.Word, request.Free);
+                Pool(FoulbornPool.AnyExplicit), catalog.Word, request.Free, request.Free ? catalog.Carriers : null);
             var found = ModTextMatcher.Match(lines, scope);
             if (request.Edit is { Values: not null } edit && lines.Count == 1 && catalog.AnyMod(edit.Id) is { } edited)
             {
