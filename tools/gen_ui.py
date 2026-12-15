@@ -24,6 +24,7 @@ SELECTED = 'argb( 255, 122, 24, 20 )'
 ACCENT = 'argb( 255, 179, 35, 29 )'
 EDGE, EDGE_STRONG = 'rgb( 90, 32, 35 )', 'rgb( 156, 45, 45 )'
 ACCENT_BRIGHT = 'rgb( 255, 90, 69 )'
+ACCENT_BRIGHT_BG = 'argb( 255, 255, 90, 69 )'
 HEADING, CHANGED = 'rgb( 255, 122, 92 )', 'rgb( 255, 211, 107 )'
 TEXT, MUTED, FAINT = 'rgb( 255, 246, 238 )', 'rgb( 224, 207, 198 )', 'rgb( 196, 174, 164 )'
 BRIGHT = TEXT
@@ -354,6 +355,7 @@ def item_tab(W, S, P, suffix):
             # Free mode: any modifier on any item, any number of them, any value (the server skips the rules).
             label('free_caption', 0, 0, 56, 44, 'Free', colour=GOLD)
             switch('free_switch', 60, 2, 120, 40, ('Off', 'On'))     # FoulbornCreatorTab.FreeSwitchWidth
+            group_rule('toolbar_rule_0', 186, 4, 36)
             host, name = (470, 440) if R > 2000 else (310, 260)
             x = 190
             label('preset_caption', x, 0, 92, 44, 'Preset', colour=GOLD)
@@ -365,6 +367,7 @@ def item_tab(W, S, P, suffix):
             for id, text, wd in (('save', 'Save', 100), ('load', 'Load', 100), ('delete', 'Delete', 110), ('copy', 'Copy', 100)):
                 button(f'preset_{id}_button', x, 0, wd, 44, text)
                 x += wd + 6
+            group_rule('toolbar_rule_1', R - 560, 4, 36)
             label('code_caption', R - 550, 0, 150, 44, 'Item code', colour=GOLD, align='MiddleRight')
             # Item codes: Import puts the clipboard's code(s) on the item or into the inventory, Export copies the item as
             # a code, Edit loads the item held on the cursor (Generate then replaces it).
@@ -403,7 +406,17 @@ def item_tab(W, S, P, suffix):
             button('editor_allrand_button', M - 266, 10, 132, 36, 'Roll all')
             button('editor_clear_button', M - 126, 10, 114, 36, 'Clear')
             listbox('editor_list', 6, 54, M - 12, 8)
-            label('editor_range_label', 12, 352, M - 24, 30, 'Select a modifier to edit its values', SMALL, MUTED)
+            label('editor_range_label', 12, 352, M - 364, 30, 'Select a modifier to edit its values', SMALL, MUTED)
+            # Slot counters (SlotCount): P and S with up to 6 boxes each, filled while used, then fractured/Foulborn.
+            sx = M - 342
+            for side, caption in (('p', 'P'), ('s', 'S')):
+                label(f'slots_{side}_caption', sx, 352, 18, 30, caption, SMALL, MUTED, 'MiddleCentre')
+                for k in range(6):          # FoulbornCreatorTab.SlotBoxes
+                    bx = sx + 22 + 18 * k
+                    frame(f'slot_{side}_{k}', bx, 360, 14, 14, WELL, EDGE_STRONG, hidden=True, mouse='false').leaf()
+                    frame(f'slot_{side}_{k}_on', bx, 360, 14, 14, ACCENT_BRIGHT_BG, ACCENT_BRIGHT, hidden=True, mouse='false').leaf()
+                sx += 22 + 18 * 6 + 8
+            label('slots_extra_label', sx, 352, M - 12 - sx, 30, '', SMALL, FAINT, 'MiddleRight')
             textbox('editor_values_box', 12, 390, M - 496, 46)
             for i, (id, text) in enumerate((('min', 'Min'), ('max', 'Max'), ('random', 'Roll'))):
                 button(f'editor_{id}_button', M - 476 + 108 * i, 390, 100, 46, text)
@@ -427,6 +440,7 @@ def item_tab(W, S, P, suffix):
             button('custom_add_button', P - 204, 792, 92, 40, 'Add')
             button('custom_paste_button', P - 104, 792, 92, 40, 'Paste')
             label('preview_status', 12, 838, I, 34, '', SMALL, MUTED)
+            result_bar('generate_result', 12, 836, I, 38)
             label('ilvl_caption', 12, 880, 146, 40, 'Item level', colour=GOLD)
             textbox('ilvl_box', 158, 880, 80, 40)
             label('quality_caption', 254, 880, 112, 40, 'Quality', colour=GOLD)

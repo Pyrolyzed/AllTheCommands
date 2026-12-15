@@ -195,7 +195,9 @@ public sealed class AffixBrowser : IDisposable
                 }
             }
         }
-        var rows = _mods.Select(m => new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m))).ToList();
+        var rows = _mods.Select(m => ModTag.OfGeneration(m.Generation) is { } tag && Pool == FoulbornPool.Affix
+            ? new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m), Note: tag.Text, NoteColour: tag.Colour)
+            : new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m))).ToList();
         if (rows.Count == 0) rows.Add(new ListRow("Nothing matches (or it would clash with the item)", Theme.TextFaint, Selectable: false));
         _list.SetRows(rows);
         _pages.At(_offset, _total, PageSize);

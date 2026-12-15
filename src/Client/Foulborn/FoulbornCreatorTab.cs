@@ -36,6 +36,12 @@ public sealed class FoulbornCreatorTab : ITabPage
     /// <summary>gen_ui.py: switch('free_switch', ..., 120, 40, ...).</summary>
     private const float FreeSwitchWidth = 120f;
     private SegmentedSwitch? _modeSwitch, _freeSwitch;
+    private StepBadge[] _steps = [];
+    private ResultBar? _generateResult;
+    /// <summary>Boxes per side of the slot counters (gen_ui.py: slot_p_0..5, slot_s_0..5).</summary>
+    private const int SlotBoxes = 6;
+    private readonly List<(IUiControl? Box, IUiControl? On)>[] _slotBoxes = [[], []];
+    private ILabel? _slotsExtra;
     private bool _classesRequested;
     private float _previewIn = -1f;
     private FoulbornItemCode? _pendingCode;
@@ -76,6 +82,15 @@ public sealed class FoulbornCreatorTab : ITabPage
         _freeSwitch = new SegmentedSwitch(_layout, "free_switch", 2, FreeSwitchWidth, 40f);
         _freeSwitch.SetOptions(["Off", "On"], 0);
         _freeSwitch.Changed += i => { if ((i == 1) != _draft.Free) ToggleFree(); };
+        _steps = [.. new[] { "source_title", "browser_title", "editor_title", "preview_title" }.Select(id => new StepBadge(_layout, id))];
+        _generateResult = new ResultBar(_layout, "generate_result");
+        for (int side = 0; side < 2; side++)
+            for (int k = 0; k < SlotBoxes; k++)
+            {
+                string id = $"slot_{(side == 0 ? "p" : "s")}_{k}";
+                _slotBoxes[side].Add((_layout.Find<IUiControl>(id), _layout.Find<IUiControl>($"{id}_on")));
+            }
+        _slotsExtra = _layout.Find<ILabel>("slots_extra_label");
 
         _source = new SourceSelector(_context, _client, _layout);
         _source.UniquePicked += u => { _client.RequestUniqueDetail(u.Name); Say($"Loading {u.Name}...", Theme.TextMuted); };
@@ -748,6 +763,8 @@ public sealed class FoulbornCreatorTab : ITabPage
         _browser?.SetDraft(_draft, newItem);
         _editor?.SetDraft(_draft);
         _preview?.ShowDraft(_draft);
+        ShowProgress();
+        if (newItem) _generateResult?.Hide();
         if (_draft.HasItem) RequestPreview(now: true);
     }
 
@@ -758,6 +775,8 @@ public sealed class FoulbornCreatorTab : ITabPage
         _editor?.ShowRows(_editor.Selected);
         _browser?.Refresh();
         _preview?.ShowDraft(_draft);
+        ShowProgress();
+        _generateResult?.Hide();
         if (_draft.HasItem) _previewIn = PreviewDelay;
     }
 
@@ -817,14 +836,44 @@ public sealed class FoulbornCreatorTab : ITabPage
             // The held item is replaced (or gone): a later Generate makes a new item instead of replacing again.
             _draft.ReplaceHeldId = null;
             Say(response.Message, Theme.Success);
+            _generateResult?.Show(true, response.Message);
             _context.Game.Toasts.Show("Item Creator", response.Message, ToastSeverity.Success);
         }
         else
         {
             string reason = response.Errors.Count > 1 ? $"{response.Message}" : response.Message;
             Say(reason, Theme.Error);
+            _generateResult?.Show(false, reason);
             if (response.Errors.Count > 0 && response.Preview is null) _preview?.ShowErrors(response.Errors);
             _context.Game.Toasts.Show("Item Creator", reason, ToastSeverity.Error);
+        }
+    }
+
+    /// <summary>The step badges and the slot counters follow the draft.</summary>
+    private void ShowProgress()
+    {
+        var (chosen, hasMods) = ItemSteps.Of(_draft);
+        bool[] done = [chosen, hasMods, hasMods, false];
+        for (int i = 0; i < _steps.Length; i++) _steps[i].Set(done[i]);
+
+        var (prefixes, suffixes, fractured, foulborn) = SlotCount.Of(_draft);
+        SlotUse[] sides = [prefixes, suffixes];
+        bool affixes = chosen && _draft.Mode == FoulbornMode.Base;
+        for (int side = 0; side < 2; side++)
+            for (int k = 0; k < SlotBoxes; k++)
+            {
+                var (box, on) = _slotBoxes[side][k];
+                // A box per slot the item may have (more while free mode goes past it); filled while used.
+                bool shown = affixes && k < Math.Max(sides[side].Max, sides[side].Used);
+                if (box is not null) box.Visible = shown;
+                if (on is not null) on.Visible = shown && k < sides[side].Used;
+            }
+        if (_slotsExtra is not null)
+        {
+            var extra = new List<string>();
+            if (fractured > 0) extra.Add($"Fractured {fractured}");
+            if (foulborn > 0) extra.Add($"Foulborn {foulborn}");
+            _slotsExtra.Text = string.Join("  ", extra);
         }
     }
 

@@ -82,7 +82,9 @@ public sealed class SelectedAffixEditor : IDisposable
         }
         if (select is not null) _selected = draft.Mods.IndexOf(select);
         if (_selected >= draft.Mods.Count) _selected = draft.Mods.Count - 1;
-        _list.SetRows([.. draft.Mods.Select(m => new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m)))], _selected);
+        _list.SetRows([.. draft.Mods.Select(m => ModTag.Of(m) is { } tag
+            ? new ListRow(RowText(m, tagged: true), RowColour(m), Tooltip: () => Tooltip(m), Note: tag.Text, NoteColour: tag.Colour)
+            : new ListRow(RowText(m, tagged: false), RowColour(m), Tooltip: () => Tooltip(m)))], _selected);
         if (_selected >= 0) _list.ScrollTo(_selected);
         ShowSelected();
     }
@@ -109,10 +111,12 @@ public sealed class SelectedAffixEditor : IDisposable
         _ => m.Role,
     } + (m.Fractured ? ", fractured" : "") + (m.Empowered ? ", empowered" : "");
 
-    private static string RowText(DraftMod m)
+    /// <summary>A row's text; a modifier with a tag shows it as the row's note instead of "[Tag]".</summary>
+    private static string RowText(DraftMod m, bool tagged)
     {
         string line = m.Info.Lines.Count > 0 ? string.Join(" / ", m.Info.Lines) : m.Info.Id;
-        return $"[{Tag(m)}] {line} = {string.Join(", ", m.Values.Select(v => v.ToString(CultureInfo.InvariantCulture)))}";
+        string values = string.Join(", ", m.Values.Select(v => v.ToString(CultureInfo.InvariantCulture)));
+        return tagged ? $"{line} = {values}" : $"[{Tag(m)}] {line} = {values}";
     }
 
     /// <summary>A value a Volatile Vaal Orb took past the modifier's own roll shows in the corruption colour, as the
