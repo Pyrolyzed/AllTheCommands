@@ -83,7 +83,7 @@ public sealed class FoulbornCreatorTab : ITabPage
         _freeSwitch.SetOptions(["Off", "On"], 0);
         _freeSwitch.Changed += i => { if ((i == 1) != _draft.Free) ToggleFree(); };
         _steps = [.. new[] { "source_title", "browser_title", "editor_title", "preview_title" }.Select(id => new StepBadge(_layout, id))];
-        _generateResult = new ResultBar(_layout, "generate_result");
+        _generateResult = new ResultBar(_layout, "generate_result", WindowLayout.Current.PreviewWidth);
         for (int side = 0; side < 2; side++)
             for (int k = 0; k < SlotBoxes; k++)
             {
@@ -879,6 +879,8 @@ public sealed class FoulbornCreatorTab : ITabPage
 
     private void Say(string text, string colour)
     {
+        // A new status (Generating..., still being made) is not hidden under the last result.
+        _generateResult?.Hide();
         if (_shown) _main.SetStatus(text, colour);
         _preview?.Status(text, colour);
     }

@@ -8,14 +8,17 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// </summary>
 public sealed class ResultBar
 {
-    /// <summary>The characters a bar's line holds before it is cut.</summary>
-    public const int Chars = 90;
+    private readonly int _chars;
+
+    /// <summary>The characters a bar of this width holds (gen_ui.py: its label is 24 units narrower).</summary>
+    public static int CharsFor(float width) => TextFit.Chars(width - 24f, TextFit.Small);
 
     private readonly IUiControl? _ok, _err;
     private readonly ILabel? _okLabel, _errLabel;
 
-    public ResultBar(IUiControl layout, string id)
+    public ResultBar(IUiControl layout, string id, float width)
     {
+        _chars = CharsFor(width);
         _ok = layout.Find<IUiControl>($"{id}_ok");
         _err = layout.Find<IUiControl>($"{id}_err");
         _okLabel = layout.Find<ILabel>($"{id}_ok_label");
@@ -27,7 +30,7 @@ public sealed class ResultBar
         if (_ok is not null) _ok.Visible = ok;
         if (_err is not null) _err.Visible = !ok;
         ILabel? label = ok ? _okLabel : _errLabel;
-        if (label is not null) label.Text = Fit(text, Chars);
+        if (label is not null) label.Text = Fit(text, _chars);
     }
 
     public void Hide()

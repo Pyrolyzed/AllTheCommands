@@ -10,6 +10,11 @@ public static class PagedRows
         return start >= rows.Count ? [] : [.. rows.Skip(start).Take(pageSize)];
     }
 
+    /// <summary>The page to show after new rows: the same page when asked to keep it (a category opened or closed),
+    /// else the selected row's page, else the first.</summary>
+    public static int PageFor(int selectIndex, int currentPage, bool keepPage, int pageSize) =>
+        keepPage ? currentPage : selectIndex >= 0 ? PageOf(selectIndex, pageSize) : 1;
+
     /// <summary>The 1-based page a row is on.</summary>
     public static int PageOf(int index, int pageSize) => Math.Max(0, index) / Math.Max(1, pageSize) + 1;
 }
@@ -34,7 +39,13 @@ public sealed class PagedList : IDisposable
         _list = list;
         _pager = pager;
         _pageSize = Math.Max(1, pageSize);
-        _list.RowSelected += i => RowSelected?.Invoke(_state.Offset + i);
+        _list.RowSelected += i =>
+        {
+            int index = _state.Offset + i;
+            // Remembered, so the row is highlighted again when its page comes back.
+            if (index < _rows.Count && _rows[index] is { Selectable: true, Header: false }) _selected = index;
+            RowSelected?.Invoke(index);
+        };
         _pager.PageChosen += page => { if (_state.Go(page)) ShowPage(); };
     }
 
@@ -42,14 +53,14 @@ public sealed class PagedList : IDisposable
     public string Describe() => _list.Describe();
     public void OnFrame() => _list.OnFrame();
 
-    /// <summary>Shows the rows: on the selected row's page, else on the same page (kept within the new total) when
-    /// <paramref name="keepPage"/>, else on page 1.</summary>
+    /// <summary>Shows the rows: on the same page (kept within the new total) when <paramref name="keepPage"/>, else on
+    /// the selected row's page, else on page 1.</summary>
     public void SetRows(IReadOnlyList<ListRow> rows, int selectIndex = -1, bool keepPage = false)
     {
         _rows = rows;
         _selected = selectIndex;
         _state.SetTotal(rows.Count, _pageSize);
-        int page = selectIndex >= 0 ? PagedRows.PageOf(selectIndex, _pageSize) : keepPage ? _state.Page : 1;
+        int page = Math.Clamp(PagedRows.PageFor(selectIndex, _state.Page, keepPage, _pageSize), 1, Math.Max(1, _state.Pages));
         if (!_state.Go(page) && _state.Page != page) _state.Go(1);
         ShowPage();
     }

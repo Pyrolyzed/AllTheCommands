@@ -36,4 +36,18 @@ public class PaletteTests
         Assert.Equal("rgb(255, 246, 238)", Theme.Text);
         Assert.Equal("rgb(255, 211, 107)", Theme.Changed);
     }
+
+    /// <summary>The accent red is for backgrounds (buttons, the current page); as text on black it is too dark.</summary>
+    [Fact]
+    public void AccentRed_IsNeverATextColour()
+    {
+        DirectoryInfo src = UiDirectory().Parent!.Parent!.Parent!.Parent!.Parent!.GetDirectories("src")[0];
+        var uses = src.GetFiles("*.cs", SearchOption.AllDirectories)
+            .Where(f => f.Name != "Theme.cs")
+            .SelectMany(f => File.ReadAllLines(f.FullName).Select((line, i) => (f.Name, Line: i + 1, Text: line)))
+            .Where(l => System.Text.RegularExpressions.Regex.IsMatch(l.Text, @"Theme\.Accent\b(?!Bright)"))
+            .Select(l => $"{l.Name}:{l.Line}")
+            .ToList();
+        Assert.Empty(uses);
+    }
 }

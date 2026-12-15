@@ -255,7 +255,7 @@ public sealed class GmCommandsTab : ITabPage
             if (row.Entry is not { } entry)
             {
                 string sign = searching ? string.Empty : row.Open ? "-  " : "+  ";
-                rows.Add(new ListRow($"{sign}{row.Category.ToUpperInvariant()}  ({row.CommandCount})", Theme.Accent,
+                rows.Add(new ListRow($"{sign}{row.Category.ToUpperInvariant()}  ({row.CommandCount})", Theme.Heading,
                     Selectable: !searching, Header: true));
                 continue;
             }

@@ -146,6 +146,12 @@ public sealed class ScrollingList : IDisposable
         return lines.Count == 0 ? [text] : [lines[0], .. lines.Skip(1).Select(l => Continuation + l)];
     }
 
+    /// <summary>The characters a row's text has: the whole row, less the note's room when it has a note.</summary>
+    public static int TextChars(ListRow row, int rowChars, int noteChars) =>
+        row.Note is { Length: > 0 } ? Math.Max(4, rowChars - noteChars) : rowChars;
+
+    private int NoteChars => TextFit.Chars(NoteWidth + 8f, _charWidth);
+
     public void SetRows(IReadOnlyList<ListRow> rows, int selectIndex = -1)
     {
         ClearRows();
@@ -157,7 +163,7 @@ public sealed class ScrollingList : IDisposable
         for (int e = 0; e < rows.Count; e++)
         {
             _firstLine.Add(_lines.Count);
-            foreach (string text in Lines(rows[e].Text, RowChars, _wrap))
+            foreach (string text in Lines(rows[e].Text, TextChars(rows[e], RowChars, NoteChars), _wrap))
                 _lines.Add((rows[e], text, e));
         }
         // Each row is a native window load (about 0.3 ms): the first screens now, the rest over the next frames.

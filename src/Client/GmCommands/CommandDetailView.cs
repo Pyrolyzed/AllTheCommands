@@ -108,7 +108,7 @@ public sealed class CommandDetailView : IDisposable
         _usage = root.Require<ILabel>("detail_usage");
         _paramsCaption = root.Require<ILabel>("params_caption");
         _result = root.Require<ILabel>("result_label");
-        _resultBar = new ResultBar(root, "result_bar");
+        _resultBar = new ResultBar(root, "result_bar", ResultWidth);
         for (int k = 0; k < UsageParts; k++)
             _usageParts[k] = root.Find<ILabel>($"usage_part_{k}");
         _execute = root.Require<IButton>("execute_button");
@@ -154,7 +154,8 @@ public sealed class CommandDetailView : IDisposable
             combo.SelectionChanged += _ => { _choice[index] = combo.SelectedIndex; Disarm(); };
             _required[i] = root.Find<ILabel>($"param_required_{i}");
             _switches[i] = new SegmentedSwitch(root, $"param_switch_{i}", SwitchOptions, ParamInputWidth, 36f);
-            _switches[i].Changed += pick => { _choice[index] = pick; Disarm(); };
+            // Execute reads the (hidden) combo, so the switch moves it too.
+            _switches[i].Changed += pick => { _choice[index] = pick; _slots[index].Combo.SelectedIndex = pick; Disarm(); };
         }
 
         _rollsCaption = root.Require<ILabel>("rolls_caption");
@@ -665,7 +666,7 @@ public sealed class CommandDetailView : IDisposable
         _previewCaption.Text = TextFit.Fit(full
             ? $"Preview - {text.Length} / {spec.MaxLength} characters - limit, may be cut"
             : $"Preview - {text.Length} / {spec.MaxLength} characters", TextWidth, TextFit.SmallCaps);
-        _previewCaption.ForegroundColor = full ? Theme.Warning : Theme.Accent;
+        _previewCaption.ForegroundColor = full ? Theme.Warning : Theme.Heading;
 
         IReadOnlyList<string> lines = TextFit.Wrap(text, TextFit.Chars(PreviewLineWidth, TextFit.Small), PreviewLines);
         for (int i = 0; i < PreviewLines; i++)
@@ -803,7 +804,7 @@ public sealed class CommandDetailView : IDisposable
             : response.Mods.Any(m => m.Options is not null)
                 ? $"Rolls - pick affix, empty = max{more}"
                 : $"Rolls - empty box = max{more}", RollFullWidth, TextFit.SmallCaps);
-        _rollsCaption.ForegroundColor = Theme.Accent;
+        _rollsCaption.ForegroundColor = Theme.Heading;
 
         for (int i = 0; i < RollRows && i < response.Mods.Count; i++)
         {
