@@ -14,8 +14,8 @@ begin Frame
 	visible = true;
 	mouse_enabled = true;
 	propagate_properties = false;
-	background_colour = argb( 255, 12, 12, 14 );
-	pixel_border_colour = rgb( 150, 116, 72 );
+	background_colour = argb( 255, 7, 5, 5 );
+	pixel_border_colour = rgb( 156, 45, 45 );
 
 	begin StackLayout
 		id = body;
@@ -34,7 +34,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.LargeSC;
-				foreground_colour = rgb( 226, 190, 126 );
+				foreground_colour = rgb( 255, 122, 92 );
 				outline_colour = rgb( 0, 0, 0 );
 				text = "All The Commands";
 			end
@@ -46,7 +46,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "LocalExile Extension  -  powered by LECE";
 			end
 
@@ -70,8 +70,8 @@ begin Frame
 		begin Frame
 			id = tabs_host;
 			size = 2364, 1288;
-			background_colour = argb( 255, 20, 19, 21 );
-			pixel_border_colour = rgb( 124, 98, 64 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin Frame
@@ -86,7 +86,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Connecting to the server...";
 			end
 
@@ -97,7 +97,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Author: epitqvist";
 			end
 
@@ -108,7 +108,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "F8 - show or hide";
 			end
 		end
@@ -123,8 +123,8 @@ begin Frame
 		size = 720, 60;
 		visible = false;
 		mouse_enabled = false;
-		background_colour = argb( 255, 14, 13, 15 );
-		pixel_border_colour = rgb( 190, 148, 92 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 156, 45, 45 );
 
 		begin Label
 			id = tooltip_title;
@@ -133,7 +133,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -146,7 +146,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -159,7 +159,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -172,7 +172,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -185,7 +185,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -198,7 +198,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -211,7 +211,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -224,7 +224,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -237,7 +237,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -250,7 +250,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -263,7 +263,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -276,7 +276,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -289,7 +289,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -302,7 +302,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -315,7 +315,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -328,7 +328,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -341,7 +341,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -354,7 +354,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -367,7 +367,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -380,7 +380,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -393,7 +393,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -406,7 +406,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -419,7 +419,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -432,7 +432,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -445,7 +445,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end

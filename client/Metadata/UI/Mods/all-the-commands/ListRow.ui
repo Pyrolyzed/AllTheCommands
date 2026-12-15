@@ -23,7 +23,7 @@ begin Frame
 			size = 400, 36;
 			visible = false;
 			mouse_enabled = false;
-			background_colour = argb( 255, 34, 33, 36 );
+			background_colour = argb( 255, 20, 11, 11 );
 		end
 
 		begin Frame
@@ -32,8 +32,8 @@ begin Frame
 			size = 400, 34;
 			visible = false;
 			mouse_enabled = false;
-			background_colour = argb( 255, 110, 58, 28 );
-			pixel_border_colour = rgb( 224, 164, 94 );
+			background_colour = argb( 255, 122, 24, 20 );
+			pixel_border_colour = rgb( 255, 90, 69 );
 		end
 
 		begin Label
@@ -43,7 +43,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.Normal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end

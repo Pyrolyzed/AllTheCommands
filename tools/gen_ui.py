@@ -15,13 +15,23 @@ WINDOW_H, TABS_H, TAB_H = 1440, 1288, 1224
 # window, source column, preview column, command list: the rest of each tab goes to the middle / the details
 LAYOUTS = {'': (2400, 560, 746, 640), 'Compact': (1960, 440, 606, 560)}
 
-GOLD, CAPTION, CAPTION2 = 'rgb( 226, 190, 126 )', 'rgb( 208, 136, 96 )', 'rgb( 206, 180, 136 )'
-TEXT, MUTED, BRIGHT = 'rgb( 232, 225, 210 )', 'rgb( 182, 171, 150 )', 'rgb( 244, 239, 228 )'
-WINDOW = 'argb( 255, 12, 12, 14 )'
-PAGE = 'argb( 255, 20, 19, 21 )'
-CARD = 'argb( 255, 34, 31, 30 )'
-WELL = 'argb( 255, 13, 13, 15 )'
-EDGE, WELL_EDGE, BUTTON_EDGE = 'rgb( 124, 98, 64 )', 'rgb( 84, 70, 52 )', 'rgb( 136, 110, 76 )'
+# The black-and-red palette (src/Client/Ui/Theme.cs has the runtime half with the same values).
+WINDOW = 'argb( 255, 7, 5, 5 )'
+PAGE = WELL = WINDOW
+CARD = 'argb( 255, 13, 8, 8 )'
+RAISED = 'argb( 255, 36, 20, 21 )'
+SELECTED = 'argb( 255, 122, 24, 20 )'
+ACCENT = 'argb( 255, 179, 35, 29 )'
+EDGE, EDGE_STRONG = 'rgb( 90, 32, 35 )', 'rgb( 156, 45, 45 )'
+ACCENT_BRIGHT = 'rgb( 255, 90, 69 )'
+HEADING, CHANGED = 'rgb( 255, 122, 92 )', 'rgb( 255, 211, 107 )'
+TEXT, MUTED, FAINT = 'rgb( 255, 246, 238 )', 'rgb( 224, 207, 198 )', 'rgb( 196, 174, 164 )'
+BRIGHT = TEXT
+# The game's item colours.
+UNIQUE, FOULBORN = 'rgb( 230, 135, 60 )', 'rgb( 200, 162, 255 )'
+# The names the layouts below use.
+GOLD, CAPTION, CAPTION2 = HEADING, HEADING, MUTED
+WELL_EDGE, BUTTON_EDGE = EDGE, EDGE
 SMALL, SMALLSC, NORMAL, NORMALSC, LARGESC = ('Fonts.SmallNormal', 'Fonts.SmallNormalSC', 'Fonts.Normal',
                                              'Fonts.NormalSC', 'Fonts.LargeSC')
 
@@ -99,8 +109,7 @@ def push(id, x, y, wd, h, bg, edge, hidden=False):
 
 
 def button(id, x, y, wd, h, text, primary=False, font=SMALLSC):
-    bg, edge, colour = (('argb( 255, 96, 46, 22 )', 'rgb( 214, 158, 92 )', 'rgb( 255, 236, 200 )') if primary
-                        else ('argb( 255, 52, 45, 40 )', BUTTON_EDGE, 'rgb( 230, 216, 186 )'))
+    bg, edge, colour = ((ACCENT, ACCENT_BRIGHT, 'rgb( 255, 255, 255 )') if primary else (RAISED, BUTTON_EDGE, TEXT))
     with push(id, x, y, wd, h, bg, edge):
         label(id.replace('_button', '_label'), 0, 0, wd, h, text, font, colour, 'MiddleCentre', passive=True)
 
@@ -123,11 +132,11 @@ def textbox(id, x, y, wd, h, hidden=False):
 
 def combo_host(id, x, y, wd, h=36, hidden=False):
     """Where the code makes a ComboBox of exactly this size; the border is the one the ComboBox draws (see textbox)."""
-    frame(id, x, y, wd, h, None, 'rgb( 136, 98, 59 )', hidden=hidden).leaf()
+    frame(id, x, y, wd, h, None, EDGE, hidden=hidden).leaf()
 
 
 def popup(id, x, y, wd, h):
-    return frame(id, x, y, wd, h, 'argb( 255, 18, 17, 19 )', 'rgb( 190, 148, 92 )', hidden=True, mouse='true')
+    return frame(id, x, y, wd, h, CARD, EDGE_STRONG, hidden=True, mouse='true')
 
 
 def row_of(x, wd, n, gap=8):
@@ -166,7 +175,7 @@ def panel(W, suffix):
     for line in ('id = all_the_commands_panel;', 'aspect_mode = scaley;', f'size = {W}, {WINDOW_H};',
                  f'min_size = {W}, {WINDOW_H};', 'auto_size = false, true;', 'float = centre;', 'y = 40;', 'visible = true;',
                  'mouse_enabled = true;', 'propagate_properties = false;', f'background_colour = {WINDOW};',
-                 'pixel_border_colour = rgb( 150, 116, 72 );'):
+                 f'pixel_border_colour = {EDGE_STRONG};'):
         w(line)
     w()
     w('begin StackLayout')
@@ -194,7 +203,7 @@ def panel(W, suffix):
     w()
     w("// The window's own hover tooltip (PanelTooltip.cs), last so it draws over the tabs. Code sizes, moves and fills it;")
     w('// it never takes the mouse, or hovering it would hide it.')
-    with frame('atc_tooltip', 0, 0, 720, 60, 'argb( 255, 14, 13, 15 )', 'rgb( 190, 148, 92 )', hidden=True, mouse='false'):
+    with frame('atc_tooltip', 0, 0, 720, 60, CARD, EDGE_STRONG, hidden=True, mouse='false'):
         label('tooltip_title', 12, 12, 696, 34, '', NORMALSC, GOLD, passive=True)
         for i in range(24):
             label(f'tooltip_line_{i}', 12, 46 + 26 * i, 696, 26, '', SMALL, TEXT, passive=True, hidden=True)
@@ -254,7 +263,7 @@ def gm_tab(W, LW, suffix):
             button('execute_button', lx, 820, 320, 56, 'Execute', True, NORMALSC)
             # Beside the last parameters: they and the note never show together.
             for i in range(5):
-                label(f'warning_line_{i}', lx, 528 + 28 * i, C, 28, '', SMALL, 'rgb( 236, 188, 104 )')
+                label(f'warning_line_{i}', lx, 528 + 28 * i, C, 28, '', SMALL, CHANGED)
             label('preview_caption', 24, 374, I, 26, colour=CAPTION, hidden=True)
             with frame('preview_panel', 24, 404, I, 400, WELL, WELL_EDGE, hidden=True):
                 for i in range(14):
@@ -337,11 +346,11 @@ def item_tab(W, S, P, suffix):
             I = P - 24                  # WindowLayout.PreviewWidth
             (lx, half), (rx, _) = row_of(12, I, 2)
             label('preview_title', 12, 10, I, 32, '4. PREVIEW', NORMALSC, GOLD, outline=True)
-            with frame('preview_header', 12, 48, I, 84, 'argb( 255, 44, 22, 10 )', 'rgb( 176, 110, 56 )'):
-                label('preview_name', 0, 6, I, 40, '', LARGESC, 'rgb( 214, 128, 62 )', 'MiddleCentre', outline=True)
-                label('preview_base', 0, 46, I, 32, '', NORMAL, 'rgb( 214, 128, 62 )', 'MiddleCentre')
+            with frame('preview_header', 12, 48, I, 84, 'argb( 255, 58, 26, 10 )', 'rgb( 168, 87, 47 )'):
+                label('preview_name', 0, 6, I, 40, '', LARGESC, UNIQUE, 'MiddleCentre', outline=True)
+                label('preview_base', 0, 46, I, 32, '', NORMAL, UNIQUE, 'MiddleCentre')
             label('preview_props', 12, 138, I, 30, '', SMALL, 'rgb( 170, 170, 170 )', 'MiddleCentre')
-            label('preview_flags', 12, 168, I, 30, '', SMALLSC, 'rgb( 218, 130, 226 )', 'MiddleCentre')
+            label('preview_flags', 12, 168, I, 30, '', SMALLSC, FOULBORN, 'MiddleCentre')
             divider('preview_divider', 30, 202, P - 60)
             listbox('preview_list', 6, 216, P - 12, 15)    # ItemPreviewPanel.ListRows
             label('custom_caption', 12, 763, I, 26, 'Type a modifier, e.g. +90 to maximum Life', SMALL, MUTED)
@@ -375,8 +384,8 @@ def item_tab(W, S, P, suffix):
 def list_row(name, font):
     with block('Frame', 'row_root', 0, 0, 400, ROW, 'propagate_properties = false;'):
         with block('BasicButton', 'row_button', 0, 0, 400, ROW, 'mouse_enabled = true;', 'background_colour = argb( 0, 0, 0, 0 );'):
-            frame('row_stripe', 0, 0, 400, ROW, 'argb( 255, 34, 33, 36 )', hidden=True, mouse='false').leaf()
-            frame('row_highlight', 0, 1, 400, ROW - 2, 'argb( 255, 110, 58, 28 )', 'rgb( 224, 164, 94 )', hidden=True, mouse='false').leaf()
+            frame('row_stripe', 0, 0, 400, ROW, 'argb( 255, 20, 11, 11 )', hidden=True, mouse='false').leaf()
+            frame('row_highlight', 0, 1, 400, ROW - 2, SELECTED, ACCENT_BRIGHT, hidden=True, mouse='false').leaf()
             label('row_label', 8, 0, 390, ROW, '', font, TEXT, passive=True)
     save(name, "one row of a ScrollingList, loaded once per row into the row's own frame (a Label made in code has no font\n"
          "// and draws nothing). row_button takes the click; it is not the root, which is merged into the window, so code could not find it.")

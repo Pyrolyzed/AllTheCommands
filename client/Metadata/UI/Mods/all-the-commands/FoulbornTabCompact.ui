@@ -20,8 +20,8 @@ begin Frame
 			location = 0, 0;
 			size = 170, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = free_label;
@@ -30,7 +30,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Free: off";
 			end
@@ -43,7 +43,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "Preset";
 		end
 
@@ -51,7 +51,7 @@ begin Frame
 			id = preset_host;
 			location = 290, 4;
 			size = 310, 36;
-			pixel_border_colour = rgb( 136, 98, 59 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin Frame
@@ -59,8 +59,8 @@ begin Frame
 			location = 610, 2;
 			size = 260, 40;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -69,9 +69,9 @@ begin Frame
 			size = 260, 40;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -80,8 +80,8 @@ begin Frame
 			location = 880, 0;
 			size = 100, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = preset_save_label;
@@ -90,7 +90,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Save";
 			end
@@ -101,8 +101,8 @@ begin Frame
 			location = 986, 0;
 			size = 100, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = preset_load_label;
@@ -111,7 +111,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Load";
 			end
@@ -122,8 +122,8 @@ begin Frame
 			location = 1092, 0;
 			size = 110, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = preset_delete_label;
@@ -132,7 +132,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Delete";
 			end
@@ -143,8 +143,8 @@ begin Frame
 			location = 1208, 0;
 			size = 100, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = preset_copy_label;
@@ -153,7 +153,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Copy";
 			end
@@ -166,7 +166,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleRight;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "Item code";
 		end
 
@@ -175,8 +175,8 @@ begin Frame
 			location = 1500, 0;
 			size = 130, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = code_import_label;
@@ -185,7 +185,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Import";
 			end
@@ -196,8 +196,8 @@ begin Frame
 			location = 1636, 0;
 			size = 130, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = code_export_label;
@@ -206,7 +206,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Export";
 			end
@@ -217,8 +217,8 @@ begin Frame
 			location = 1772, 0;
 			size = 118, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = code_held_label;
@@ -227,7 +227,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Edit";
 			end
@@ -238,8 +238,8 @@ begin Frame
 		id = source_panel;
 		location = 0, 56;
 		size = 440, 1168;
-		background_colour = argb( 255, 34, 31, 30 );
-		pixel_border_colour = rgb( 124, 98, 64 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = source_title;
@@ -248,7 +248,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
 			text = "1. CHOOSE A UNIQUE";
 		end
@@ -258,8 +258,8 @@ begin Frame
 			location = 12, 50;
 			size = 204, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = mode_unique_label;
@@ -268,7 +268,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Unique items";
 			end
@@ -279,8 +279,8 @@ begin Frame
 			location = 224, 50;
 			size = 204, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = mode_base_label;
@@ -289,7 +289,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Item bases";
 			end
@@ -300,8 +300,8 @@ begin Frame
 			location = 12, 100;
 			size = 298, 40;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -310,9 +310,9 @@ begin Frame
 			size = 298, 40;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -321,8 +321,8 @@ begin Frame
 			location = 318, 100;
 			size = 110, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = source_clear_label;
@@ -331,7 +331,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Clear";
 			end
@@ -342,8 +342,8 @@ begin Frame
 			location = 12, 150;
 			size = 416, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = source_class_value;
@@ -352,7 +352,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.Normal;
-				foreground_colour = rgb( 244, 239, 228 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "All item classes";
 			end
@@ -364,7 +364,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 226, 190, 126 );
+				foreground_colour = rgb( 255, 122, 92 );
 				mouse_enabled = false;
 				text = "v";
 			end
@@ -375,8 +375,8 @@ begin Frame
 			location = 12, 200;
 			size = 250, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = source_toggle_label;
@@ -385,7 +385,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Foulborn: only";
 			end
@@ -398,7 +398,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleRight;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
@@ -406,8 +406,8 @@ begin Frame
 			id = source_list_panel;
 			location = 6, 246;
 			size = 428, 868;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 84, 70, 52 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Frame
 				id = source_list_host;
@@ -421,8 +421,8 @@ begin Frame
 			location = 12, 1122;
 			size = 80, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = source_prev_label;
@@ -431,7 +431,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "<";
 			end
@@ -444,7 +444,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleCentre;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
@@ -453,8 +453,8 @@ begin Frame
 			location = 348, 1122;
 			size = 80, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = source_next_label;
@@ -463,7 +463,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = ">";
 			end
@@ -474,8 +474,8 @@ begin Frame
 		id = browser_panel;
 		location = 452, 56;
 		size = 820, 640;
-		background_colour = argb( 255, 34, 31, 30 );
-		pixel_border_colour = rgb( 124, 98, 64 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = browser_title;
@@ -484,7 +484,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
 			text = "2. ADD MODIFIERS";
 		end
@@ -496,7 +496,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleRight;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
@@ -504,21 +504,21 @@ begin Frame
 			id = pool_host;
 			location = 12, 50;
 			size = 394, 36;
-			pixel_border_colour = rgb( 136, 98, 59 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin Frame
 			id = side_host;
 			location = 414, 50;
 			size = 394, 36;
-			pixel_border_colour = rgb( 136, 98, 59 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin Frame
 			id = tag_host;
 			location = 12, 94;
 			size = 394, 36;
-			pixel_border_colour = rgb( 136, 98, 59 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin Frame
@@ -526,8 +526,8 @@ begin Frame
 			location = 414, 94;
 			size = 394, 36;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -536,9 +536,9 @@ begin Frame
 			size = 394, 36;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -546,8 +546,8 @@ begin Frame
 			id = browser_list_panel;
 			location = 6, 140;
 			size = 808, 436;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 84, 70, 52 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Frame
 				id = browser_list_host;
@@ -561,8 +561,8 @@ begin Frame
 			location = 12, 586;
 			size = 64, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = browser_prev_label;
@@ -571,7 +571,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "<";
 			end
@@ -584,7 +584,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleCentre;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
@@ -593,8 +593,8 @@ begin Frame
 			location = 352, 586;
 			size = 64, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = browser_next_label;
@@ -603,7 +603,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = ">";
 			end
@@ -614,8 +614,8 @@ begin Frame
 			location = 508, 586;
 			size = 300, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 96, 46, 22 );
-			pixel_border_colour = rgb( 214, 158, 92 );
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
 				id = browser_add_label;
@@ -624,7 +624,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 255, 236, 200 );
+				foreground_colour = rgb( 255, 255, 255 );
 				mouse_enabled = false;
 				text = "Add to item";
 			end
@@ -635,8 +635,8 @@ begin Frame
 		id = editor_panel;
 		location = 452, 708;
 		size = 820, 516;
-		background_colour = argb( 255, 34, 31, 30 );
-		pixel_border_colour = rgb( 124, 98, 64 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = editor_title;
@@ -645,7 +645,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
 			text = "3. EDIT MODIFIERS";
 		end
@@ -655,8 +655,8 @@ begin Frame
 			location = 424, 10;
 			size = 122, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_allmax_label;
@@ -665,7 +665,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Max all";
 			end
@@ -676,8 +676,8 @@ begin Frame
 			location = 554, 10;
 			size = 132, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_allrand_label;
@@ -686,7 +686,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Roll all";
 			end
@@ -697,8 +697,8 @@ begin Frame
 			location = 694, 10;
 			size = 114, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_clear_label;
@@ -707,7 +707,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Clear";
 			end
@@ -717,8 +717,8 @@ begin Frame
 			id = editor_list_panel;
 			location = 6, 54;
 			size = 808, 292;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 84, 70, 52 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Frame
 				id = editor_list_host;
@@ -734,7 +734,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "Select a modifier to edit its values";
 		end
 
@@ -743,8 +743,8 @@ begin Frame
 			location = 12, 390;
 			size = 324, 46;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -753,9 +753,9 @@ begin Frame
 			size = 324, 46;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -764,8 +764,8 @@ begin Frame
 			location = 344, 390;
 			size = 100, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_min_label;
@@ -774,7 +774,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Min";
 			end
@@ -785,8 +785,8 @@ begin Frame
 			location = 452, 390;
 			size = 100, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_max_label;
@@ -795,7 +795,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Max";
 			end
@@ -806,8 +806,8 @@ begin Frame
 			location = 560, 390;
 			size = 100, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_random_label;
@@ -816,7 +816,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Roll";
 			end
@@ -827,8 +827,8 @@ begin Frame
 			location = 668, 390;
 			size = 140, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 96, 46, 22 );
-			pixel_border_colour = rgb( 214, 158, 92 );
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
 				id = editor_set_label;
@@ -837,7 +837,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 255, 236, 200 );
+				foreground_colour = rgb( 255, 255, 255 );
 				mouse_enabled = false;
 				text = "Set";
 			end
@@ -848,8 +848,8 @@ begin Frame
 			location = 12, 450;
 			size = 193, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_remove_label;
@@ -858,7 +858,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Remove";
 			end
@@ -869,8 +869,8 @@ begin Frame
 			location = 213, 450;
 			size = 193, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_fracture_label;
@@ -879,7 +879,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Fracture";
 			end
@@ -890,8 +890,8 @@ begin Frame
 			location = 414, 450;
 			size = 193, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_empower_label;
@@ -900,7 +900,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Empower";
 			end
@@ -911,8 +911,8 @@ begin Frame
 			location = 615, 450;
 			size = 193, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = editor_info_label;
@@ -921,7 +921,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Details";
 			end
@@ -932,8 +932,8 @@ begin Frame
 		id = preview_panel;
 		location = 1284, 56;
 		size = 606, 1168;
-		background_colour = argb( 255, 34, 31, 30 );
-		pixel_border_colour = rgb( 124, 98, 64 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = preview_title;
@@ -942,7 +942,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
 			text = "4. PREVIEW";
 		end
@@ -951,8 +951,8 @@ begin Frame
 			id = preview_header;
 			location = 12, 48;
 			size = 582, 84;
-			background_colour = argb( 255, 44, 22, 10 );
-			pixel_border_colour = rgb( 176, 110, 56 );
+			background_colour = argb( 255, 58, 26, 10 );
+			pixel_border_colour = rgb( 168, 87, 47 );
 
 			begin Label
 				id = preview_name;
@@ -961,7 +961,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.LargeSC;
-				foreground_colour = rgb( 214, 128, 62 );
+				foreground_colour = rgb( 230, 135, 60 );
 				outline_colour = rgb( 0, 0, 0 );
 				text = "";
 			end
@@ -973,7 +973,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.Normal;
-				foreground_colour = rgb( 214, 128, 62 );
+				foreground_colour = rgb( 230, 135, 60 );
 				text = "";
 			end
 		end
@@ -996,7 +996,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleCentre;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 218, 130, 226 );
+			foreground_colour = rgb( 200, 162, 255 );
 			text = "";
 		end
 
@@ -1011,8 +1011,8 @@ begin Frame
 			id = preview_list_panel;
 			location = 6, 216;
 			size = 594, 544;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 84, 70, 52 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Frame
 				id = preview_list_host;
@@ -1028,7 +1028,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "Type a modifier, e.g. +90 to maximum Life";
 		end
 
@@ -1037,8 +1037,8 @@ begin Frame
 			location = 12, 792;
 			size = 382, 40;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -1047,9 +1047,9 @@ begin Frame
 			size = 382, 40;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -1058,8 +1058,8 @@ begin Frame
 			location = 402, 792;
 			size = 92, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = custom_add_label;
@@ -1068,7 +1068,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Add";
 			end
@@ -1079,8 +1079,8 @@ begin Frame
 			location = 502, 792;
 			size = 92, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = custom_paste_label;
@@ -1089,7 +1089,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Paste";
 			end
@@ -1102,7 +1102,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
@@ -1113,7 +1113,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "Item level";
 		end
 
@@ -1122,8 +1122,8 @@ begin Frame
 			location = 158, 880;
 			size = 80, 40;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -1132,9 +1132,9 @@ begin Frame
 			size = 80, 40;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -1145,7 +1145,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "Quality";
 		end
 
@@ -1154,8 +1154,8 @@ begin Frame
 			location = 366, 880;
 			size = 70, 40;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -1164,9 +1164,9 @@ begin Frame
 			size = 70, 40;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -1175,8 +1175,8 @@ begin Frame
 			location = 446, 880;
 			size = 148, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = apply_props_label;
@@ -1185,7 +1185,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Apply";
 			end
@@ -1195,7 +1195,7 @@ begin Frame
 			id = rarity_host;
 			location = 12, 935;
 			size = 287, 36;
-			pixel_border_colour = rgb( 136, 98, 59 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin BasicButton
@@ -1203,8 +1203,8 @@ begin Frame
 			location = 12, 932;
 			size = 287, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = volatile_label;
@@ -1213,7 +1213,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Volatile: off";
 			end
@@ -1224,8 +1224,8 @@ begin Frame
 			location = 307, 932;
 			size = 287, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = corrupt_label;
@@ -1234,7 +1234,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Corrupted: no";
 			end
@@ -1245,8 +1245,8 @@ begin Frame
 			location = 12, 984;
 			size = 287, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = vestigial_label;
@@ -1255,7 +1255,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Vestigial: no";
 			end
@@ -1266,8 +1266,8 @@ begin Frame
 			location = 307, 984;
 			size = 287, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = foulborn_label;
@@ -1276,7 +1276,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Foulborn: auto";
 			end
@@ -1287,8 +1287,8 @@ begin Frame
 			location = 12, 1036;
 			size = 287, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = reset_label;
@@ -1297,7 +1297,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Reset";
 			end
@@ -1308,8 +1308,8 @@ begin Frame
 			location = 307, 1036;
 			size = 287, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = preview_refresh_label;
@@ -1318,7 +1318,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Refresh";
 			end
@@ -1329,8 +1329,8 @@ begin Frame
 			location = 12, 1092;
 			size = 582, 64;
 			mouse_enabled = true;
-			background_colour = argb( 255, 96, 46, 22 );
-			pixel_border_colour = rgb( 214, 158, 92 );
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
 				id = generate_label;
@@ -1339,7 +1339,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.NormalSC;
-				foreground_colour = rgb( 255, 236, 200 );
+				foreground_colour = rgb( 255, 255, 255 );
 				mouse_enabled = false;
 				text = "GENERATE ITEM";
 			end
@@ -1352,8 +1352,8 @@ begin Frame
 		size = 1210, 586;
 		visible = false;
 		mouse_enabled = true;
-		background_colour = argb( 255, 18, 17, 19 );
-		pixel_border_colour = rgb( 190, 148, 92 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 156, 45, 45 );
 
 		begin Frame
 			id = class_popup_host_0;

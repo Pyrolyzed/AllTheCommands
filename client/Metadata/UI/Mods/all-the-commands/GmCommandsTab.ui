@@ -22,7 +22,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 206, 180, 136 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "Search commands";
 		end
 
@@ -31,8 +31,8 @@ begin Frame
 			location = 0, 26;
 			size = 460, 40;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -41,9 +41,9 @@ begin Frame
 			size = 460, 40;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -52,8 +52,8 @@ begin Frame
 			location = 470, 26;
 			size = 110, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 52, 45, 40 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 36, 20, 21 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = clear_search_label;
@@ -62,7 +62,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 230, 216, 186 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "Clear";
 			end
@@ -75,7 +75,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 206, 180, 136 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "Category";
 		end
 
@@ -84,8 +84,8 @@ begin Frame
 			location = 600, 26;
 			size = 380, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = category_value;
@@ -94,7 +94,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.Normal;
-				foreground_colour = rgb( 244, 239, 228 );
+				foreground_colour = rgb( 255, 246, 238 );
 				mouse_enabled = false;
 				text = "All categories";
 			end
@@ -106,7 +106,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 226, 190, 126 );
+				foreground_colour = rgb( 255, 122, 92 );
 				mouse_enabled = false;
 				text = "v";
 			end
@@ -119,7 +119,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleRight;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 	end
@@ -128,8 +128,8 @@ begin Frame
 		id = list_panel;
 		location = 0, 80;
 		size = 640, 1144;
-		background_colour = argb( 255, 13, 13, 15 );
-		pixel_border_colour = rgb( 124, 98, 64 );
+		background_colour = argb( 255, 7, 5, 5 );
+		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Frame
 			id = list_host;
@@ -142,8 +142,8 @@ begin Frame
 		id = detail_panel;
 		location = 654, 80;
 		size = 1676, 1144;
-		background_colour = argb( 255, 34, 31, 30 );
-		pixel_border_colour = rgb( 124, 98, 64 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = detail_category;
@@ -152,7 +152,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 208, 136, 96 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "";
 		end
 
@@ -163,7 +163,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.LargeSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
 			text = "Choose a command";
 		end
@@ -175,7 +175,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
@@ -193,7 +193,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.Normal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			text = "";
 		end
 
@@ -204,7 +204,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.Normal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			text = "";
 		end
 
@@ -215,7 +215,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.Normal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			text = "";
 		end
 
@@ -226,7 +226,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 208, 136, 96 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "";
 		end
 
@@ -242,7 +242,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Parameter";
 			end
 
@@ -253,7 +253,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -262,8 +262,8 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -272,9 +272,9 @@ begin Frame
 				size = 802, 36;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -283,7 +283,7 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				visible = false;
-				pixel_border_colour = rgb( 136, 98, 59 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 		end
 
@@ -299,7 +299,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Parameter";
 			end
 
@@ -310,7 +310,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -319,8 +319,8 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -329,9 +329,9 @@ begin Frame
 				size = 802, 36;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -340,7 +340,7 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				visible = false;
-				pixel_border_colour = rgb( 136, 98, 59 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 		end
 
@@ -356,7 +356,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Parameter";
 			end
 
@@ -367,7 +367,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -376,8 +376,8 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -386,9 +386,9 @@ begin Frame
 				size = 802, 36;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -397,7 +397,7 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				visible = false;
-				pixel_border_colour = rgb( 136, 98, 59 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 		end
 
@@ -413,7 +413,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Parameter";
 			end
 
@@ -424,7 +424,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -433,8 +433,8 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -443,9 +443,9 @@ begin Frame
 				size = 802, 36;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -454,7 +454,7 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				visible = false;
-				pixel_border_colour = rgb( 136, 98, 59 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 		end
 
@@ -470,7 +470,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Parameter";
 			end
 
@@ -481,7 +481,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -490,8 +490,8 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -500,9 +500,9 @@ begin Frame
 				size = 802, 36;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -511,7 +511,7 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				visible = false;
-				pixel_border_colour = rgb( 136, 98, 59 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 		end
 
@@ -527,7 +527,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Parameter";
 			end
 
@@ -538,7 +538,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -547,8 +547,8 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -557,9 +557,9 @@ begin Frame
 				size = 802, 36;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -568,7 +568,7 @@ begin Frame
 				location = 0, 30;
 				size = 802, 36;
 				visible = false;
-				pixel_border_colour = rgb( 136, 98, 59 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 		end
 
@@ -579,7 +579,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 208, 136, 96 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "";
 		end
 
@@ -596,7 +596,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -608,7 +608,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -618,8 +618,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_0;
@@ -628,7 +628,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -640,7 +640,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -652,8 +652,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -663,9 +663,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -675,8 +675,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -686,9 +686,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -706,7 +706,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -718,7 +718,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -728,8 +728,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_1;
@@ -738,7 +738,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -750,7 +750,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -762,8 +762,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -773,9 +773,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -785,8 +785,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -796,9 +796,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -816,7 +816,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -828,7 +828,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -838,8 +838,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_2;
@@ -848,7 +848,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -860,7 +860,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -872,8 +872,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -883,9 +883,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -895,8 +895,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -906,9 +906,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -926,7 +926,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -938,7 +938,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -948,8 +948,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_3;
@@ -958,7 +958,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -970,7 +970,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -982,8 +982,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -993,9 +993,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -1005,8 +1005,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1016,9 +1016,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -1036,7 +1036,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1048,7 +1048,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -1058,8 +1058,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_4;
@@ -1068,7 +1068,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -1080,7 +1080,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -1092,8 +1092,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1103,9 +1103,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -1115,8 +1115,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1126,9 +1126,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -1146,7 +1146,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1158,7 +1158,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -1168,8 +1168,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_5;
@@ -1178,7 +1178,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -1190,7 +1190,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -1202,8 +1202,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1213,9 +1213,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -1225,8 +1225,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1236,9 +1236,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -1256,7 +1256,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1268,7 +1268,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -1278,8 +1278,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_6;
@@ -1288,7 +1288,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -1300,7 +1300,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -1312,8 +1312,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1323,9 +1323,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -1335,8 +1335,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1346,9 +1346,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -1366,7 +1366,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1378,7 +1378,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -1388,8 +1388,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_7;
@@ -1398,7 +1398,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -1410,7 +1410,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -1422,8 +1422,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1433,9 +1433,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -1445,8 +1445,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1456,9 +1456,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -1476,7 +1476,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1488,7 +1488,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -1498,8 +1498,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_8;
@@ -1508,7 +1508,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -1520,7 +1520,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -1532,8 +1532,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1543,9 +1543,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -1555,8 +1555,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1566,9 +1566,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -1586,7 +1586,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1598,7 +1598,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "";
 			end
 
@@ -1608,8 +1608,8 @@ begin Frame
 				size = 706, 36;
 				visible = false;
 				mouse_enabled = true;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 
 				begin Label
 					id = roll_pick_text_9;
@@ -1618,7 +1618,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 244, 239, 228 );
+					foreground_colour = rgb( 255, 246, 238 );
 					mouse_enabled = false;
 					text = "";
 				end
@@ -1630,7 +1630,7 @@ begin Frame
 					auto_size = false;
 					text_align = MiddleCentre;
 					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 226, 190, 126 );
+					foreground_colour = rgb( 255, 122, 92 );
 					mouse_enabled = false;
 					text = ">";
 				end
@@ -1642,8 +1642,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1653,9 +1653,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 
@@ -1665,8 +1665,8 @@ begin Frame
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
 			begin TextBox
@@ -1676,9 +1676,9 @@ begin Frame
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
-				foreground_colour = rgb( 244, 239, 228 );
-				background_colour = argb( 255, 13, 13, 15 );
-				pixel_border_colour = rgb( 136, 110, 76 );
+				foreground_colour = rgb( 255, 246, 238 );
+				background_colour = argb( 255, 7, 5, 5 );
+				pixel_border_colour = rgb( 90, 32, 35 );
 				text = "";
 			end
 		end
@@ -1691,7 +1691,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 208, 136, 96 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "";
 		end
 
@@ -1701,8 +1701,8 @@ begin Frame
 			size = 802, 40;
 			visible = false;
 			mouse_enabled = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin TextBox
@@ -1712,9 +1712,9 @@ begin Frame
 			visible = false;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
-			foreground_colour = rgb( 244, 239, 228 );
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 136, 110, 76 );
+			foreground_colour = rgb( 255, 246, 238 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 			text = "";
 		end
 
@@ -1723,7 +1723,7 @@ begin Frame
 			location = 850, 340;
 			size = 802, 36;
 			visible = false;
-			pixel_border_colour = rgb( 136, 98, 59 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
 		begin Frame
@@ -1731,8 +1731,8 @@ begin Frame
 			location = 850, 384;
 			size = 802, 732;
 			visible = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 84, 70, 52 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Frame
 				id = suggestions_host;
@@ -1746,8 +1746,8 @@ begin Frame
 			location = 24, 820;
 			size = 320, 56;
 			mouse_enabled = true;
-			background_colour = argb( 255, 96, 46, 22 );
-			pixel_border_colour = rgb( 214, 158, 92 );
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
 				id = execute_label;
@@ -1756,7 +1756,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.NormalSC;
-				foreground_colour = rgb( 255, 236, 200 );
+				foreground_colour = rgb( 255, 255, 255 );
 				mouse_enabled = false;
 				text = "Execute";
 			end
@@ -1769,7 +1769,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 236, 188, 104 );
+			foreground_colour = rgb( 255, 211, 107 );
 			text = "";
 		end
 
@@ -1780,7 +1780,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 236, 188, 104 );
+			foreground_colour = rgb( 255, 211, 107 );
 			text = "";
 		end
 
@@ -1791,7 +1791,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 236, 188, 104 );
+			foreground_colour = rgb( 255, 211, 107 );
 			text = "";
 		end
 
@@ -1802,7 +1802,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 236, 188, 104 );
+			foreground_colour = rgb( 255, 211, 107 );
 			text = "";
 		end
 
@@ -1813,7 +1813,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 236, 188, 104 );
+			foreground_colour = rgb( 255, 211, 107 );
 			text = "";
 		end
 
@@ -1825,7 +1825,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 208, 136, 96 );
+			foreground_colour = rgb( 255, 122, 92 );
 			text = "";
 		end
 
@@ -1834,8 +1834,8 @@ begin Frame
 			location = 24, 404;
 			size = 1628, 400;
 			visible = false;
-			background_colour = argb( 255, 13, 13, 15 );
-			pixel_border_colour = rgb( 84, 70, 52 );
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = preview_line_0;
@@ -1844,7 +1844,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1855,7 +1855,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1866,7 +1866,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1877,7 +1877,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1888,7 +1888,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1899,7 +1899,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1910,7 +1910,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1921,7 +1921,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1932,7 +1932,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1943,7 +1943,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1954,7 +1954,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1965,7 +1965,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1976,7 +1976,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
@@ -1987,7 +1987,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 232, 225, 210 );
+				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 		end
@@ -1999,7 +1999,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 182, 171, 150 );
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 	end
@@ -2010,8 +2010,8 @@ begin Frame
 		size = 380, 622;
 		visible = false;
 		mouse_enabled = true;
-		background_colour = argb( 255, 18, 17, 19 );
-		pixel_border_colour = rgb( 190, 148, 92 );
+		background_colour = argb( 255, 13, 8, 8 );
+		pixel_border_colour = rgb( 156, 45, 45 );
 
 		begin Frame
 			id = category_popup_host;

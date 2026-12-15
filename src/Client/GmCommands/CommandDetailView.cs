@@ -572,7 +572,7 @@ public sealed class CommandDetailView : IDisposable
         if (!_armed)
         {
             _executeLabel.Text = busy ? "Running..." : "Execute";
-            _executeLabel.ForegroundColor = busy ? Theme.TextMuted : "rgb(236, 214, 170)";
+            _executeLabel.ForegroundColor = busy ? Theme.TextMuted : "rgb(255, 255, 255)";
         }
     }
 
