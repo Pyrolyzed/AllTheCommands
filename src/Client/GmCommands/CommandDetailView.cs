@@ -70,6 +70,7 @@ public sealed class CommandDetailView : IDisposable
     /// <summary>The coloured pieces of the usage line (gen_ui.py: usage_part_0..11, 10 units in from usage_well).</summary>
     private const int UsageParts = 12;
     private readonly ILabel?[] _usageParts = new ILabel?[UsageParts];
+    private readonly IUiControl? _usageWell;
     private readonly ILabel?[] _required = new ILabel?[SlotCount];
     private readonly ResultBar _resultBar;
     /// <summary>A choice of at most this many options shows as a switch instead of a drop-down (gen_ui.py: param_switch_{i} has 3).</summary>
@@ -111,6 +112,7 @@ public sealed class CommandDetailView : IDisposable
         _resultBar = new ResultBar(root, "result_bar", ResultWidth);
         for (int k = 0; k < UsageParts; k++)
             _usageParts[k] = root.Find<ILabel>($"usage_part_{k}");
+        _usageWell = root.Find<IUiControl>("usage_well");
         _execute = root.Require<IButton>("execute_button");
         _executeLabel = root.Require<ILabel>("execute_label");
         _suggestionsCaption = root.Require<ILabel>("suggestions_caption");
@@ -717,6 +719,8 @@ public sealed class CommandDetailView : IDisposable
     {
         _usage.Visible = false;
         IReadOnlyList<UsagePart> parts = usage.Length == 0 ? [] : UsageText.Parts(usage);
+        // No command chosen: no empty box under the title.
+        if (_usageWell is not null) _usageWell.Visible = parts.Count > 0;
         float x = UsageInset, room = TextWidth - 2 * UsageInset;
         for (int k = 0; k < UsageParts; k++)
         {

@@ -24,6 +24,10 @@ public class PageStripTests
     [Fact]
     public void NoPages_Empty() => Assert.Equal("", Shown(1, 0));
 
+    /// <summary>Everything on one page: no pager at all, not a lone "1".</summary>
+    [Fact]
+    public void OnePage_Empty() => Assert.Equal("", Shown(1, 1));
+
     [Fact]
     public void ExactlyAsManyPagesAsButtons_NoGap() => Assert.Equal("1 2 3 4 5 6 7", Shown(4, 7));
 

@@ -9,7 +9,8 @@ public static class PageStrip
 {
     public static IReadOnlyList<PageSlot> Slots(int page, int pages, int buttons)
     {
-        if (pages <= 0) return [];
+        // One page needs no pager.
+        if (pages <= 1) return [];
         page = Math.Clamp(page, 1, pages);
         if (pages <= buttons || buttons < 5) return [.. Enumerable.Range(1, Math.Min(pages, Math.Max(buttons, 1))).Select(Number)];
 
