@@ -736,8 +736,8 @@ public sealed class CommandDetailView : IDisposable
             string text = k == UsageParts - 1 && parts.Count > UsageParts
                 ? string.Concat(parts.Skip(k).Select(p => p.Text))
                 : part.Text;
-            label.SetPosition(x, 0f);
-            label.SetSize(width, 32f);
+            // In usage_well (TextWidth x 32).
+            UiPlace.At(label, x, 0f, width, 32f, TextWidth, 32f);
             label.Text = TextFit.Fit(text, width, TextFit.Small);
             label.ForegroundColor = part.Kind switch
             {

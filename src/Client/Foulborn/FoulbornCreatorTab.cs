@@ -42,6 +42,7 @@ public sealed class FoulbornCreatorTab : ITabPage
     private const int SlotBoxes = 6;
     private readonly List<(IUiControl? Box, IUiControl? On)>[] _slotBoxes = [[], []];
     private ILabel? _slotsExtra;
+    private readonly ILabel?[] _slotCaptions = new ILabel?[2];
     private bool _classesRequested;
     private float _previewIn = -1f;
     private FoulbornItemCode? _pendingCode;
@@ -91,6 +92,8 @@ public sealed class FoulbornCreatorTab : ITabPage
                 _slotBoxes[side].Add((_layout.Find<IUiControl>(id), _layout.Find<IUiControl>($"{id}_on")));
             }
         _slotsExtra = _layout.Find<ILabel>("slots_extra_label");
+        _slotCaptions[0] = _layout.Find<ILabel>("slots_p_caption");
+        _slotCaptions[1] = _layout.Find<ILabel>("slots_s_caption");
 
         _source = new SourceSelector(_context, _client, _layout);
         _source.UniquePicked += u => { _client.RequestUniqueDetail(u.Name); Say($"Loading {u.Name}...", Theme.TextMuted); };
@@ -860,6 +863,9 @@ public sealed class FoulbornCreatorTab : ITabPage
         SlotUse[] sides = [prefixes, suffixes];
         bool affixes = chosen && _draft.Mode == FoulbornMode.Base;
         for (int side = 0; side < 2; side++)
+        {
+            // The P / S letter only next to its boxes (seen in game: a lone "P  S" over the buttons).
+            if (_slotCaptions[side] is { } caption) caption.Visible = affixes;
             for (int k = 0; k < SlotBoxes; k++)
             {
                 var (box, on) = _slotBoxes[side][k];
@@ -868,6 +874,7 @@ public sealed class FoulbornCreatorTab : ITabPage
                 if (box is not null) box.Visible = shown;
                 if (on is not null) on.Visible = shown && k < sides[side].Used;
             }
+        }
         if (_slotsExtra is not null)
         {
             var extra = new List<string>();

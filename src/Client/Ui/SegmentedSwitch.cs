@@ -59,19 +59,16 @@ public sealed class SegmentedSwitch
             if (button is not null)
             {
                 button.Visible = used;
-                if (used)
-                {
-                    button.SetPosition(parts[i].X, 0f);
-                    button.SetSize(parts[i].Width, _height);
-                }
+                // In the switch frame, which is _width wide.
+                if (used) UiPlace.At(button, parts[i].X, 0f, parts[i].Width, _height, _width, _height);
             }
             if (!used) continue;
             if (label is not null)
             {
-                label.SetSize(parts[i].Width, _height);
+                UiPlace.At(label, 0f, 0f, parts[i].Width, _height, parts[i].Width, _height);
                 label.Text = captions[i];
             }
-            highlight?.SetSize(parts[i].Width, _height);
+            if (highlight is not null) UiPlace.At(highlight, 0f, 0f, parts[i].Width, _height, parts[i].Width, _height);
         }
         Paint();
     }

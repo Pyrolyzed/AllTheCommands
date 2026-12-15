@@ -232,8 +232,8 @@ public sealed class ScrollingList : IDisposable
                 note.Visible = hasNote;
                 if (hasNote)
                 {
-                    note.SetPosition(_rowWidth - NoteWidth - 8f, 0f);
-                    note.SetSize(NoteWidth, Theme.RowHeight);
+                    // In row_button, which has the row's full width.
+                    UiPlace.At(note, _rowWidth - NoteWidth - 8f, 0f, NoteWidth, Theme.RowHeight, _rowWidth, Theme.RowHeight);
                     note.Text = TextFit.Fit(row.Note!, NoteWidth, _charWidth);
                     note.ForegroundColor = row.NoteColour ?? Theme.TextFaint;
                     textWidth = labelWidth - NoteWidth - 8f;
