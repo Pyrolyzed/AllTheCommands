@@ -167,6 +167,39 @@ def switch(id, x, y, wd, h, options, hidden=False):
                 label(f'{id}_{i}_label', 0, 0, ow, h, text, SMALL, MUTED, 'MiddleCentre', passive=True)
 
 
+SUCCESS_BG, SUCCESS_EDGE, SUCCESS_TEXT = 'argb( 255, 18, 48, 21 )', 'rgb( 63, 138, 58 )', 'rgb( 182, 245, 168 )'
+ERROR_BG, ERROR_EDGE, ERROR_TEXT = 'argb( 255, 46, 15, 13 )', 'rgb( 138, 58, 42 )', 'rgb( 255, 179, 163 )'
+TITLE_ROOM = 80  # StepBadge.TitleRoom: what a numbered title's badge and ornament take from its text
+
+
+def group_rule(id, x, y, h):
+    """A 1-unit vertical line between groups of a toolbar."""
+    frame(id, x, y, 1, h, 'argb( 255, 90, 32, 35 )', mouse='false').leaf()
+
+
+def title(id, x, y, wd, text, number=None, h=32):
+    """A panel title: an optional step badge ({id}_badge, its green twin {id}_badge_done), the text in HEADING, a red
+    rule under it and a red ornament at its right end (flat colours: no custom texture is loaded by a .ui)."""
+    tx = x
+    if number is not None:
+        for suffix, bg, edge, colour, hidden in (('', ACCENT, ACCENT_BRIGHT, 'rgb( 255, 255, 255 )', False),
+                                                 ('_done', SUCCESS_BG, SUCCESS_EDGE, SUCCESS_TEXT, True)):
+            with frame(f'{id}_badge{suffix}', x, y + (h - 28) // 2, 28, 28, bg, edge, hidden=hidden, mouse='false'):
+                label(f'{id}_badge{suffix}_label', 0, 0, 28, 28, str(number), SMALL, colour, 'MiddleCentre', passive=True)
+        tx = x + 36
+    label(id, tx, y, wd - (tx - x) - 44, h, text, NORMALSC, HEADING, outline=True)
+    frame(f'{id}_rule', x, y + h + 2, wd, 1, 'argb( 255, 156, 45, 45 )', mouse='false').leaf()
+    frame(f'{id}_ornament_line', x + wd - 40, y + h // 2, 28, 1, 'argb( 255, 156, 45, 45 )', mouse='false').leaf()
+    frame(f'{id}_ornament', x + wd - 10, y + h // 2 - 4, 9, 9, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
+
+
+def result_bar(id, x, y, wd, h=40):
+    """A green (done) and a red (failed) one-line bar in the same place, both hidden (ResultBar)."""
+    for suffix, bg, edge, colour in (('_ok', SUCCESS_BG, SUCCESS_EDGE, SUCCESS_TEXT), ('_err', ERROR_BG, ERROR_EDGE, ERROR_TEXT)):
+        with frame(f'{id}{suffix}', x, y, wd, h, bg, edge, hidden=True, mouse='false'):
+            label(f'{id}{suffix}_label', 12, 0, wd - 24, h, '', SMALL, colour, passive=True)
+
+
 def row_of(x, wd, n, gap=8):
     """n equal columns over wd units: their (x, width)s."""
     each = (wd - gap * (n - 1)) // n
@@ -261,7 +294,7 @@ def gm_tab(W, LW, suffix):
             I = D - 48                  # WindowLayout.DetailWidth
             (lx, C), (rx, _) = row_of(24, I, 2, 24)  # C: WindowLayout.ParamWidth
             label('detail_category', 24, 16, I, 26, colour=CAPTION)
-            label('detail_title', 24, 44, I, 44, 'Choose a command', LARGESC, GOLD, outline=True)
+            label('detail_title', 24, 44, I, 44, 'Choose a command', LARGESC, HEADING, outline=True)
             label('detail_usage', 24, 92, I, 28, '', SMALL, MUTED)
             divider('detail_divider', 24, 130, I)
             for i in range(3):
@@ -300,6 +333,7 @@ def gm_tab(W, LW, suffix):
                 for i in range(14):
                     label(f'preview_line_{i}', 8, 4 + 28 * i, I - 16, 28, '', SMALL, TEXT)
             label('result_label', lx, 886, C, 44, '', SMALL, MUTED)
+            result_bar('result_bar', lx, 888, C)
         # Tall enough for every category and the root's last child, so it draws over the panels below it.
         with popup('category_popup', 600, 68, 380, 17 * ROW + 10):
             frame('category_popup_host', 0, 5, 380, 17 * ROW).leaf()
@@ -333,7 +367,7 @@ def item_tab(W, S, P, suffix):
             button('code_held_button', R - 118, 0, 118, 44, 'Edit')
         with card('source_panel', 0, 56, S, 1168):
             I = S - 24                  # WindowLayout.SourceWidth
-            label('source_title', 12, 10, I, 32, '1. CHOOSE A UNIQUE', NORMALSC, GOLD, outline=True)
+            title('source_title', 12, 10, I, 'CHOOSE A UNIQUE', 1)
             switch('mode_switch', 12, 50, I, 40, ('Unique items', 'Item bases'))
             textbox('source_search_box', 12, 100, I - 118, 40)
             button('source_clear_button', S - 122, 100, 110, 40, 'Clear')
@@ -347,8 +381,8 @@ def item_tab(W, S, P, suffix):
         with card('browser_panel', S + 12, 56, M, 640):
             halves = row_of(12, M - 24, 2)
             (lx, half), (rx, _) = halves  # half: WindowLayout.FilterWidth
-            label('browser_title', 12, 10, 330, 32, '2. ADD MODIFIERS', NORMALSC, GOLD, outline=True)
-            label('browser_hint', 350, 10, M - 362, 32, '', SMALL, MUTED, 'MiddleRight')
+            title('browser_title', 12, 10, M - 24, 'ADD MODIFIERS', 2)
+            label('browser_hint', 400, 10, M - 460, 32, '', SMALL, MUTED, 'MiddleRight')
             combo_host('pool_host', lx, 50, half)
             combo_host('side_host', rx, 50, half)
             combo_host('tag_host', lx, 94, half)
@@ -358,7 +392,7 @@ def item_tab(W, S, P, suffix):
             label('browser_page_label', 12 + used, 586, max(0, M - 336 - used), 42, '', SMALL, MUTED, 'MiddleCentre')
             button('browser_add_button', M - 312, 586, 300, 42, 'Add to item', True)
         with card('editor_panel', S + 12, 708, M, 516):
-            label('editor_title', 12, 10, 330, 36, '3. EDIT MODIFIERS', NORMALSC, GOLD, outline=True)
+            title('editor_title', 12, 10, 330, 'EDIT MODIFIERS', 3, h=36)
             button('editor_allmax_button', M - 396, 10, 122, 36, 'Max all')
             button('editor_allrand_button', M - 266, 10, 132, 36, 'Roll all')
             button('editor_clear_button', M - 126, 10, 114, 36, 'Clear')
@@ -374,7 +408,7 @@ def item_tab(W, S, P, suffix):
         with card('preview_panel', R - P, 56, P, 1168):
             I = P - 24                  # WindowLayout.PreviewWidth
             (lx, half), (rx, _) = row_of(12, I, 2)
-            label('preview_title', 12, 10, I, 32, '4. PREVIEW', NORMALSC, GOLD, outline=True)
+            title('preview_title', 12, 10, I, 'PREVIEW', 4)
             with frame('preview_header', 12, 48, I, 84, 'argb( 255, 58, 26, 10 )', 'rgb( 168, 87, 47 )'):
                 label('preview_name', 0, 6, I, 40, '', LARGESC, UNIQUE, 'MiddleCentre', outline=True)
                 label('preview_base', 0, 46, I, 32, '', NORMAL, UNIQUE, 'MiddleCentre')
@@ -414,8 +448,10 @@ def list_row(name, font):
     with block('Frame', 'row_root', 0, 0, 400, ROW, 'propagate_properties = false;'):
         with block('BasicButton', 'row_button', 0, 0, 400, ROW, 'mouse_enabled = true;', 'background_colour = argb( 0, 0, 0, 0 );'):
             frame('row_stripe', 0, 0, 400, ROW, 'argb( 255, 20, 11, 11 )', hidden=True, mouse='false').leaf()
-            frame('row_highlight', 0, 1, 400, ROW - 2, SELECTED, ACCENT_BRIGHT, hidden=True, mouse='false').leaf()
+            with frame('row_highlight', 0, 1, 400, ROW - 2, SELECTED, ACCENT_BRIGHT, hidden=True, mouse='false'):
+                frame('row_bar', 0, 0, 4, ROW - 2, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
             label('row_label', 8, 0, 390, ROW, '', font, TEXT, passive=True)
+            label('row_note', 250, 0, 140, ROW, '', font, FAINT, 'MiddleRight', passive=True)  # ScrollingList.NoteWidth
     save(name, "one row of a ScrollingList, loaded once per row into the row's own frame (a Label made in code has no font\n"
          "// and draws nothing). row_button takes the click; it is not the root, which is merged into the window, so code could not find it.")
 

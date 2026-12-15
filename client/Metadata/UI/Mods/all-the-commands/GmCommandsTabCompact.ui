@@ -3146,6 +3146,50 @@ begin Frame
 			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
+
+		begin Frame
+			id = result_bar_ok;
+			location = 24, 888;
+			size = 622, 40;
+			visible = false;
+			mouse_enabled = false;
+			background_colour = argb( 255, 18, 48, 21 );
+			pixel_border_colour = rgb( 63, 138, 58 );
+
+			begin Label
+				id = result_bar_ok_label;
+				location = 12, 0;
+				size = 598, 40;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 182, 245, 168 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin Frame
+			id = result_bar_err;
+			location = 24, 888;
+			size = 622, 40;
+			visible = false;
+			mouse_enabled = false;
+			background_colour = argb( 255, 46, 15, 13 );
+			pixel_border_colour = rgb( 138, 58, 42 );
+
+			begin Label
+				id = result_bar_err_label;
+				location = 12, 0;
+				size = 598, 40;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 179, 163 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
 	end
 
 	begin Frame

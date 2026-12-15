@@ -301,16 +301,83 @@ begin Frame
 		background_colour = argb( 255, 13, 8, 8 );
 		pixel_border_colour = rgb( 90, 32, 35 );
 
+		begin Frame
+			id = source_title_badge;
+			location = 12, 12;
+			size = 28, 28;
+			mouse_enabled = false;
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
+
+			begin Label
+				id = source_title_badge_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 255, 255 );
+				mouse_enabled = false;
+				text = "1";
+			end
+		end
+
+		begin Frame
+			id = source_title_badge_done;
+			location = 12, 12;
+			size = 28, 28;
+			visible = false;
+			mouse_enabled = false;
+			background_colour = argb( 255, 18, 48, 21 );
+			pixel_border_colour = rgb( 63, 138, 58 );
+
+			begin Label
+				id = source_title_badge_done_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 182, 245, 168 );
+				mouse_enabled = false;
+				text = "1";
+			end
+		end
+
 		begin Label
 			id = source_title;
-			location = 12, 10;
-			size = 416, 32;
+			location = 48, 10;
+			size = 336, 32;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
 			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
-			text = "1. CHOOSE A UNIQUE";
+			text = "CHOOSE A UNIQUE";
+		end
+
+		begin Frame
+			id = source_title_rule;
+			location = 12, 44;
+			size = 416, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = source_title_ornament_line;
+			location = 388, 26;
+			size = 28, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = source_title_ornament;
+			location = 418, 22;
+			size = 9, 9;
+			mouse_enabled = false;
+			background_colour = argb( 255, 255, 90, 69 );
 		end
 
 		begin Frame
@@ -789,22 +856,89 @@ begin Frame
 		background_colour = argb( 255, 13, 8, 8 );
 		pixel_border_colour = rgb( 90, 32, 35 );
 
+		begin Frame
+			id = browser_title_badge;
+			location = 12, 12;
+			size = 28, 28;
+			mouse_enabled = false;
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
+
+			begin Label
+				id = browser_title_badge_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 255, 255 );
+				mouse_enabled = false;
+				text = "2";
+			end
+		end
+
+		begin Frame
+			id = browser_title_badge_done;
+			location = 12, 12;
+			size = 28, 28;
+			visible = false;
+			mouse_enabled = false;
+			background_colour = argb( 255, 18, 48, 21 );
+			pixel_border_colour = rgb( 63, 138, 58 );
+
+			begin Label
+				id = browser_title_badge_done_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 182, 245, 168 );
+				mouse_enabled = false;
+				text = "2";
+			end
+		end
+
 		begin Label
 			id = browser_title;
-			location = 12, 10;
-			size = 330, 32;
+			location = 48, 10;
+			size = 716, 32;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
 			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
-			text = "2. ADD MODIFIERS";
+			text = "ADD MODIFIERS";
+		end
+
+		begin Frame
+			id = browser_title_rule;
+			location = 12, 44;
+			size = 796, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = browser_title_ornament_line;
+			location = 768, 26;
+			size = 28, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = browser_title_ornament;
+			location = 798, 22;
+			size = 9, 9;
+			mouse_enabled = false;
+			background_colour = argb( 255, 255, 90, 69 );
 		end
 
 		begin Label
 			id = browser_hint;
-			location = 350, 10;
-			size = 458, 32;
+			location = 400, 10;
+			size = 360, 32;
 			auto_size = false;
 			text_align = MiddleRight;
 			font = Fonts.SmallNormal;
@@ -1174,16 +1308,83 @@ begin Frame
 		background_colour = argb( 255, 13, 8, 8 );
 		pixel_border_colour = rgb( 90, 32, 35 );
 
+		begin Frame
+			id = editor_title_badge;
+			location = 12, 14;
+			size = 28, 28;
+			mouse_enabled = false;
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
+
+			begin Label
+				id = editor_title_badge_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 255, 255 );
+				mouse_enabled = false;
+				text = "3";
+			end
+		end
+
+		begin Frame
+			id = editor_title_badge_done;
+			location = 12, 14;
+			size = 28, 28;
+			visible = false;
+			mouse_enabled = false;
+			background_colour = argb( 255, 18, 48, 21 );
+			pixel_border_colour = rgb( 63, 138, 58 );
+
+			begin Label
+				id = editor_title_badge_done_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 182, 245, 168 );
+				mouse_enabled = false;
+				text = "3";
+			end
+		end
+
 		begin Label
 			id = editor_title;
-			location = 12, 10;
-			size = 330, 36;
+			location = 48, 10;
+			size = 250, 36;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
 			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
-			text = "3. EDIT MODIFIERS";
+			text = "EDIT MODIFIERS";
+		end
+
+		begin Frame
+			id = editor_title_rule;
+			location = 12, 48;
+			size = 330, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = editor_title_ornament_line;
+			location = 302, 28;
+			size = 28, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = editor_title_ornament;
+			location = 332, 24;
+			size = 9, 9;
+			mouse_enabled = false;
+			background_colour = argb( 255, 255, 90, 69 );
 		end
 
 		begin BasicButton
@@ -1471,16 +1672,83 @@ begin Frame
 		background_colour = argb( 255, 13, 8, 8 );
 		pixel_border_colour = rgb( 90, 32, 35 );
 
+		begin Frame
+			id = preview_title_badge;
+			location = 12, 12;
+			size = 28, 28;
+			mouse_enabled = false;
+			background_colour = argb( 255, 179, 35, 29 );
+			pixel_border_colour = rgb( 255, 90, 69 );
+
+			begin Label
+				id = preview_title_badge_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 255, 255 );
+				mouse_enabled = false;
+				text = "4";
+			end
+		end
+
+		begin Frame
+			id = preview_title_badge_done;
+			location = 12, 12;
+			size = 28, 28;
+			visible = false;
+			mouse_enabled = false;
+			background_colour = argb( 255, 18, 48, 21 );
+			pixel_border_colour = rgb( 63, 138, 58 );
+
+			begin Label
+				id = preview_title_badge_done_label;
+				location = 0, 0;
+				size = 28, 28;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 182, 245, 168 );
+				mouse_enabled = false;
+				text = "4";
+			end
+		end
+
 		begin Label
 			id = preview_title;
-			location = 12, 10;
-			size = 582, 32;
+			location = 48, 10;
+			size = 502, 32;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
 			foreground_colour = rgb( 255, 122, 92 );
 			outline_colour = rgb( 0, 0, 0 );
-			text = "4. PREVIEW";
+			text = "PREVIEW";
+		end
+
+		begin Frame
+			id = preview_title_rule;
+			location = 12, 44;
+			size = 582, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = preview_title_ornament_line;
+			location = 554, 26;
+			size = 28, 1;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = preview_title_ornament;
+			location = 584, 22;
+			size = 9, 9;
+			mouse_enabled = false;
+			background_colour = argb( 255, 255, 90, 69 );
 		end
 
 		begin Frame

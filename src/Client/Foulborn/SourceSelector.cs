@@ -90,7 +90,7 @@ public sealed class SourceSelector : IDisposable
         _mode = mode;
         _selectedKey = null;
         _classPicker.Close();
-        UiBits.Set(_title, mode == FoulbornMode.Unique ? "1. CHOOSE A UNIQUE" : "1. CHOOSE A BASE", WindowLayout.Current.SourceWidth, TextFit.SmallCaps, Theme.Gold);
+        UiBits.Set(_title, mode == FoulbornMode.Unique ? "CHOOSE A UNIQUE" : "CHOOSE A BASE", WindowLayout.Current.SourceWidth - StepBadge.TitleRoom, TextFit.SmallCaps, Theme.Heading);
         ShowToggle();
         FillClasses();
         Reload(0);

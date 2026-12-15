@@ -10,8 +10,10 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// <param name="Selectable">Clicking a row that is not does nothing.</param>
 /// <param name="Tooltip">Shown while the row is hovered; null for none.</param>
 /// <param name="Header">Never shaded or highlighted, also when it can be clicked.</param>
+/// <param name="Note">A short tag at the row's right end (on an entry's first line), e.g. "Prefix" or "/item".</param>
+/// <param name="NoteColour">The note's colour; the faint text colour when null.</param>
 public sealed record ListRow(string Text, string Colour, bool Selectable = true, Func<TooltipContent?>? Tooltip = null,
-    bool Header = false);
+    bool Header = false, string? Note = null, string? NoteColour = null);
 
 /// <summary>
 /// A selectable, scrollable list of text rows. The rows sit straight in a native <c>ScrollableFrame</c>, one every
@@ -38,6 +40,9 @@ public sealed class ScrollingList : IDisposable
 
     /// <summary>Indent of the lines after an entry's first, when wrapping.</summary>
     private const string Continuation = "   ";
+
+    /// <summary>The width of a row's note (gen_ui.py: list_row's row_note).</summary>
+    private const float NoteWidth = 140f;
 
     private readonly IClientContext _context;
     private readonly IScrollableFrame _scroll;
@@ -212,10 +217,26 @@ public sealed class ScrollingList : IDisposable
             stripe?.SetSize(_rowWidth, Theme.RowHeight);
             if (stripe is not null && row.Selectable && !row.Header && index % 2 == 1) stripe.Visible = true;
             if (highlight is not null && index == _selected) highlight.Visible = true; // selected before this row was made
+            bool firstLine = i == 0 || _lines[i - 1].Entry != index;
+            ILabel? note = window.Find<ILabel>("row_note");
+            float textWidth = labelWidth;
+            if (note is not null)
+            {
+                bool hasNote = firstLine && row.Note is { Length: > 0 };
+                note.Visible = hasNote;
+                if (hasNote)
+                {
+                    note.SetPosition(_rowWidth - NoteWidth - 8f, 0f);
+                    note.SetSize(NoteWidth, Theme.RowHeight);
+                    note.Text = TextFit.Fit(row.Note!, NoteWidth, _charWidth);
+                    note.ForegroundColor = row.NoteColour ?? Theme.TextFaint;
+                    textWidth = labelWidth - NoteWidth - 8f;
+                }
+            }
             if (window.Find<ILabel>("row_label") is { } label)
             {
-                label.SetSize(labelWidth, Theme.RowHeight);
-                label.Text = TextFit.Fit(text, labelWidth, _charWidth);
+                label.SetSize(textWidth, Theme.RowHeight);
+                label.Text = TextFit.Fit(text, textWidth, _charWidth);
                 label.ForegroundColor = row.Colour;
             }
             if (button is not null)
@@ -233,6 +254,7 @@ public sealed class ScrollingList : IDisposable
             Own(highlight);
             Own(stripe);
             Own(window.Find<ILabel>("row_label"));
+            Own(note);
         }
     }
 
