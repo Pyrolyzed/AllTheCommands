@@ -2,10 +2,29 @@ using LocalExile.Client.Sdk.Engine;
 
 namespace DualMod.AllTheCommands.Client.Ui;
 
+/// <summary>The row a pager's buttons are centred in, inside a panel (tools/gen_ui.py: gm_tab's pagers).</summary>
+public sealed record PagerPlace(float X, float Y, float Width, float Height, float Each, float ParentWidth, float ParentHeight)
+{
+    public const float Gap = 6f;
+
+    /// <summary>The bottom row of one of the GM Commands columns.</summary>
+    public static PagerPlace In(float panel)
+    {
+        float width = panel - 48f;
+        int buttons = PagerView.Buttons + 2;
+        return new PagerPlace(24f, GmCommands.DetailFlow.PanelHeight - 68f, width, 44f,
+            Math.Min(56f, MathF.Floor((width - (buttons - 1) * Gap) / buttons)), panel, GmCommands.DetailFlow.PanelHeight);
+    }
+
+    /// <summary>The left edge of button <paramref name="index"/> of <paramref name="count"/>.</summary>
+    public float Left(int index, int count) =>
+        X + (Width - count * Each - (count - 1) * Gap) / 2f + index * (Each + Gap);
+}
+
 /// <summary>
 /// A numbered pager written by tools/gen_ui.py's <c>pager(prefix, ...)</c>: <c>{prefix}_prev_button</c>,
 /// <c>{prefix}_page_{i}_button</c> (with <c>_label</c> and <c>_highlight</c>) and <c>{prefix}_next_button</c>. Shows a
-/// <see cref="PagerState"/> and raises <see cref="PageChosen"/> with the page a click asks for.
+/// <see cref="PagerState"/>, centred when it has a <see cref="PagerPlace"/> (previous, pages, next), and raises <see cref="PageChosen"/> with the page a click asks for.
 /// </summary>
 public sealed class PagerView
 {
@@ -18,8 +37,11 @@ public sealed class PagerView
 
     public event Action<int>? PageChosen;
 
-    public PagerView(IUiControl layout, string prefix)
+    private readonly PagerPlace? _place;
+
+    public PagerView(IUiControl layout, string prefix, PagerPlace? place = null)
     {
+        _place = place;
         _prev = layout.Find<IButton>($"{prefix}_prev_button");
         _next = layout.Find<IButton>($"{prefix}_next_button");
         if (_prev is not null) _prev.Clicked += () => { if (_state.Page > 1) PageChosen?.Invoke(_state.Page - 1); };
@@ -59,5 +81,14 @@ public sealed class PagerView
         }
         if (_prev is not null) _prev.Visible = state.Pages > 1;
         if (_next is not null) _next.Visible = state.Pages > 1;
+        Place(_prev, 0);
+        for (int i = 0; i < _shown.Count; i++) Place(_slots[i].Button, i + 1);
+        Place(_next, _shown.Count + 1);
+    }
+
+    private void Place(IButton? button, int index)
+    {
+        if (button is null || _place is not { } at) return;
+        UiPlace.At(button, at.Left(index, _shown.Count + 2), at.Y, at.Each, at.Height, at.ParentWidth, at.ParentHeight);
     }
 }

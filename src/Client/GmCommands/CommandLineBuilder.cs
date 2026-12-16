@@ -9,6 +9,21 @@ public static class CommandLineBuilder
     /// or an error message.</summary>
     public static (string? Arguments, string? Error) Build(CommandEntry entry, IReadOnlyList<string> values)
     {
+        var (tokens, error) = Tokens(entry, values);
+        return tokens is null ? (null, error) : (string.Join(' ', tokens.Select(t => t.Text)), null);
+    }
+
+    /// <summary>The whole line in pieces, for colouring it: the command, then each argument; or after the command what
+    /// is wrong with the values.</summary>
+    public static IReadOnlyList<UsagePart> Pieces(CommandEntry entry, IReadOnlyList<string> values)
+    {
+        var (tokens, error) = Tokens(entry, values);
+        var command = new UsagePart("/" + entry.Name, UsagePartKind.Command);
+        return tokens is null ? [command, new UsagePart(error ?? string.Empty, UsagePartKind.Text)] : [command, .. tokens];
+    }
+
+    private static (List<UsagePart>? Tokens, string? Error) Tokens(CommandEntry entry, IReadOnlyList<string> values)
+    {
         ArgumentNullException.ThrowIfNull(entry);
         ArgumentNullException.ThrowIfNull(values);
         if (values.Count != entry.Params.Count)
@@ -20,7 +35,7 @@ public static class CommandLineBuilder
                 return (null, "The parameters do not match the command.");
         }
 
-        var tokens = new List<string>();
+        var tokens = new List<UsagePart>();
         for (int i = 0; i < entry.Params.Count; i++)
         {
             ParamSpec spec = entry.Params[i];
@@ -40,18 +55,18 @@ public static class CommandLineBuilder
             {
                 if (tokens.Count == 0)
                     return (null, $"{spec.Label} needs {entry.Params[Math.Max(0, i - 1)].Label} first.");
-                tokens[^1] += glue + value;
+                tokens[^1] = tokens[^1] with { Text = tokens[^1].Text + glue + value };
             }
             else
             {
-                tokens.Add(value);
+                tokens.Add(new UsagePart(value, spec.Optional ? UsagePartKind.Optional : UsagePartKind.Required));
             }
         }
 
         if (entry.Validate?.Invoke([.. values.Select(Normalize)]) is { } error)
             return (null, error);
 
-        return (string.Join(' ', tokens), null);
+        return (tokens, null);
     }
 
     /// <summary>The full line as typed in chat, for display.</summary>

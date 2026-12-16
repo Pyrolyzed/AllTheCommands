@@ -112,6 +112,12 @@ public sealed class AllTheCommandsServerMod : IDisposable
             return new ValuesResponse(request.RequestId, kind, query, [], 0);
 
         // Best first: exact, then prefix, then contains (value or detail); alphabetical inside each rank.
+        all = request.Filter switch
+        {
+            AllTheCommandsProtocol.UniqueValues => all.Where(v => v.Unique),
+            AllTheCommandsProtocol.BaseValues => all.Where(v => !v.Unique),
+            _ => all,
+        };
         var ranked = all
             .Select(v => (Value: v, Rank: Rank(v, query)))
             .Where(x => x.Rank >= 0)

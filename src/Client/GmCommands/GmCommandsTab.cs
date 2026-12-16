@@ -14,7 +14,7 @@ public sealed class GmCommandsTab : ITabPage
 {
     private const string AllCategories = "All categories";
     private const float SearchDelay = 0.15f;
-    private const float CategoryPopupWidth = 380f;
+    private const float CategoryPopupWidth = 424f;
 
     private readonly IClientContext _context;
     private readonly CommandClient _client;
@@ -27,9 +27,10 @@ public sealed class GmCommandsTab : ITabPage
     private ScrollingList? _categoryList;
     private int _categoryIndex;
     private ILabel? _count;
+    private ILabel? _searchPlaceholder;
     private PagedList? _list;
-    /// <summary>The command list's rows on a page (gen_ui.py: list_host is 29 rows).</summary>
-    private const int ListRows = 29;
+    /// <summary>The command list's rows on a page (gen_ui.py: list_host).</summary>
+    public const int ListRows = 19;
     private CommandDetailView? _detail;
 
     private IReadOnlyList<CommandEntry> _entries = [];
@@ -37,8 +38,8 @@ public sealed class GmCommandsTab : ITabPage
     private IReadOnlyList<CommandInfo>? _shownCommands;
     /// <summary>What each row of the list is; empty while it shows a message.</summary>
     private List<CommandRow> _rows = [];
-    /// <summary>The open categories (none at first), kept while the game runs: closing the window frees this tab.</summary>
-    private static readonly HashSet<string> OpenCategories = [];
+    /// <summary>The categories the player closed, kept while the game runs: closing the window frees this tab.</summary>
+    private static readonly HashSet<string> ClosedCategories = [];
     /// <summary>A header was clicked; the list is rebuilt on the next frame, as that destroys the clicked row.</summary>
     private bool _toggled;
     private List<string> _categories = [AllCategories];
@@ -118,6 +119,8 @@ public sealed class GmCommandsTab : ITabPage
             clear.Clicked += ClearSearch;
 
         _count = _layout.Find<ILabel>("result_count_label");
+        _searchPlaceholder = _layout.Find<ILabel>("search_placeholder");
+        ShowPlaceholder();
 
         // A native ComboBox drops down only a few rows and scrolls the rest, so the category picker is a button that
         // opens a panel listing every category at once.
@@ -137,8 +140,9 @@ public sealed class GmCommandsTab : ITabPage
         ShowCategories();
 
         IUiControl listHost = _layout.Require<IUiControl>("list_host");
-        _list = new PagedList(new ScrollingList(_context, listHost, "atc_cmd", WindowLayout.Current.CommandList, ListRows * Theme.RowHeight),
-            new PagerView(_layout, "cmd"), ListRows);
+        _list = new PagedList(new ScrollingList(_context, listHost, "atc_cmd", WindowLayout.Current.CommandList, ListRows * Theme.TallRowHeight,
+                scrollbarRoom: ScrollingList.PagedRoom, tall: true),
+            new PagerView(_layout, "cmd", WindowLayout.Current.CommandPager), ListRows);
         _list.RowSelected += OnRowSelected;
 
         _detail = new CommandDetailView(_context, _client, _main, _layout);
@@ -185,6 +189,7 @@ public sealed class GmCommandsTab : ITabPage
             {
                 _searchSeen = now;
                 _searchDelay = SearchDelay;
+                ShowPlaceholder();
             }
         }
         if (_searchDelay >= 0f)
@@ -251,7 +256,7 @@ public sealed class GmCommandsTab : ITabPage
         // A search opens every category it found something in, so its headers have nothing to open or close.
         bool searching = query.Length > 0;
         _rows = grouped
-            ? CommandRows.Grouped(visible, OpenCategories, openAll: searching)
+            ? CommandRows.Grouped(visible, ClosedCategories, openAll: searching)
             : [.. visible.Select(e => new CommandRow(e.Category, e))];
 
         var rows = new List<ListRow>();
@@ -260,14 +265,13 @@ public sealed class GmCommandsTab : ITabPage
         {
             if (row.Entry is not { } entry)
             {
-                string sign = searching ? string.Empty : row.Open ? "-  " : "+  ";
-                rows.Add(new ListRow($"{sign}{row.Category.ToUpperInvariant()}  ({row.CommandCount})", Theme.Heading,
-                    Selectable: !searching, Header: true));
+                rows.Add(new ListRow(row.Category, Theme.Heading, Selectable: !searching, Header: true,
+                    Note: row.Open ? null : $"{row.CommandCount} hidden"));
                 continue;
             }
             if (entry.Name == _selected?.Name)
                 selectRow = rows.Count;
-            rows.Add(new ListRow((grouped ? "      " : string.Empty) + entry.Title, entry.Destructive ? Theme.Warning : Theme.Text,
+            rows.Add(new ListRow(entry.Title, entry.Destructive ? Theme.Warning : Theme.Text,
                 Tooltip: () => Tooltip(entry), Note: "/" + entry.Name));
         }
 
@@ -303,7 +307,7 @@ public sealed class GmCommandsTab : ITabPage
         if (_rows[index].Entry is not { } entry)
         {
             string category = _rows[index].Category;
-            if (!OpenCategories.Remove(category)) OpenCategories.Add(category);
+            if (!ClosedCategories.Remove(category)) ClosedCategories.Add(category);
             _toggled = true;
             CloseCategories();
             return;
@@ -346,10 +350,17 @@ public sealed class GmCommandsTab : ITabPage
         Refilter();
     }
 
+    /// <summary>gen_ui.py: search_box is 506 wide.</summary>
+    private void ShowPlaceholder()
+    {
+        if (_searchPlaceholder is not null) _searchPlaceholder.Visible = TextFit.LeavesHint(_searchSeen, _searchPlaceholder.Text, 506f);
+    }
+
     private void ClearSearch()
     {
         if (_search is not null) TextBoxText.Write(_search, string.Empty);
         _searchSeen = string.Empty;
+        ShowPlaceholder();
         if (_categoryIndex != 0)
         {
             _categoryIndex = 0;

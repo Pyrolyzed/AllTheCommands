@@ -31,7 +31,7 @@ begin Frame
 			location = 60, 2;
 			size = 120, 40;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 
 			begin BasicButton
 				id = free_switch_0_button;
@@ -119,7 +119,7 @@ begin Frame
 			id = preset_host;
 			location = 290, 4;
 			size = 310, 36;
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin Frame
@@ -128,7 +128,7 @@ begin Frame
 			size = 260, 40;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
@@ -139,7 +139,7 @@ begin Frame
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
@@ -463,7 +463,7 @@ begin Frame
 			location = 12, 50;
 			size = 416, 40;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 
 			begin BasicButton
 				id = mode_switch_0_button;
@@ -534,7 +534,7 @@ begin Frame
 			size = 298, 40;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
@@ -545,7 +545,7 @@ begin Frame
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
@@ -586,7 +586,7 @@ begin Frame
 			size = 416, 40;
 			mouse_enabled = true;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 
 			begin Label
 				id = source_class_value;
@@ -1126,21 +1126,21 @@ begin Frame
 			id = pool_host;
 			location = 12, 50;
 			size = 394, 36;
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin Frame
 			id = side_host;
 			location = 414, 50;
 			size = 394, 36;
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin Frame
 			id = tag_host;
 			location = 12, 94;
 			size = 394, 36;
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin Frame
@@ -1149,7 +1149,7 @@ begin Frame
 			size = 394, 36;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
@@ -1160,7 +1160,7 @@ begin Frame
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
@@ -2052,7 +2052,7 @@ begin Frame
 			size = 324, 46;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
@@ -2063,7 +2063,7 @@ begin Frame
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
@@ -2494,7 +2494,7 @@ begin Frame
 			size = 382, 40;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
@@ -2505,7 +2505,7 @@ begin Frame
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
@@ -2591,10 +2591,18 @@ begin Frame
 			background_colour = argb( 255, 18, 48, 21 );
 			pixel_border_colour = rgb( 63, 138, 58 );
 
+			begin Frame
+				id = generate_result_ok_sign;
+				location = 14, 7;
+				size = 24, 24;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/Tick", stretch;
+				mouse_enabled = false;
+			end
+
 			begin Label
 				id = generate_result_ok_label;
-				location = 12, 0;
-				size = 558, 38;
+				location = 48, 0;
+				size = 522, 38;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2613,10 +2621,18 @@ begin Frame
 			background_colour = argb( 255, 46, 15, 13 );
 			pixel_border_colour = rgb( 138, 58, 42 );
 
+			begin Frame
+				id = generate_result_err_sign;
+				location = 14, 7;
+				size = 24, 24;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/Cross", stretch;
+				mouse_enabled = false;
+			end
+
 			begin Label
 				id = generate_result_err_label;
-				location = 12, 0;
-				size = 558, 38;
+				location = 48, 0;
+				size = 522, 38;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2643,7 +2659,7 @@ begin Frame
 			size = 80, 40;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
@@ -2654,7 +2670,7 @@ begin Frame
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
@@ -2675,7 +2691,7 @@ begin Frame
 			size = 70, 40;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
@@ -2686,7 +2702,7 @@ begin Frame
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
@@ -2725,7 +2741,7 @@ begin Frame
 			id = rarity_host;
 			location = 12, 935;
 			size = 287, 36;
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin Button

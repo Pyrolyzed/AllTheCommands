@@ -3,7 +3,7 @@
   "name": "All The Commands",
   "description": "An in-game window that runs the chat commands (GM Commands, the server's own and other mods') from organised, searchable panels, and an Item Creator for Foulborn uniques and base items.",
   "author": "epitqvistor",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "compatibleClientVersions": [
     "0.7.3-beta"
   ],
@@ -31,6 +31,7 @@
       "Metadata/UI/Mods/all-the-commands/FoulbornTabCompact.ui",
       "Metadata/UI/Mods/all-the-commands/ListRow.ui",
       "Metadata/UI/Mods/all-the-commands/ListRowSmall.ui",
+      "Metadata/UI/Mods/all-the-commands/ListRowTall.ui",
       "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
       "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds.header"
     ],
@@ -54,17 +55,17 @@
       {
         "name": "Art/2DArt/UIImages/Mods/all-the-commands/Arrow",
         "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
-        "x1": 244,
+        "x1": 308,
         "y1": 404,
-        "x2": 263,
+        "x2": 327,
         "y2": 423
       },
       {
         "name": "Art/2DArt/UIImages/Mods/all-the-commands/BorderBottom",
         "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
-        "x1": 344,
+        "x1": 408,
         "y1": 404,
-        "x2": 407,
+        "x2": 471,
         "y2": 415
       },
       {
@@ -102,9 +103,9 @@
       {
         "name": "Art/2DArt/UIImages/Mods/all-the-commands/BorderTop",
         "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
-        "x1": 272,
+        "x1": 336,
         "y1": 404,
-        "x2": 335,
+        "x2": 399,
         "y2": 415
       },
       {
@@ -126,9 +127,9 @@
       {
         "name": "Art/2DArt/UIImages/Mods/all-the-commands/ButtonGem",
         "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
-        "x1": 216,
+        "x1": 280,
         "y1": 404,
-        "x2": 235,
+        "x2": 299,
         "y2": 423
       },
       {
@@ -180,11 +181,19 @@
         "y2": 443
       },
       {
+        "name": "Art/2DArt/UIImages/Mods/all-the-commands/Cross",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
+        "x1": 220,
+        "y1": 404,
+        "x2": 243,
+        "y2": 427
+      },
+      {
         "name": "Art/2DArt/UIImages/Mods/all-the-commands/Ornament",
         "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
-        "x1": 188,
+        "x1": 252,
         "y1": 404,
-        "x2": 207,
+        "x2": 271,
         "y2": 423
       },
       {
@@ -242,6 +251,14 @@
         "y1": 452,
         "x2": 131,
         "y2": 455
+      },
+      {
+        "name": "Art/2DArt/UIImages/Mods/all-the-commands/Tick",
+        "texture": "Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds",
+        "x1": 188,
+        "y1": 404,
+        "x2": 211,
+        "y2": 427
       },
       {
         "name": "Art/2DArt/UIImages/Mods/all-the-commands/Window",

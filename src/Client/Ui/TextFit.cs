@@ -12,6 +12,21 @@ public static class TextFit
     public const float Normal = 15f;
     public const float Small = 12.5f;
     public const float SmallCaps = 14f;
+    /// <summary>Fonts.NormalSC.</summary>
+    public const float NormalCaps = 17f;
+
+    /// <summary>About how wide a text is, for putting something right after it: narrow letters count three quarters.</summary>
+    public static float Width(string text, float charWidth) =>
+        text.Sum(c => "fijlrtI1.,:;'|!/[]()- ".Contains(c) ? 0.75f : 1f) * charWidth;
+
+    /// <summary>The text whole when it fits by <see cref="Width"/>, otherwise cut like <see cref="Fit"/>.</summary>
+    public static string FitLine(string text, float width, float charWidth) =>
+        Width(text, charWidth) <= width ? text : Fit(text, width, charWidth);
+
+    /// <summary>Whether a text box still has room for the hint <paramref name="hint"/> at its right end
+    /// (gen_ui.py: placeholder).</summary>
+    public static bool LeavesHint(string text, string hint, float boxWidth) =>
+        text.Length * Normal + hint.Length * SmallCaps + 40f <= boxWidth;
 
     /// <summary>How many characters fit in <paramref name="width"/> units.</summary>
     public static int Chars(float width, float charWidth) => Math.Max(4, (int)(width / charWidth));

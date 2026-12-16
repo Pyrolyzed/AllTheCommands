@@ -13,44 +13,58 @@ begin Frame
 	begin Frame
 		id = toolbar;
 		location = 0, 0;
-		size = 1890, 68;
+		size = 1890, 88;
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
+		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = search_caption;
-			location = 2, 0;
-			size = 400, 24;
+			location = 18, 20;
+			size = 84, 48;
 			auto_size = false;
 			text_align = MiddleLeft;
-			font = Fonts.SmallNormalSC;
+			font = Fonts.NormalSC;
 			foreground_colour = rgb( 224, 207, 198 );
-			text = "Search commands";
+			text = "Search";
 		end
 
 		begin Frame
 			id = search_box_edge;
-			location = 0, 26;
-			size = 460, 40;
+			location = 108, 20;
+			size = 506, 48;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
 			id = search_box;
-			location = 0, 26;
-			size = 460, 40;
+			location = 108, 20;
+			size = 506, 48;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
+		end
+
+		begin Label
+			id = search_placeholder;
+			location = 394, 20;
+			size = 206, 48;
+			auto_size = false;
+			text_align = MiddleRight;
+			font = Fonts.SmallNormalSC;
+			foreground_colour = rgb( 196, 174, 164 );
+			mouse_enabled = false;
+			text = "name or /command";
 		end
 
 		begin Button
 			id = clear_search_button;
-			location = 470, 26;
-			size = 110, 40;
+			location = 624, 20;
+			size = 120, 48;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
 			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
@@ -60,7 +74,7 @@ begin Frame
 			begin Frame
 				id = clear_search_button_edge;
 				location = 0, 0;
-				size = 110, 40;
+				size = 120, 48;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -68,7 +82,7 @@ begin Frame
 			begin Label
 				id = clear_search_label;
 				location = 0, 0;
-				size = 110, 40;
+				size = 120, 48;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
@@ -80,35 +94,35 @@ begin Frame
 
 		begin Frame
 			id = toolbar_rule;
-			location = 591, 26;
-			size = 1, 40;
+			location = 762, 18;
+			size = 1, 52;
 			mouse_enabled = false;
 			background_colour = argb( 255, 90, 32, 35 );
 		end
 
 		begin Label
 			id = category_caption;
-			location = 602, 0;
-			size = 380, 24;
+			location = 780, 20;
+			size = 110, 48;
 			auto_size = false;
 			text_align = MiddleLeft;
-			font = Fonts.SmallNormalSC;
+			font = Fonts.NormalSC;
 			foreground_colour = rgb( 224, 207, 198 );
 			text = "Category";
 		end
 
 		begin BasicButton
 			id = category_button;
-			location = 600, 26;
-			size = 380, 40;
+			location = 896, 20;
+			size = 424, 48;
 			mouse_enabled = true;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 
 			begin Label
 				id = category_value;
 				location = 10, 0;
-				size = 336, 40;
+				size = 380, 48;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.Normal;
@@ -119,7 +133,7 @@ begin Frame
 
 			begin Frame
 				id = category_arrow;
-				location = 350, 10;
+				location = 394, 14;
 				size = 20, 20;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/Arrow", stretch;
 				mouse_enabled = false;
@@ -128,11 +142,11 @@ begin Frame
 
 		begin Label
 			id = result_count_label;
-			location = 1290, 26;
-			size = 600, 40;
+			location = 1372, 20;
+			size = 500, 48;
 			auto_size = false;
 			text_align = MiddleRight;
-			font = Fonts.SmallNormal;
+			font = Fonts.NormalSC;
 			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
@@ -140,21 +154,49 @@ begin Frame
 
 	begin Frame
 		id = list_panel;
-		location = 0, 80;
-		size = 560, 1144;
-		background_colour = argb( 255, 7, 5, 5 );
+		location = 0, 106;
+		size = 480, 1118;
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
+
+		begin Label
+			id = list_title;
+			location = 24, 24;
+			size = 432, 34;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.NormalSC;
+			foreground_colour = rgb( 255, 122, 92 );
+			outline_colour = rgb( 0, 0, 0 );
+			text = "Commands";
+		end
+
+		begin Frame
+			id = list_title_rule;
+			location = 24, 62;
+			size = 432, 2;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = list_ornament;
+			location = 436, 31;
+			size = 20, 20;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
+			mouse_enabled = false;
+		end
 
 		begin Frame
 			id = list_host;
-			location = 8, 14;
-			size = 544, 1044;
+			location = 24, 76;
+			size = 440, 950;
 		end
 
 		begin Button
 			id = cmd_prev_button;
-			location = 8, 1088;
-			size = 48, 40;
+			location = 24, 1050;
+			size = 42, 44;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
 			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
@@ -164,7 +206,7 @@ begin Frame
 			begin Frame
 				id = cmd_prev_button_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -172,7 +214,7 @@ begin Frame
 			begin Label
 				id = cmd_prev_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
@@ -184,8 +226,8 @@ begin Frame
 
 		begin Button
 			id = cmd_page_0_button;
-			location = 116, 1088;
-			size = 48, 40;
+			location = 120, 1050;
+			size = 42, 44;
 			visible = false;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -196,7 +238,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_0_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -204,7 +246,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_0_highlight;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				visible = false;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
@@ -214,7 +256,7 @@ begin Frame
 			begin Label
 				id = cmd_page_0_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormal;
@@ -226,8 +268,8 @@ begin Frame
 
 		begin Button
 			id = cmd_page_1_button;
-			location = 170, 1088;
-			size = 48, 40;
+			location = 168, 1050;
+			size = 42, 44;
 			visible = false;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -238,7 +280,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_1_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -246,7 +288,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_1_highlight;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				visible = false;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
@@ -256,7 +298,7 @@ begin Frame
 			begin Label
 				id = cmd_page_1_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormal;
@@ -268,8 +310,8 @@ begin Frame
 
 		begin Button
 			id = cmd_page_2_button;
-			location = 224, 1088;
-			size = 48, 40;
+			location = 216, 1050;
+			size = 42, 44;
 			visible = false;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -280,7 +322,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_2_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -288,7 +330,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_2_highlight;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				visible = false;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
@@ -298,7 +340,7 @@ begin Frame
 			begin Label
 				id = cmd_page_2_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormal;
@@ -310,8 +352,8 @@ begin Frame
 
 		begin Button
 			id = cmd_page_3_button;
-			location = 278, 1088;
-			size = 48, 40;
+			location = 264, 1050;
+			size = 42, 44;
 			visible = false;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -322,7 +364,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_3_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -330,7 +372,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_3_highlight;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				visible = false;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
@@ -340,7 +382,7 @@ begin Frame
 			begin Label
 				id = cmd_page_3_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormal;
@@ -352,8 +394,8 @@ begin Frame
 
 		begin Button
 			id = cmd_page_4_button;
-			location = 332, 1088;
-			size = 48, 40;
+			location = 312, 1050;
+			size = 42, 44;
 			visible = false;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -364,7 +406,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_4_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -372,7 +414,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_4_highlight;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				visible = false;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
@@ -382,7 +424,7 @@ begin Frame
 			begin Label
 				id = cmd_page_4_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormal;
@@ -394,8 +436,8 @@ begin Frame
 
 		begin Button
 			id = cmd_page_5_button;
-			location = 386, 1088;
-			size = 48, 40;
+			location = 360, 1050;
+			size = 42, 44;
 			visible = false;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -406,7 +448,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_5_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -414,7 +456,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_5_highlight;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				visible = false;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
@@ -424,7 +466,7 @@ begin Frame
 			begin Label
 				id = cmd_page_5_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormal;
@@ -436,8 +478,8 @@ begin Frame
 
 		begin Button
 			id = cmd_page_6_button;
-			location = 440, 1088;
-			size = 48, 40;
+			location = 408, 1050;
+			size = 42, 44;
 			visible = false;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -448,7 +490,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_6_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -456,7 +498,7 @@ begin Frame
 			begin Frame
 				id = cmd_page_6_highlight;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				visible = false;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
@@ -466,7 +508,7 @@ begin Frame
 			begin Label
 				id = cmd_page_6_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormal;
@@ -478,8 +520,8 @@ begin Frame
 
 		begin Button
 			id = cmd_next_button;
-			location = 62, 1088;
-			size = 48, 40;
+			location = 72, 1050;
+			size = 42, 44;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
 			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
@@ -489,7 +531,7 @@ begin Frame
 			begin Frame
 				id = cmd_next_button_edge;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 90, 32, 35 );
 			end
@@ -497,7 +539,7 @@ begin Frame
 			begin Label
 				id = cmd_next_label;
 				location = 0, 0;
-				size = 48, 40;
+				size = 42, 44;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
@@ -510,17 +552,26 @@ begin Frame
 
 	begin Frame
 		id = detail_panel;
-		location = 574, 80;
-		size = 822, 1144;
+		location = 498, 106;
+		size = 874, 1118;
 		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
 
+		begin Frame
+			id = category_chip;
+			location = 24, 24;
+			size = 200, 30;
+			visible = false;
+			mouse_enabled = false;
+			pixel_border_colour = rgb( 156, 45, 45 );
+		end
+
 		begin Label
 			id = detail_category;
-			location = 24, 16;
-			size = 774, 26;
+			location = 24, 24;
+			size = 200, 30;
 			auto_size = false;
-			text_align = MiddleLeft;
+			text_align = MiddleCentre;
 			font = Fonts.SmallNormalSC;
 			foreground_colour = rgb( 255, 122, 92 );
 			text = "";
@@ -528,8 +579,8 @@ begin Frame
 
 		begin Label
 			id = detail_title;
-			location = 24, 44;
-			size = 774, 44;
+			location = 24, 62;
+			size = 826, 50;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.LargeSC;
@@ -538,165 +589,153 @@ begin Frame
 			text = "Choose a command";
 		end
 
-		begin Label
-			id = detail_usage;
-			location = 24, 92;
-			size = 774, 28;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 224, 207, 198 );
-			text = "";
-		end
-
 		begin Frame
 			id = usage_well;
-			location = 24, 92;
-			size = 774, 32;
+			location = 24, 120;
+			size = 826, 56;
 			background_colour = argb( 255, 7, 5, 5 );
 			pixel_border_colour = rgb( 90, 32, 35 );
 
 			begin Label
 				id = usage_part_0;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_1;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_2;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_3;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_4;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_5;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_6;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_7;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_8;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_9;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_10;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
 
 			begin Label
 				id = usage_part_11;
-				location = 10, 0;
-				size = 40, 32;
+				location = 16, 0;
+				size = 40, 56;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "";
 			end
@@ -704,41 +743,41 @@ begin Frame
 
 		begin Label
 			id = desc_line_0;
-			location = 24, 134;
-			size = 774, 28;
+			location = 24, 190;
+			size = 826, 32;
 			auto_size = false;
 			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
+			font = Fonts.Normal;
 			foreground_colour = rgb( 255, 246, 238 );
 			text = "";
 		end
 
 		begin Label
 			id = desc_line_1;
-			location = 24, 162;
-			size = 774, 28;
+			location = 24, 222;
+			size = 826, 32;
 			auto_size = false;
 			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
+			font = Fonts.Normal;
 			foreground_colour = rgb( 255, 246, 238 );
 			text = "";
 		end
 
 		begin Label
 			id = desc_line_2;
-			location = 24, 190;
-			size = 774, 28;
+			location = 24, 254;
+			size = 826, 32;
 			auto_size = false;
 			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
+			font = Fonts.Normal;
 			foreground_colour = rgb( 255, 246, 238 );
 			text = "";
 		end
 
 		begin Label
 			id = params_caption;
-			location = 24, 228;
-			size = 730, 32;
+			location = 24, 234;
+			size = 826, 34;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
@@ -749,100 +788,104 @@ begin Frame
 
 		begin Frame
 			id = params_caption_rule;
-			location = 24, 261;
-			size = 774, 3;
-			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
+			location = 24, 272;
+			size = 826, 2;
 			mouse_enabled = false;
-		end
-
-		begin Frame
-			id = params_caption_ornament;
-			location = 778, 234;
-			size = 20, 20;
-			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
-			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
 		end
 
 		begin Frame
 			id = param_row_0;
-			location = 24, 278;
-			size = 774, 50;
-
-			begin Label
-				id = param_required_0;
-				location = 0, 0;
-				size = 16, 26;
-				visible = false;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 90, 69 );
-				text = "*";
-			end
+			location = 24, 290;
+			size = 826, 64;
 
 			begin Label
 				id = param_label_0;
-				location = 16, 0;
-				size = 236, 26;
+				location = 0, 2;
+				size = 250, 32;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormalSC;
+				font = Fonts.NormalSC;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "Parameter";
 			end
 
 			begin Label
-				id = param_hint_0;
-				location = 16, 25;
-				size = 236, 24;
+				id = param_required_0;
+				location = 0, 2;
+				size = 20, 32;
+				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.NormalSC;
+				foreground_colour = rgb( 255, 90, 69 );
+				text = "*";
+			end
+
+			begin Label
+				id = param_hint_0;
+				location = 0, 34;
+				size = 250, 26;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormalSC;
 				foreground_colour = rgb( 196, 174, 164 );
 				text = "";
 			end
 
 			begin Frame
 				id = param_input_0_edge;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = param_input_0;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
+			end
+
+			begin Label
+				id = param_placeholder_0;
+				location = 512, 8;
+				size = 300, 48;
+				auto_size = false;
+				text_align = MiddleRight;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 196, 174, 164 );
+				mouse_enabled = false;
+				text = "pick from suggestions";
 			end
 
 			begin Frame
 				id = param_choice_host_0;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 10;
+				size = 556, 44;
 				visible = false;
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin Frame
 				id = param_switch_0;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				visible = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 
 				begin BasicButton
 					id = param_switch_0_0_button;
 					location = 0, 0;
-					size = 171, 36;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -850,7 +893,7 @@ begin Frame
 					begin Frame
 						id = param_switch_0_0_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -860,10 +903,10 @@ begin Frame
 					begin Label
 						id = param_switch_0_0_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -872,8 +915,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_0_1_button;
-					location = 171, 0;
-					size = 171, 36;
+					location = 185, 0;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -881,7 +924,7 @@ begin Frame
 					begin Frame
 						id = param_switch_0_1_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -891,10 +934,10 @@ begin Frame
 					begin Label
 						id = param_switch_0_1_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -903,8 +946,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_0_2_button;
-					location = 342, 0;
-					size = 172, 36;
+					location = 370, 0;
+					size = 186, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -912,7 +955,7 @@ begin Frame
 					begin Frame
 						id = param_switch_0_2_highlight;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -922,10 +965,10 @@ begin Frame
 					begin Label
 						id = param_switch_0_2_label;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -936,84 +979,96 @@ begin Frame
 
 		begin Frame
 			id = param_row_1;
-			location = 24, 336;
-			size = 774, 50;
-
-			begin Label
-				id = param_required_1;
-				location = 0, 0;
-				size = 16, 26;
-				visible = false;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 90, 69 );
-				text = "*";
-			end
+			location = 24, 368;
+			size = 826, 64;
 
 			begin Label
 				id = param_label_1;
-				location = 16, 0;
-				size = 236, 26;
+				location = 0, 2;
+				size = 250, 32;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormalSC;
+				font = Fonts.NormalSC;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "Parameter";
 			end
 
 			begin Label
-				id = param_hint_1;
-				location = 16, 25;
-				size = 236, 24;
+				id = param_required_1;
+				location = 0, 2;
+				size = 20, 32;
+				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.NormalSC;
+				foreground_colour = rgb( 255, 90, 69 );
+				text = "*";
+			end
+
+			begin Label
+				id = param_hint_1;
+				location = 0, 34;
+				size = 250, 26;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormalSC;
 				foreground_colour = rgb( 196, 174, 164 );
 				text = "";
 			end
 
 			begin Frame
 				id = param_input_1_edge;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = param_input_1;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
+			end
+
+			begin Label
+				id = param_placeholder_1;
+				location = 512, 8;
+				size = 300, 48;
+				auto_size = false;
+				text_align = MiddleRight;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 196, 174, 164 );
+				mouse_enabled = false;
+				text = "pick from suggestions";
 			end
 
 			begin Frame
 				id = param_choice_host_1;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 10;
+				size = 556, 44;
 				visible = false;
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin Frame
 				id = param_switch_1;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				visible = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 
 				begin BasicButton
 					id = param_switch_1_0_button;
 					location = 0, 0;
-					size = 171, 36;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1021,7 +1076,7 @@ begin Frame
 					begin Frame
 						id = param_switch_1_0_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1031,10 +1086,10 @@ begin Frame
 					begin Label
 						id = param_switch_1_0_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1043,8 +1098,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_1_1_button;
-					location = 171, 0;
-					size = 171, 36;
+					location = 185, 0;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1052,7 +1107,7 @@ begin Frame
 					begin Frame
 						id = param_switch_1_1_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1062,10 +1117,10 @@ begin Frame
 					begin Label
 						id = param_switch_1_1_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1074,8 +1129,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_1_2_button;
-					location = 342, 0;
-					size = 172, 36;
+					location = 370, 0;
+					size = 186, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1083,7 +1138,7 @@ begin Frame
 					begin Frame
 						id = param_switch_1_2_highlight;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1093,10 +1148,10 @@ begin Frame
 					begin Label
 						id = param_switch_1_2_label;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1107,84 +1162,96 @@ begin Frame
 
 		begin Frame
 			id = param_row_2;
-			location = 24, 394;
-			size = 774, 50;
-
-			begin Label
-				id = param_required_2;
-				location = 0, 0;
-				size = 16, 26;
-				visible = false;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 90, 69 );
-				text = "*";
-			end
+			location = 24, 446;
+			size = 826, 64;
 
 			begin Label
 				id = param_label_2;
-				location = 16, 0;
-				size = 236, 26;
+				location = 0, 2;
+				size = 250, 32;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormalSC;
+				font = Fonts.NormalSC;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "Parameter";
 			end
 
 			begin Label
-				id = param_hint_2;
-				location = 16, 25;
-				size = 236, 24;
+				id = param_required_2;
+				location = 0, 2;
+				size = 20, 32;
+				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.NormalSC;
+				foreground_colour = rgb( 255, 90, 69 );
+				text = "*";
+			end
+
+			begin Label
+				id = param_hint_2;
+				location = 0, 34;
+				size = 250, 26;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormalSC;
 				foreground_colour = rgb( 196, 174, 164 );
 				text = "";
 			end
 
 			begin Frame
 				id = param_input_2_edge;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = param_input_2;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
+			end
+
+			begin Label
+				id = param_placeholder_2;
+				location = 512, 8;
+				size = 300, 48;
+				auto_size = false;
+				text_align = MiddleRight;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 196, 174, 164 );
+				mouse_enabled = false;
+				text = "pick from suggestions";
 			end
 
 			begin Frame
 				id = param_choice_host_2;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 10;
+				size = 556, 44;
 				visible = false;
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin Frame
 				id = param_switch_2;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				visible = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 
 				begin BasicButton
 					id = param_switch_2_0_button;
 					location = 0, 0;
-					size = 171, 36;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1192,7 +1259,7 @@ begin Frame
 					begin Frame
 						id = param_switch_2_0_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1202,10 +1269,10 @@ begin Frame
 					begin Label
 						id = param_switch_2_0_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1214,8 +1281,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_2_1_button;
-					location = 171, 0;
-					size = 171, 36;
+					location = 185, 0;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1223,7 +1290,7 @@ begin Frame
 					begin Frame
 						id = param_switch_2_1_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1233,10 +1300,10 @@ begin Frame
 					begin Label
 						id = param_switch_2_1_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1245,8 +1312,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_2_2_button;
-					location = 342, 0;
-					size = 172, 36;
+					location = 370, 0;
+					size = 186, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1254,7 +1321,7 @@ begin Frame
 					begin Frame
 						id = param_switch_2_2_highlight;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1264,10 +1331,10 @@ begin Frame
 					begin Label
 						id = param_switch_2_2_label;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1278,84 +1345,96 @@ begin Frame
 
 		begin Frame
 			id = param_row_3;
-			location = 24, 452;
-			size = 774, 50;
-
-			begin Label
-				id = param_required_3;
-				location = 0, 0;
-				size = 16, 26;
-				visible = false;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 90, 69 );
-				text = "*";
-			end
+			location = 24, 524;
+			size = 826, 64;
 
 			begin Label
 				id = param_label_3;
-				location = 16, 0;
-				size = 236, 26;
+				location = 0, 2;
+				size = 250, 32;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormalSC;
+				font = Fonts.NormalSC;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "Parameter";
 			end
 
 			begin Label
-				id = param_hint_3;
-				location = 16, 25;
-				size = 236, 24;
+				id = param_required_3;
+				location = 0, 2;
+				size = 20, 32;
+				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.NormalSC;
+				foreground_colour = rgb( 255, 90, 69 );
+				text = "*";
+			end
+
+			begin Label
+				id = param_hint_3;
+				location = 0, 34;
+				size = 250, 26;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormalSC;
 				foreground_colour = rgb( 196, 174, 164 );
 				text = "";
 			end
 
 			begin Frame
 				id = param_input_3_edge;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = param_input_3;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
+			end
+
+			begin Label
+				id = param_placeholder_3;
+				location = 512, 8;
+				size = 300, 48;
+				auto_size = false;
+				text_align = MiddleRight;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 196, 174, 164 );
+				mouse_enabled = false;
+				text = "pick from suggestions";
 			end
 
 			begin Frame
 				id = param_choice_host_3;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 10;
+				size = 556, 44;
 				visible = false;
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin Frame
 				id = param_switch_3;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				visible = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 
 				begin BasicButton
 					id = param_switch_3_0_button;
 					location = 0, 0;
-					size = 171, 36;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1363,7 +1442,7 @@ begin Frame
 					begin Frame
 						id = param_switch_3_0_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1373,10 +1452,10 @@ begin Frame
 					begin Label
 						id = param_switch_3_0_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1385,8 +1464,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_3_1_button;
-					location = 171, 0;
-					size = 171, 36;
+					location = 185, 0;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1394,7 +1473,7 @@ begin Frame
 					begin Frame
 						id = param_switch_3_1_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1404,10 +1483,10 @@ begin Frame
 					begin Label
 						id = param_switch_3_1_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1416,8 +1495,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_3_2_button;
-					location = 342, 0;
-					size = 172, 36;
+					location = 370, 0;
+					size = 186, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1425,7 +1504,7 @@ begin Frame
 					begin Frame
 						id = param_switch_3_2_highlight;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1435,10 +1514,10 @@ begin Frame
 					begin Label
 						id = param_switch_3_2_label;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1449,84 +1528,96 @@ begin Frame
 
 		begin Frame
 			id = param_row_4;
-			location = 24, 510;
-			size = 774, 50;
-
-			begin Label
-				id = param_required_4;
-				location = 0, 0;
-				size = 16, 26;
-				visible = false;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 90, 69 );
-				text = "*";
-			end
+			location = 24, 602;
+			size = 826, 64;
 
 			begin Label
 				id = param_label_4;
-				location = 16, 0;
-				size = 236, 26;
+				location = 0, 2;
+				size = 250, 32;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormalSC;
+				font = Fonts.NormalSC;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "Parameter";
 			end
 
 			begin Label
-				id = param_hint_4;
-				location = 16, 25;
-				size = 236, 24;
+				id = param_required_4;
+				location = 0, 2;
+				size = 20, 32;
+				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.NormalSC;
+				foreground_colour = rgb( 255, 90, 69 );
+				text = "*";
+			end
+
+			begin Label
+				id = param_hint_4;
+				location = 0, 34;
+				size = 250, 26;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormalSC;
 				foreground_colour = rgb( 196, 174, 164 );
 				text = "";
 			end
 
 			begin Frame
 				id = param_input_4_edge;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = param_input_4;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
+			end
+
+			begin Label
+				id = param_placeholder_4;
+				location = 512, 8;
+				size = 300, 48;
+				auto_size = false;
+				text_align = MiddleRight;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 196, 174, 164 );
+				mouse_enabled = false;
+				text = "pick from suggestions";
 			end
 
 			begin Frame
 				id = param_choice_host_4;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 10;
+				size = 556, 44;
 				visible = false;
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin Frame
 				id = param_switch_4;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				visible = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 
 				begin BasicButton
 					id = param_switch_4_0_button;
 					location = 0, 0;
-					size = 171, 36;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1534,7 +1625,7 @@ begin Frame
 					begin Frame
 						id = param_switch_4_0_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1544,10 +1635,10 @@ begin Frame
 					begin Label
 						id = param_switch_4_0_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1556,8 +1647,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_4_1_button;
-					location = 171, 0;
-					size = 171, 36;
+					location = 185, 0;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1565,7 +1656,7 @@ begin Frame
 					begin Frame
 						id = param_switch_4_1_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1575,10 +1666,10 @@ begin Frame
 					begin Label
 						id = param_switch_4_1_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1587,8 +1678,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_4_2_button;
-					location = 342, 0;
-					size = 172, 36;
+					location = 370, 0;
+					size = 186, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1596,7 +1687,7 @@ begin Frame
 					begin Frame
 						id = param_switch_4_2_highlight;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1606,10 +1697,10 @@ begin Frame
 					begin Label
 						id = param_switch_4_2_label;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1620,84 +1711,96 @@ begin Frame
 
 		begin Frame
 			id = param_row_5;
-			location = 24, 568;
-			size = 774, 50;
-
-			begin Label
-				id = param_required_5;
-				location = 0, 0;
-				size = 16, 26;
-				visible = false;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 90, 69 );
-				text = "*";
-			end
+			location = 24, 680;
+			size = 826, 64;
 
 			begin Label
 				id = param_label_5;
-				location = 16, 0;
-				size = 236, 26;
+				location = 0, 2;
+				size = 250, 32;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormalSC;
+				font = Fonts.NormalSC;
 				foreground_colour = rgb( 255, 246, 238 );
 				text = "Parameter";
 			end
 
 			begin Label
-				id = param_hint_5;
-				location = 16, 25;
-				size = 236, 24;
+				id = param_required_5;
+				location = 0, 2;
+				size = 20, 32;
+				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.NormalSC;
+				foreground_colour = rgb( 255, 90, 69 );
+				text = "*";
+			end
+
+			begin Label
+				id = param_hint_5;
+				location = 0, 34;
+				size = 250, 26;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.SmallNormalSC;
 				foreground_colour = rgb( 196, 174, 164 );
 				text = "";
 			end
 
 			begin Frame
 				id = param_input_5_edge;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = param_input_5;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
+			end
+
+			begin Label
+				id = param_placeholder_5;
+				location = 512, 8;
+				size = 300, 48;
+				auto_size = false;
+				text_align = MiddleRight;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 196, 174, 164 );
+				mouse_enabled = false;
+				text = "pick from suggestions";
 			end
 
 			begin Frame
 				id = param_choice_host_5;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 10;
+				size = 556, 44;
 				visible = false;
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin Frame
 				id = param_switch_5;
-				location = 260, 7;
-				size = 514, 36;
+				location = 270, 8;
+				size = 556, 48;
 				visible = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 
 				begin BasicButton
 					id = param_switch_5_0_button;
 					location = 0, 0;
-					size = 171, 36;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1705,7 +1808,7 @@ begin Frame
 					begin Frame
 						id = param_switch_5_0_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1715,10 +1818,10 @@ begin Frame
 					begin Label
 						id = param_switch_5_0_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1727,8 +1830,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_5_1_button;
-					location = 171, 0;
-					size = 171, 36;
+					location = 185, 0;
+					size = 185, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1736,7 +1839,7 @@ begin Frame
 					begin Frame
 						id = param_switch_5_1_highlight;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1746,10 +1849,10 @@ begin Frame
 					begin Label
 						id = param_switch_5_1_label;
 						location = 0, 0;
-						size = 171, 36;
+						size = 185, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1758,8 +1861,8 @@ begin Frame
 
 				begin BasicButton
 					id = param_switch_5_2_button;
-					location = 342, 0;
-					size = 172, 36;
+					location = 370, 0;
+					size = 186, 48;
 					mouse_enabled = true;
 					background_colour = argb( 0, 0, 0, 0 );
 					pixel_border_colour = rgb( 90, 32, 35 );
@@ -1767,7 +1870,7 @@ begin Frame
 					begin Frame
 						id = param_switch_5_2_highlight;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						visible = false;
 						background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 						mouse_enabled = false;
@@ -1777,10 +1880,10 @@ begin Frame
 					begin Label
 						id = param_switch_5_2_label;
 						location = 0, 0;
-						size = 172, 36;
+						size = 186, 48;
 						auto_size = false;
 						text_align = MiddleCentre;
-						font = Fonts.SmallNormal;
+						font = Fonts.SmallNormalSC;
 						foreground_colour = rgb( 224, 207, 198 );
 						mouse_enabled = false;
 						text = "";
@@ -1791,8 +1894,8 @@ begin Frame
 
 		begin Label
 			id = rolls_caption;
-			location = 24, 340;
-			size = 774, 26;
+			location = 24, 356;
+			size = 826, 26;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
@@ -1802,14 +1905,14 @@ begin Frame
 
 		begin Frame
 			id = roll_row_0;
-			location = 24, 372;
-			size = 774, 36;
+			location = 24, 390;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_0;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -1820,7 +1923,7 @@ begin Frame
 			begin Label
 				id = roll_full_0;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -1832,7 +1935,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_0;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -1841,7 +1944,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_0;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -1852,7 +1955,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_0;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -1865,61 +1968,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_0_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_0_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_0_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_0_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_1;
-			location = 24, 412;
-			size = 774, 36;
+			location = 24, 430;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_1;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -1930,7 +2033,7 @@ begin Frame
 			begin Label
 				id = roll_full_1;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -1942,7 +2045,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_1;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -1951,7 +2054,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_1;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -1962,7 +2065,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_1;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -1975,61 +2078,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_1_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_1_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_1_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_1_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_2;
-			location = 24, 452;
-			size = 774, 36;
+			location = 24, 470;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_2;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2040,7 +2143,7 @@ begin Frame
 			begin Label
 				id = roll_full_2;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2052,7 +2155,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_2;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2061,7 +2164,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_2;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2072,7 +2175,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_2;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2085,61 +2188,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_2_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_2_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_2_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_2_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_3;
-			location = 24, 492;
-			size = 774, 36;
+			location = 24, 510;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_3;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2150,7 +2253,7 @@ begin Frame
 			begin Label
 				id = roll_full_3;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2162,7 +2265,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_3;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2171,7 +2274,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_3;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2182,7 +2285,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_3;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2195,61 +2298,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_3_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_3_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_3_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_3_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_4;
-			location = 24, 532;
-			size = 774, 36;
+			location = 24, 550;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_4;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2260,7 +2363,7 @@ begin Frame
 			begin Label
 				id = roll_full_4;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2272,7 +2375,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_4;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2281,7 +2384,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_4;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2292,7 +2395,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_4;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2305,61 +2408,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_4_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_4_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_4_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_4_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_5;
-			location = 24, 572;
-			size = 774, 36;
+			location = 24, 590;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_5;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2370,7 +2473,7 @@ begin Frame
 			begin Label
 				id = roll_full_5;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2382,7 +2485,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_5;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2391,7 +2494,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_5;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2402,7 +2505,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_5;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2415,61 +2518,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_5_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_5_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_5_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_5_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_6;
-			location = 24, 612;
-			size = 774, 36;
+			location = 24, 630;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_6;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2480,7 +2583,7 @@ begin Frame
 			begin Label
 				id = roll_full_6;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2492,7 +2595,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_6;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2501,7 +2604,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_6;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2512,7 +2615,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_6;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2525,61 +2628,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_6_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_6_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_6_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_6_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_7;
-			location = 24, 652;
-			size = 774, 36;
+			location = 24, 670;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_7;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2590,7 +2693,7 @@ begin Frame
 			begin Label
 				id = roll_full_7;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2602,7 +2705,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_7;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2611,7 +2714,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_7;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2622,7 +2725,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_7;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2635,61 +2738,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_7_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_7_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_7_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_7_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_8;
-			location = 24, 692;
-			size = 774, 36;
+			location = 24, 710;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_8;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2700,7 +2803,7 @@ begin Frame
 			begin Label
 				id = roll_full_8;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2712,7 +2815,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_8;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2721,7 +2824,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_8;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2732,7 +2835,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_8;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2745,61 +2848,61 @@ begin Frame
 
 			begin Frame
 				id = roll_value_8_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_8_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_8_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_8_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Frame
 			id = roll_row_9;
-			location = 24, 732;
-			size = 774, 36;
+			location = 24, 750;
+			size = 826, 36;
 			visible = false;
 
 			begin Label
 				id = roll_label_9;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2810,7 +2913,7 @@ begin Frame
 			begin Label
 				id = roll_full_9;
 				location = 0, 0;
-				size = 774, 36;
+				size = 826, 36;
 				visible = false;
 				auto_size = false;
 				text_align = MiddleLeft;
@@ -2822,7 +2925,7 @@ begin Frame
 			begin BasicButton
 				id = roll_pick_9;
 				location = 0, 0;
-				size = 678, 36;
+				size = 730, 36;
 				visible = false;
 				mouse_enabled = true;
 				background_colour = argb( 255, 7, 5, 5 );
@@ -2831,7 +2934,7 @@ begin Frame
 				begin Label
 					id = roll_pick_text_9;
 					location = 8, 0;
-					size = 644, 36;
+					size = 696, 36;
 					auto_size = false;
 					text_align = MiddleLeft;
 					font = Fonts.SmallNormal;
@@ -2842,7 +2945,7 @@ begin Frame
 
 				begin Label
 					id = roll_pick_arrow_9;
-					location = 652, 0;
+					location = 704, 0;
 					size = 22, 36;
 					auto_size = false;
 					text_align = MiddleCentre;
@@ -2855,67 +2958,245 @@ begin Frame
 
 			begin Frame
 				id = roll_value_9_0_edge;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_9_0;
-				location = 590, 0;
+				location = 642, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 
 			begin Frame
 				id = roll_value_9_1_edge;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				mouse_enabled = false;
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 			end
 
 			begin TextBox
 				id = roll_value_9_1;
-				location = 684, 0;
+				location = 736, 0;
 				size = 90, 36;
 				visible = false;
 				font = Fonts[ "TextBox" ].Normal;
 				caret_colour = Colours.White;
 				foreground_colour = rgb( 255, 246, 238 );
 				background_colour = argb( 255, 7, 5, 5 );
-				pixel_border_colour = rgb( 90, 32, 35 );
+				pixel_border_colour = rgb( 156, 45, 45 );
 				text = "";
 			end
 		end
 
 		begin Label
-			id = preview_caption;
-			location = 24, 340;
-			size = 774, 26;
-			visible = false;
+			id = warning_line_0;
+			location = 24, 590;
+			size = 826, 28;
 			auto_size = false;
 			text_align = MiddleLeft;
-			font = Fonts.SmallNormalSC;
+			font = Fonts.SmallNormal;
+			foreground_colour = rgb( 255, 211, 107 );
+			text = "";
+		end
+
+		begin Label
+			id = warning_line_1;
+			location = 24, 618;
+			size = 826, 28;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.SmallNormal;
+			foreground_colour = rgb( 255, 211, 107 );
+			text = "";
+		end
+
+		begin Label
+			id = warning_line_2;
+			location = 24, 646;
+			size = 826, 28;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.SmallNormal;
+			foreground_colour = rgb( 255, 211, 107 );
+			text = "";
+		end
+
+		begin Label
+			id = warning_line_3;
+			location = 24, 674;
+			size = 826, 28;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.SmallNormal;
+			foreground_colour = rgb( 255, 211, 107 );
+			text = "";
+		end
+
+		begin Label
+			id = warning_line_4;
+			location = 24, 702;
+			size = 826, 28;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.SmallNormal;
+			foreground_colour = rgb( 255, 211, 107 );
+			text = "";
+		end
+
+		begin Label
+			id = preview_caption;
+			location = 24, 608;
+			size = 190, 34;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.NormalSC;
 			foreground_colour = rgb( 255, 122, 92 );
+			outline_colour = rgb( 0, 0, 0 );
+			text = "Preview";
+		end
+
+		begin Label
+			id = preview_count;
+			location = 224, 608;
+			size = 626, 34;
+			auto_size = false;
+			text_align = MiddleRight;
+			font = Fonts.SmallNormalSC;
+			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
 		begin Frame
+			id = preview_caption_rule;
+			location = 24, 646;
+			size = 826, 2;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = line_well;
+			location = 24, 664;
+			size = 826, 56;
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Label
+				id = line_part_0;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+
+			begin Label
+				id = line_part_1;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+
+			begin Label
+				id = line_part_2;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+
+			begin Label
+				id = line_part_3;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+
+			begin Label
+				id = line_part_4;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+
+			begin Label
+				id = line_part_5;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+
+			begin Label
+				id = line_part_6;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+
+			begin Label
+				id = line_part_7;
+				location = 16, 0;
+				size = 40, 56;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 255, 246, 238 );
+				text = "";
+			end
+		end
+
+		begin Frame
 			id = preview_panel;
-			location = 24, 372;
-			size = 774, 450;
+			location = 24, 448;
+			size = 826, 450;
 			visible = false;
 			background_colour = argb( 255, 7, 5, 5 );
 			pixel_border_colour = rgb( 90, 32, 35 );
@@ -2923,7 +3204,7 @@ begin Frame
 			begin Label
 				id = preview_line_0;
 				location = 8, 4;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2934,7 +3215,7 @@ begin Frame
 			begin Label
 				id = preview_line_1;
 				location = 8, 30;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2945,7 +3226,7 @@ begin Frame
 			begin Label
 				id = preview_line_2;
 				location = 8, 56;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2956,7 +3237,7 @@ begin Frame
 			begin Label
 				id = preview_line_3;
 				location = 8, 82;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2967,7 +3248,7 @@ begin Frame
 			begin Label
 				id = preview_line_4;
 				location = 8, 108;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2978,7 +3259,7 @@ begin Frame
 			begin Label
 				id = preview_line_5;
 				location = 8, 134;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -2989,7 +3270,7 @@ begin Frame
 			begin Label
 				id = preview_line_6;
 				location = 8, 160;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3000,7 +3281,7 @@ begin Frame
 			begin Label
 				id = preview_line_7;
 				location = 8, 186;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3011,7 +3292,7 @@ begin Frame
 			begin Label
 				id = preview_line_8;
 				location = 8, 212;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3022,7 +3303,7 @@ begin Frame
 			begin Label
 				id = preview_line_9;
 				location = 8, 238;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3033,7 +3314,7 @@ begin Frame
 			begin Label
 				id = preview_line_10;
 				location = 8, 264;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3044,7 +3325,7 @@ begin Frame
 			begin Label
 				id = preview_line_11;
 				location = 8, 290;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3055,7 +3336,7 @@ begin Frame
 			begin Label
 				id = preview_line_12;
 				location = 8, 316;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3066,7 +3347,7 @@ begin Frame
 			begin Label
 				id = preview_line_13;
 				location = 8, 342;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3077,7 +3358,7 @@ begin Frame
 			begin Label
 				id = preview_line_14;
 				location = 8, 368;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3088,7 +3369,7 @@ begin Frame
 			begin Label
 				id = preview_line_15;
 				location = 8, 394;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3099,7 +3380,7 @@ begin Frame
 			begin Label
 				id = preview_line_16;
 				location = 8, 420;
-				size = 758, 26;
+				size = 810, 26;
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
@@ -3109,460 +3390,40 @@ begin Frame
 		end
 
 		begin Label
-			id = warning_line_0;
-			location = 24, 458;
-			size = 774, 28;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 211, 107 );
-			text = "";
-		end
-
-		begin Label
-			id = warning_line_1;
-			location = 24, 486;
-			size = 774, 28;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 211, 107 );
-			text = "";
-		end
-
-		begin Label
-			id = warning_line_2;
-			location = 24, 514;
-			size = 774, 28;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 211, 107 );
-			text = "";
-		end
-
-		begin Label
-			id = warning_line_3;
-			location = 24, 542;
-			size = 774, 28;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 211, 107 );
-			text = "";
-		end
-
-		begin Label
-			id = warning_line_4;
-			location = 24, 570;
-			size = 774, 28;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 211, 107 );
-			text = "";
-		end
-
-		begin Label
-			id = console_caption;
-			location = 24, 286;
-			size = 774, 26;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 255, 122, 92 );
-			text = "Console";
-		end
-
-		begin Frame
-			id = console_well;
-			location = 24, 316;
-			size = 774, 640;
-			mouse_enabled = false;
-			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
-		end
-
-		begin Label
-			id = console_line_0;
-			location = 36, 324;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_1;
-			location = 36, 350;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_2;
-			location = 36, 376;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_3;
-			location = 36, 402;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_4;
-			location = 36, 428;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_5;
-			location = 36, 454;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_6;
-			location = 36, 480;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_7;
-			location = 36, 506;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_8;
-			location = 36, 532;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_9;
-			location = 36, 558;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_10;
-			location = 36, 584;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_11;
-			location = 36, 610;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_12;
-			location = 36, 636;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_13;
-			location = 36, 662;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_14;
-			location = 36, 688;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_15;
-			location = 36, 714;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_16;
-			location = 36, 740;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_17;
-			location = 36, 766;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_18;
-			location = 36, 792;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_19;
-			location = 36, 818;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_20;
-			location = 36, 844;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_21;
-			location = 36, 870;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_22;
-			location = 36, 896;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = console_line_23;
-			location = 36, 922;
-			size = 750, 26;
-			visible = false;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 255, 246, 238 );
-			mouse_enabled = false;
-			text = "";
-		end
-
-		begin Label
-			id = line_caption;
-			location = 24, 968;
-			size = 774, 26;
-			auto_size = false;
-			text_align = MiddleLeft;
-			font = Fonts.SmallNormalSC;
-			foreground_colour = rgb( 255, 122, 92 );
-			text = "Command line";
-		end
-
-		begin Frame
-			id = line_well;
-			location = 24, 998;
-			size = 774, 40;
-			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
-
-			begin Label
-				id = line_command;
-				location = 12, 0;
-				size = 200, 40;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 90, 69 );
-				text = "";
-			end
-
-			begin Label
-				id = line_arguments;
-				location = 212, 0;
-				size = 550, 40;
-				auto_size = false;
-				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 255, 211, 107 );
-				text = "";
-			end
-		end
-
-		begin Label
 			id = result_label;
-			location = 24, 1066;
-			size = 438, 40;
+			location = 24, 720;
+			size = 826, 56;
 			auto_size = false;
 			text_align = MiddleLeft;
-			font = Fonts.SmallNormal;
+			font = Fonts.Normal;
 			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
 		begin Frame
 			id = result_bar_ok;
-			location = 24, 1066;
-			size = 438, 40;
+			location = 24, 720;
+			size = 826, 56;
 			visible = false;
 			mouse_enabled = false;
 			background_colour = argb( 255, 18, 48, 21 );
 			pixel_border_colour = rgb( 63, 138, 58 );
 
+			begin Frame
+				id = result_bar_ok_sign;
+				location = 14, 16;
+				size = 24, 24;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/Tick", stretch;
+				mouse_enabled = false;
+			end
+
 			begin Label
 				id = result_bar_ok_label;
-				location = 12, 0;
-				size = 414, 40;
+				location = 48, 0;
+				size = 766, 56;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 182, 245, 168 );
 				mouse_enabled = false;
 				text = "";
@@ -3571,20 +3432,28 @@ begin Frame
 
 		begin Frame
 			id = result_bar_err;
-			location = 24, 1066;
-			size = 438, 40;
+			location = 24, 720;
+			size = 826, 56;
 			visible = false;
 			mouse_enabled = false;
 			background_colour = argb( 255, 46, 15, 13 );
 			pixel_border_colour = rgb( 138, 58, 42 );
 
+			begin Frame
+				id = result_bar_err_sign;
+				location = 14, 16;
+				size = 24, 24;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/Cross", stretch;
+				mouse_enabled = false;
+			end
+
 			begin Label
 				id = result_bar_err_label;
-				location = 12, 0;
-				size = 414, 40;
+				location = 48, 0;
+				size = 766, 56;
 				auto_size = false;
 				text_align = MiddleLeft;
-				font = Fonts.SmallNormal;
+				font = Fonts.Normal;
 				foreground_colour = rgb( 255, 179, 163 );
 				mouse_enabled = false;
 				text = "";
@@ -3593,8 +3462,8 @@ begin Frame
 
 		begin Button
 			id = execute_button;
-			location = 478, 1058;
-			size = 320, 56;
+			location = 508, 1014;
+			size = 342, 80;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
 			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal";
@@ -3604,14 +3473,14 @@ begin Frame
 			begin Frame
 				id = execute_button_edge;
 				location = 0, 0;
-				size = 320, 56;
+				size = 342, 80;
 				mouse_enabled = false;
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
 			begin Frame
 				id = execute_button_gem_left;
-				location = 14, 18;
+				location = 75, 30;
 				size = 20, 20;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonGem", stretch;
 				mouse_enabled = false;
@@ -3619,7 +3488,7 @@ begin Frame
 
 			begin Frame
 				id = execute_button_gem_right;
-				location = 286, 18;
+				location = 247, 30;
 				size = 20, 20;
 				background = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonGem", stretch;
 				mouse_enabled = false;
@@ -3628,7 +3497,7 @@ begin Frame
 			begin Label
 				id = execute_label;
 				location = 0, 0;
-				size = 320, 56;
+				size = 342, 80;
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.NormalSC;
@@ -3641,15 +3510,15 @@ begin Frame
 
 	begin Frame
 		id = suggestions_card;
-		location = 1410, 80;
-		size = 480, 1144;
+		location = 1390, 106;
+		size = 500, 1118;
 		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = suggestions_title;
-			location = 16, 14;
-			size = 404, 32;
+			location = 24, 24;
+			size = 190, 34;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
@@ -3658,58 +3527,62 @@ begin Frame
 			text = "Suggestions";
 		end
 
-		begin Frame
-			id = suggestions_title_rule;
-			location = 16, 47;
-			size = 448, 3;
-			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
-			mouse_enabled = false;
-		end
-
-		begin Frame
-			id = suggestions_title_ornament;
-			location = 444, 20;
-			size = 20, 20;
-			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
-			mouse_enabled = false;
-		end
-
 		begin Label
 			id = suggestions_caption;
-			location = 200, 14;
-			size = 220, 32;
+			location = 224, 24;
+			size = 252, 34;
 			auto_size = false;
 			text_align = MiddleRight;
-			font = Fonts.SmallNormal;
+			font = Fonts.SmallNormalSC;
 			foreground_colour = rgb( 224, 207, 198 );
 			text = "";
 		end
 
 		begin Frame
+			id = suggestions_title_rule;
+			location = 24, 62;
+			size = 452, 2;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
 			id = suggestions_search_edge;
-			location = 16, 58;
-			size = 448, 40;
+			location = 24, 78;
+			size = 452, 48;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin TextBox
 			id = suggestions_search;
-			location = 16, 58;
-			size = 448, 40;
+			location = 24, 78;
+			size = 452, 48;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
 			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 			text = "";
 		end
 
 		begin Label
+			id = suggestions_placeholder;
+			location = 362, 78;
+			size = 100, 48;
+			auto_size = false;
+			text_align = MiddleRight;
+			font = Fonts.SmallNormalSC;
+			foreground_colour = rgb( 196, 174, 164 );
+			mouse_enabled = false;
+			text = "search";
+		end
+
+		begin Label
 			id = suggestions_hint;
-			location = 16, 106;
-			size = 448, 36;
+			location = 24, 134;
+			size = 452, 44;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
@@ -3719,394 +3592,394 @@ begin Frame
 
 		begin Frame
 			id = suggestions_source_host;
-			location = 16, 106;
-			size = 448, 36;
+			location = 24, 134;
+			size = 452, 44;
 			visible = false;
-			pixel_border_colour = rgb( 90, 32, 35 );
+			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin Frame
-			id = suggestions_panel;
-			location = 8, 150;
-			size = 464, 964;
-			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			id = suggestions_filter_host;
+			location = 24, 134;
+			size = 452, 44;
+			visible = false;
+			pixel_border_colour = rgb( 156, 45, 45 );
+		end
+
+		begin Frame
+			id = suggestions_host;
+			location = 24, 188;
+			size = 460, 800;
+		end
+
+		begin Button
+			id = sugg_prev_button;
+			location = 24, 1050;
+			size = 44, 44;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
 
 			begin Frame
-				id = suggestions_host;
-				location = 4, 6;
-				size = 456, 900;
+				id = sugg_prev_button_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
-			begin Button
-				id = sugg_prev_button;
-				location = 4, 916;
-				size = 45, 40;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+			begin Label
+				id = sugg_prev_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "<";
+			end
+		end
 
-				begin Frame
-					id = sugg_prev_button_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
+		begin Button
+			id = sugg_page_0_button;
+			location = 124, 1050;
+			size = 44, 44;
+			visible = false;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
 
-				begin Label
-					id = sugg_prev_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "<";
-				end
+			begin Frame
+				id = sugg_page_0_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
 			end
 
-			begin Button
-				id = sugg_page_0_button;
-				location = 106, 916;
-				size = 45, 40;
+			begin Frame
+				id = sugg_page_0_highlight;
+				location = 0, 0;
+				size = 44, 44;
 				visible = false;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
-
-				begin Frame
-					id = sugg_page_0_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
-
-				begin Frame
-					id = sugg_page_0_highlight;
-					location = 0, 0;
-					size = 45, 40;
-					visible = false;
-					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
-				end
-
-				begin Label
-					id = sugg_page_0_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "";
-				end
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
-			begin Button
-				id = sugg_page_1_button;
-				location = 157, 916;
-				size = 45, 40;
+			begin Label
+				id = sugg_page_0_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin Button
+			id = sugg_page_1_button;
+			location = 174, 1050;
+			size = 44, 44;
+			visible = false;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = sugg_page_1_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
+
+			begin Frame
+				id = sugg_page_1_highlight;
+				location = 0, 0;
+				size = 44, 44;
 				visible = false;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
-
-				begin Frame
-					id = sugg_page_1_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
-
-				begin Frame
-					id = sugg_page_1_highlight;
-					location = 0, 0;
-					size = 45, 40;
-					visible = false;
-					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
-				end
-
-				begin Label
-					id = sugg_page_1_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "";
-				end
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
-			begin Button
-				id = sugg_page_2_button;
-				location = 208, 916;
-				size = 45, 40;
+			begin Label
+				id = sugg_page_1_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin Button
+			id = sugg_page_2_button;
+			location = 224, 1050;
+			size = 44, 44;
+			visible = false;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = sugg_page_2_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
+
+			begin Frame
+				id = sugg_page_2_highlight;
+				location = 0, 0;
+				size = 44, 44;
 				visible = false;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
-
-				begin Frame
-					id = sugg_page_2_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
-
-				begin Frame
-					id = sugg_page_2_highlight;
-					location = 0, 0;
-					size = 45, 40;
-					visible = false;
-					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
-				end
-
-				begin Label
-					id = sugg_page_2_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "";
-				end
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
-			begin Button
-				id = sugg_page_3_button;
-				location = 259, 916;
-				size = 45, 40;
+			begin Label
+				id = sugg_page_2_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin Button
+			id = sugg_page_3_button;
+			location = 274, 1050;
+			size = 44, 44;
+			visible = false;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = sugg_page_3_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
+
+			begin Frame
+				id = sugg_page_3_highlight;
+				location = 0, 0;
+				size = 44, 44;
 				visible = false;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
-
-				begin Frame
-					id = sugg_page_3_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
-
-				begin Frame
-					id = sugg_page_3_highlight;
-					location = 0, 0;
-					size = 45, 40;
-					visible = false;
-					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
-				end
-
-				begin Label
-					id = sugg_page_3_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "";
-				end
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
-			begin Button
-				id = sugg_page_4_button;
-				location = 310, 916;
-				size = 45, 40;
+			begin Label
+				id = sugg_page_3_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin Button
+			id = sugg_page_4_button;
+			location = 324, 1050;
+			size = 44, 44;
+			visible = false;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = sugg_page_4_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
+
+			begin Frame
+				id = sugg_page_4_highlight;
+				location = 0, 0;
+				size = 44, 44;
 				visible = false;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
-
-				begin Frame
-					id = sugg_page_4_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
-
-				begin Frame
-					id = sugg_page_4_highlight;
-					location = 0, 0;
-					size = 45, 40;
-					visible = false;
-					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
-				end
-
-				begin Label
-					id = sugg_page_4_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "";
-				end
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
-			begin Button
-				id = sugg_page_5_button;
-				location = 361, 916;
-				size = 45, 40;
+			begin Label
+				id = sugg_page_4_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin Button
+			id = sugg_page_5_button;
+			location = 374, 1050;
+			size = 44, 44;
+			visible = false;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = sugg_page_5_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
+
+			begin Frame
+				id = sugg_page_5_highlight;
+				location = 0, 0;
+				size = 44, 44;
 				visible = false;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
-
-				begin Frame
-					id = sugg_page_5_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
-
-				begin Frame
-					id = sugg_page_5_highlight;
-					location = 0, 0;
-					size = 45, 40;
-					visible = false;
-					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
-				end
-
-				begin Label
-					id = sugg_page_5_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "";
-				end
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
-			begin Button
-				id = sugg_page_6_button;
-				location = 412, 916;
-				size = 45, 40;
+			begin Label
+				id = sugg_page_5_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
+
+		begin Button
+			id = sugg_page_6_button;
+			location = 424, 1050;
+			size = 44, 44;
+			visible = false;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = sugg_page_6_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
+
+			begin Frame
+				id = sugg_page_6_highlight;
+				location = 0, 0;
+				size = 44, 44;
 				visible = false;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
-
-				begin Frame
-					id = sugg_page_6_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
-
-				begin Frame
-					id = sugg_page_6_highlight;
-					location = 0, 0;
-					size = 45, 40;
-					visible = false;
-					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
-				end
-
-				begin Label
-					id = sugg_page_6_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormal;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = "";
-				end
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
-			begin Button
-				id = sugg_next_button;
-				location = 55, 916;
-				size = 45, 40;
-				mouse_enabled = true;
-				draw_mode = DrawModeStretched;
-				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
-				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
-				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+			begin Label
+				id = sugg_page_6_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormal;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = "";
+			end
+		end
 
-				begin Frame
-					id = sugg_next_button_edge;
-					location = 0, 0;
-					size = 45, 40;
-					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
-				end
+		begin Button
+			id = sugg_next_button;
+			location = 74, 1050;
+			size = 44, 44;
+			mouse_enabled = true;
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
 
-				begin Label
-					id = sugg_next_label;
-					location = 0, 0;
-					size = 45, 40;
-					auto_size = false;
-					text_align = MiddleCentre;
-					font = Fonts.SmallNormalSC;
-					foreground_colour = rgb( 255, 246, 238 );
-					mouse_enabled = false;
-					text = ">";
-				end
+			begin Frame
+				id = sugg_next_button_edge;
+				location = 0, 0;
+				size = 44, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
+
+			begin Label
+				id = sugg_next_label;
+				location = 0, 0;
+				size = 44, 44;
+				auto_size = false;
+				text_align = MiddleCentre;
+				font = Fonts.SmallNormalSC;
+				foreground_colour = rgb( 255, 246, 238 );
+				mouse_enabled = false;
+				text = ">";
 			end
 		end
 	end
 
 	begin Frame
 		id = quick_card;
-		location = 1410, 80;
-		size = 480, 1144;
+		location = 1390, 106;
+		size = 500, 1118;
 		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Label
 			id = quick_title;
-			location = 16, 14;
-			size = 404, 32;
+			location = 24, 24;
+			size = 452, 34;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
@@ -4117,39 +3990,23 @@ begin Frame
 
 		begin Frame
 			id = quick_title_rule;
-			location = 16, 47;
-			size = 448, 3;
-			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
+			location = 24, 62;
+			size = 452, 2;
 			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
 		end
 
 		begin Frame
-			id = quick_title_ornament;
-			location = 444, 20;
-			size = 20, 20;
-			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
-			mouse_enabled = false;
-		end
-
-		begin Frame
-			id = quick_panel;
-			location = 8, 64;
-			size = 464, 1048;
-			background_colour = argb( 255, 7, 5, 5 );
-			pixel_border_colour = rgb( 90, 32, 35 );
-
-			begin Frame
-				id = quick_host;
-				location = 0, 2;
-				size = 464, 1044;
-			end
+			id = quick_host;
+			location = 24, 76;
+			size = 460, 950;
 		end
 	end
 
 	begin Frame
 		id = category_popup;
-		location = 600, 68;
-		size = 380, 622;
+		location = 896, 70;
+		size = 424, 622;
 		visible = false;
 		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		mouse_enabled = true;
@@ -4158,7 +4015,7 @@ begin Frame
 		begin Frame
 			id = category_popup_host;
 			location = 0, 5;
-			size = 380, 612;
+			size = 424, 612;
 		end
 	end
 end

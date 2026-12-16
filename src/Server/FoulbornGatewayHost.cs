@@ -448,10 +448,10 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
         new(t.Id, t.Name, t.Class, ClassName(t.Class), t.DropLevel, t.Width, t.Height, t.Components.Contains("Quality"),
             [.. (t.Implicits ?? []).SelectMany(m => Lines(m, i => m.RangeAt(i)))], Art.ForBase(t.Id));
 
-    ItemArt? _art;
+    static readonly Lazy<ItemArt> SharedArt = new(LoadArt);
 
     /// <summary>Inventory art paths, read once from the client tables (see ItemArt).</summary>
-    ItemArt Art => _art ??= LoadArt();
+    internal static ItemArt Art => SharedArt.Value;
 
     static ItemArt LoadArt()
     {

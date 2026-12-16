@@ -151,6 +151,17 @@ def arrow(x, y):
     return (*BRIGHT, 1.0) if 6 <= y <= 14 and abs(x - 10) <= half else (0, 0, 0, 0)
 
 
+def stroke(points, width, colour):
+    """A line through the points, in 24 x 24."""
+    def shade(x, y):
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            t = min(1, max(0, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)))
+            if math.hypot(x - ax - t * (bx - ax), y - ay - t * (by - ay)) < width / 2:
+                return (*colour, 1.0)
+        return (0, 0, 0, 0)
+    return shade
+
+
 def sprites():
     flip = CORNER      # a right or bottom piece is its left or top one mirrored
     yield 'Window', 'tile', leather((8, 5, 5), 3.0, 11)
@@ -172,6 +183,9 @@ def sprites():
     yield 'Ornament', 'clear', diamond(20, BRIGHT, (120, 18, 16))
     yield 'ButtonGem', 'clear', diamond(20, (255, 246, 238), (214, 120, 100))
     yield 'Arrow', 'clear', draw(20, 20, arrow, 4)
+    yield 'Tick', 'clear', draw(24, 24, stroke([(4, 13), (9, 19), (20, 4)], 3, (182, 245, 168)), 4)
+    yield 'Cross', 'clear', draw(24, 24, lambda x, y: max(
+        (stroke(line, 3, (255, 179, 163))(x, y) for line in ([(5, 5), (19, 19)], [(19, 5), (5, 19)])), key=lambda c: c[3]), 4)
     yield 'CloseNormal', 'edge', close((36, 20, 21), (156, 45, 45), (255, 122, 92))
     yield 'CloseHover', 'edge', close(ACCENT, BRIGHT, (255, 255, 255))
     yield 'ClosePressed', 'edge', close((92, 14, 12), (156, 45, 45), (255, 211, 190))

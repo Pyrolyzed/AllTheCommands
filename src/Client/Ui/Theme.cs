@@ -34,4 +34,7 @@ public static class Theme
 
     /// <summary>A list row's height, in the 1600-high UI space.</summary>
     public const float RowHeight = 36f;
+
+    /// <summary>The same for the GM Commands lists.</summary>
+    public const float TallRowHeight = 50f;
 }

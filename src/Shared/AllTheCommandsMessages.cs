@@ -12,6 +12,10 @@ public static class AllTheCommandsProtocol
     public const string FoulbornTabUiPath = "Metadata/UI/Mods/all-the-commands/FoulbornTab.ui";
     public const string ListRowUiPath = "Metadata/UI/Mods/all-the-commands/ListRow.ui";
     public const string ListRowSmallUiPath = "Metadata/UI/Mods/all-the-commands/ListRowSmall.ui";
+    public const string ListRowTallUiPath = "Metadata/UI/Mods/all-the-commands/ListRowTall.ui";
+
+    /// <summary>The <see cref="ValuesRequest.Filter"/> values; empty asks for every value.</summary>
+    public const string UniqueValues = "unique", BaseValues = "base";
 
     /// <summary>Value kinds the server mod adds to the Gateway's own (area, item, monster ...).</summary>
     public const string KeystoneKind = "keystone";
@@ -73,11 +77,15 @@ public sealed record ExecuteRequest(int RequestId, string Command, string Argume
 /// <param name="Replies">The chat lines the command answered with (also shown in the chat panel).</param>
 public sealed record ExecuteResponse(int RequestId, string Command, bool Success, string Message, IReadOnlyList<string> Replies);
 
-/// <summary>C→S: completion values of one argument kind that contain <paramref name="Query"/>.</summary>
-public sealed record ValuesRequest(int RequestId, string Kind, string Query, int Limit);
+/// <summary>C→S: completion values of one argument kind that contain <paramref name="Query"/>, all of them or
+/// only uniques or bases (<see cref="AllTheCommandsProtocol.UniqueValues"/>).</summary>
+public sealed record ValuesRequest(int RequestId, string Kind, string Query, int Limit, string Filter = "");
 
 /// <summary>One completion value: what to type, and a detail line (an Id, a name or where it comes from).</summary>
-public sealed record ValueOption(string Value, string Detail);
+/// <param name="Unique">A unique item's name.</param>
+/// <param name="Art">An item's inventory art (a .dds path of the client), or null.</param>
+/// <param name="Width">The art's inventory cells across, and <paramref name="Height"/> down.</param>
+public sealed record ValueOption(string Value, string Detail, bool Unique = false, string? Art = null, int Width = 1, int Height = 1);
 
 /// <summary>S→C: matching completion values, best matches first.</summary>
 public sealed record ValuesResponse(int RequestId, string Kind, string Query, IReadOnlyList<ValueOption> Values, int TotalMatches);

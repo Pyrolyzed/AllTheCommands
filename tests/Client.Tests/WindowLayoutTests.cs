@@ -96,16 +96,23 @@ public sealed partial class WindowLayoutTests
 
         List<Box> gm = Read(at.Ui(AllTheCommandsProtocol.GmTabUiPath));
         Is(gm, "gm_tab_root", at.Tab, WindowLayout.TabHeight);
-        Is(gm, "list_host", at.CommandList, 29 * Theme.RowHeight);
-        Is(gm, "detail_title", at.DetailWidth, 44f);
-        Is(gm, "detail_panel", at.DetailWidth + 48f, ConsoleRoom.PanelHeight);
-        Is(gm, "param_choice_host_0", at.ParamWidth, 36f);
-        Is(gm, "param_switch_0", at.ParamWidth, 36f);
-        Is(gm, "suggestions_host", at.SuggestionList, CommandDetailView.SuggestionRows * Theme.RowHeight);
-        Is(gm, "suggestions_source_host", at.SideWidth, 36f);
-        Is(gm, "quick_host", at.QuickList, CommandDetailView.QuickListRows * Theme.RowHeight);
+        Is(gm, "list_host", at.CommandList, GmCommandsTab.ListRows * Theme.TallRowHeight);
+        Is(gm, "detail_title", at.DetailWidth, 50f);
+        Is(gm, "detail_panel", at.DetailWidth + 48f, DetailFlow.PanelHeight);
+        Is(gm, "param_row_0", at.DetailWidth, DetailFlow.ParameterRow);
+        Is(gm, "param_choice_host_0", at.ParamWidth, DetailFlow.ComboHeight);
+        Is(gm, "param_switch_0", at.ParamWidth, DetailFlow.EditorHeight);
+        Is(gm, "param_input_0", at.ParamWidth, DetailFlow.EditorHeight);
+        Is(gm, "suggestions_host", at.SuggestionList, CommandDetailView.SuggestionRows * Theme.TallRowHeight);
+        Is(gm, "suggestions_source_host", at.SideWidth, DetailFlow.ComboHeight);
+        Is(gm, "suggestions_filter_host", at.SideWidth, DetailFlow.ComboHeight);
+        Is(gm, "quick_host", at.SuggestionList, CommandDetailView.QuickListRows * Theme.TallRowHeight);
         Is(gm, "roll_label_0", at.DetailWidth - 96f, 36f);
-        Is(gm, "result_bar_ok", at.ResultWidth, 40f);
+        Is(gm, "line_well", at.DetailWidth, DetailFlow.Well);
+        Is(gm, "preview_panel", at.DetailWidth, DetailFlow.TallPreview);
+        Is(gm, "result_bar_ok", at.DetailWidth, DetailFlow.Bar);
+        Is(gm, "cmd_prev_button", at.CommandPager.Each, at.CommandPager.Height);
+        Is(gm, "sugg_prev_button", at.SuggestionPager.Each, at.SuggestionPager.Height);
 
         List<Box> items = Read(at.Ui(AllTheCommandsProtocol.FoulbornTabUiPath));
         Is(items, "source_title", at.SourceWidth - StepBadge.TitleRoom, 32f);
@@ -120,7 +127,7 @@ public sealed partial class WindowLayoutTests
             Is(items, host, at.FilterWidth, 36f);
     }
 
-    /// <summary>The three columns of GM Commands fill the tab, 14 units apart; the console's lines are where ConsoleRoom says.</summary>
+    /// <summary>The three columns of GM Commands fill the tab, 18 units apart, under the toolbar; Execute is where DetailFlow ends.</summary>
     [Theory]
     [MemberData(nameof(Layouts))]
     public void Gm_commands_fills_the_tab_with_three_columns(string name)
@@ -128,23 +135,27 @@ public sealed partial class WindowLayoutTests
         WindowLayout at = Layout(name);
         List<Box> gm = Read(at.Ui(AllTheCommandsProtocol.GmTabUiPath));
         Box One(string id) => Assert.Single(gm, b => b.Id == id);
-        Box list = One("list_panel"), detail = One("detail_panel"), suggestions = One("suggestions_card"), quick = One("quick_card");
-        Assert.Equal(list.X + list.Width + 14f, detail.X);
-        Assert.Equal(detail.X + detail.Width + 14f, suggestions.X);
+        Box toolbar = One("toolbar"), list = One("list_panel"), detail = One("detail_panel"), suggestions = One("suggestions_card"), quick = One("quick_card");
+        Assert.Equal(toolbar.Y + toolbar.Height + 18f, list.Y);
+        Assert.Equal(list.X + list.Width + 18f, detail.X);
+        Assert.Equal(detail.X + detail.Width + 18f, suggestions.X);
         Assert.Equal(at.Tab, suggestions.X + suggestions.Width);
+        Assert.All(new[] { list, detail, suggestions }, b => Assert.Equal(WindowLayout.TabHeight, b.Y + b.Height));
         Assert.Equal((suggestions.X, suggestions.Y, suggestions.Width, suggestions.Height), (quick.X, quick.Y, quick.Width, quick.Height));
+        Assert.Equal(DetailFlow.ExecuteTop, One("execute_button").Y);
+        Assert.Equal((at.CommandPager.X, at.CommandPager.Y), (One("cmd_prev_button").X, One("cmd_prev_button").Y));
+        Assert.Equal((at.SuggestionPager.X, at.SuggestionPager.Y), (One("sugg_prev_button").X, One("sugg_prev_button").Y));
+        Assert.DoesNotContain(gm, b => b.Id.StartsWith("console", StringComparison.Ordinal));
+    }
 
-        Assert.Equal(ConsoleRoom.ParamsTop, One("param_row_0").Y);
-        Assert.Equal(ConsoleRoom.ParamPitch, One("param_row_1").Y - One("param_row_0").Y);
-        Assert.Equal(ConsoleRoom.MaxLines, gm.Count(b => b.Id.StartsWith("console_line_", StringComparison.Ordinal)));
-        Assert.Equal((ConsoleRoom.RollsTop, ConsoleRoom.RollPitch), (One("roll_row_0").Y, One("roll_row_1").Y - One("roll_row_0").Y));
-        Assert.Equal(ConsoleRoom.WarningTop, One("warning_line_0").Y);
-        Box well = One("console_well");
-        Assert.Equal((ConsoleRoom.WellTop(ConsoleRoom.MaxLines), ConsoleRoom.WellHeight(ConsoleRoom.MaxLines)), (well.Y, well.Height));
-        Assert.True(One($"console_line_0").Y >= well.Y && well.Y + well.Height <= One("line_caption").Y);
-        Assert.True(One("line_well").Y + One("line_well").Height <= One("execute_button").Y);
-        foreach (string tall in new[] { "roll_row_9", "preview_panel" })
-            Assert.True(One(tall).Y + One(tall).Height <= ConsoleRoom.TallContentEnd, tall);
+    [Fact]
+    public void Tall_rows_have_the_list_s_row_height()
+    {
+        List<Box> row = Read(AllTheCommandsProtocol.ListRowTallUiPath);
+        Assert.Equal(Theme.TallRowHeight, row.Single(b => b.Id == "row_root").Height);
+        Assert.Equal(ScrollingList.IconSize, row.Single(b => b.Id == "row_icon").Width);
+        foreach (string id in new[] { "row_button", "row_highlight", "row_line", "row_label", "row_header", "row_note" })
+            Assert.Contains(row, b => b.Id == id);
     }
 
     [Theory]

@@ -24,7 +24,7 @@ public sealed partial class CommandCatalogTests
     [Fact]
     public void Descriptions_fit_their_lines()
     {
-        int width = TextFit.Chars(WindowLayout.Compact.DetailWidth, TextFit.Small);
+        int width = TextFit.Chars(WindowLayout.Compact.DetailWidth, TextFit.Normal);
         foreach (string name in CommandCatalog.DescribedNames)
         {
             string text = CommandCatalog.Describe(new CommandInfo(name, "/" + name, [])).Description;

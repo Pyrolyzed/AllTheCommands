@@ -46,5 +46,5 @@ public class ScrollingListLinesTests
 public class ResultBarFitWidthTests
 {
     [Fact]
-    public void CharsFor_Width_MatchesTextFit() => Assert.Equal(TextFit.Chars(600f - 24f, TextFit.Small), ResultBar.CharsFor(600f));
+    public void CharsFor_Width_MatchesTextFit() => Assert.Equal(TextFit.Chars(600f - ResultBar.Inset, TextFit.Small), ResultBar.CharsFor(600f));
 }

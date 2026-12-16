@@ -11,7 +11,9 @@ public sealed class SegmentedSwitch
 {
     private readonly IUiControl? _root;
     private readonly (IButton? Button, ILabel? Label, IUiControl? Highlight)[] _slots;
-    private readonly float _width, _height;
+    private readonly float _room, _height;
+    private readonly (float Left, float Top, float ParentWidth, float ParentHeight)? _place;
+    private float _width;
     private int _count;
 
     public int Selected { get; private set; }
@@ -19,10 +21,14 @@ public sealed class SegmentedSwitch
     /// <summary>Raised with the option the player clicked (not when <see cref="SetOptions"/> sets it).</summary>
     public event Action<int>? Changed;
 
-    public SegmentedSwitch(IUiControl layout, string id, int slots, float width, float height)
+    /// <param name="place">Where the switch is in its parent: it is then only as wide as its options need
+    /// (<see cref="WidthFor"/>), up to <paramref name="width"/>.</param>
+    public SegmentedSwitch(IUiControl layout, string id, int slots, float width, float height,
+        (float Left, float Top, float ParentWidth, float ParentHeight)? place = null)
     {
+        _place = place;
         _root = layout.Find<IUiControl>(id);
-        _width = width;
+        _room = _width = width;
         _height = height;
         _slots = new (IButton?, ILabel?, IUiControl?)[slots];
         for (int i = 0; i < slots; i++)
@@ -51,6 +57,11 @@ public sealed class SegmentedSwitch
     {
         _count = Math.Min(captions.Count, _slots.Length);
         Selected = Math.Clamp(selected, 0, Math.Max(0, _count - 1));
+        if (_place is { } at)
+        {
+            _width = WidthFor(captions, _room);
+            if (_root is not null) UiPlace.At(_root, at.Left, at.Top, _width, _height, at.ParentWidth, at.ParentHeight);
+        }
         var parts = Spread(_width, _count);
         for (int i = 0; i < _slots.Length; i++)
         {
@@ -90,6 +101,10 @@ public sealed class SegmentedSwitch
             if (label is not null) label.ForegroundColor = on ? "rgb(255, 255, 255)" : Theme.TextMuted;
         }
     }
+
+    /// <summary>The width these options need, each as wide as the longest, within <paramref name="room"/>.</summary>
+    public static float WidthFor(IReadOnlyList<string> captions, float room) => captions.Count == 0 ? room
+        : Math.Min(room, captions.Count * Math.Max(160f, captions.Max(c => c.Length) * TextFit.SmallCaps + 32f));
 
     /// <summary>Equal parts of a width, side by side with no gap; the widths sum to <paramref name="width"/>.</summary>
     public static (float X, float Width)[] Spread(float width, int count)

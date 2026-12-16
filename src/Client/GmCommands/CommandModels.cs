@@ -86,7 +86,7 @@ public sealed record ParamSpec(string Label, ParamKind Kind)
 
     /// <summary>A choice whose first option leaves the argument out.</summary>
     public static ParamSpec OptionalChoice(string label, string noneLabel, params string[] tokens) =>
-        Choice(label, [new ChoiceOption(noneLabel, string.Empty), .. tokens.Select(t => new ChoiceOption(Capitalize(t), t))]);
+        Choice(label, [new ChoiceOption(noneLabel, string.Empty), .. tokens.Select(t => new ChoiceOption(Capitalize(t), t))]) with { Hint = "optional" };
 
     /// <summary>A choice that always sends one of the tokens.</summary>
     public static ParamSpec RequiredChoice(string label, params string[] tokens) =>
@@ -96,12 +96,12 @@ public sealed record ParamSpec(string Label, ParamKind Kind)
     {
         string? range = (min, max) switch
         {
-            ({ } a, { } b) => $"{a} - {b}",
+            ({ } a, { } b) => $"{a}-{b}",
             ({ } a, null) => $"{a} or more",
             (null, { } b) => $"up to {b}",
             _ => null,
         };
-        return optional ? (range is null ? "optional" : $"optional, {range}") : range;
+        return optional ? (range is null ? "optional" : $"{range}, optional") : range;
     }
 
     internal static string Capitalize(string token) =>
