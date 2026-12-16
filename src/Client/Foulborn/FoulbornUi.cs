@@ -10,14 +10,14 @@ namespace DualMod.AllTheCommands.Client.Foulborn;
 /// </summary>
 public static class FoulbornColours
 {
-    public const string UniqueName = "rgb(214, 128, 62)";
+    public const string UniqueName = Theme.UniqueItem;
     public const string RareName = "rgb(255, 255, 119)";
     public const string MagicName = "rgb(154, 154, 255)";
     public const string NormalName = "rgb(200, 200, 200)";
-    public const string Modifier = "rgb(154, 154, 255)";
-    public const string Fractured = "rgb(190, 176, 136)";
+    public const string Modifier = Theme.MagicMod;
+    public const string Fractured = Theme.FracturedMod;
     public const string Enchant = "rgb(184, 218, 242)";
-    public const string Mutated = "rgb(218, 130, 226)";
+    public const string Mutated = Theme.FoulbornMod;
     public const string UniqueImplicit = "rgb(232, 196, 120)";
     public const string Empowered = "rgb(255, 150, 80)";
     public const string Corrupted = "rgb(236, 78, 72)";
@@ -69,6 +69,27 @@ public sealed class PolledTextBox
         box.Submitted += _ => { _left = -1f; Settled?.Invoke(Text); };
     }
 
+    private ILabel? _hint;
+    private float _width;
+    private bool _hintShown = true;
+
+    /// <summary>The hint at the box's right end (gen_ui.py: placeholder), hidden while the text reaches it.</summary>
+    public PolledTextBox WithHint(ILabel? hint, float width)
+    {
+        _hint = hint;
+        _width = width;
+        ShowHint();
+        return this;
+    }
+
+    private void ShowHint()
+    {
+        if (_hint is null) return;
+        bool shown = TextFit.LeavesHint(_seen, _hint.Text, _width);
+        if (shown == _hintShown) return;
+        _hint.Visible = _hintShown = shown;
+    }
+
     public ITextBox Box { get; }
 
     public string Text => TextBoxText.Read(Box).Trim();
@@ -84,6 +105,7 @@ public sealed class PolledTextBox
         TextBoxText.Write(Box, text);
         _seen = TextBoxText.Read(Box);
         _left = -1f;
+        ShowHint();
     }
 
     public void OnFrame(float deltaSeconds)
@@ -93,6 +115,7 @@ public sealed class PolledTextBox
         {
             _seen = now;
             _left = _delay;
+            ShowHint();
         }
         if (_left < 0f) return;
         _left -= deltaSeconds;
@@ -101,8 +124,11 @@ public sealed class PolledTextBox
 }
 
 /// <summary>Small helpers for the tab's .ui controls.</summary>
-internal static class UiBits
+public static class UiBits
 {
+    /// <summary>The Item Creator's combo boxes (gen_ui.py: combo_host).</summary>
+    public const float ComboHeight = 46f;
+
     /// <summary>Shows the whole of a cut label text on hover; set by the tab while it is built, null otherwise.</summary>
     public static CutTextTips? Tips { get; set; }
 

@@ -241,11 +241,11 @@ public sealed class CommandDetailView : IDisposable
 
         IUiControl suggestionsHost = root.Require<IUiControl>("suggestions_host");
         _suggestions = new PagedList(new ScrollingList(context, suggestionsHost, "atc_suggest", SuggestionsWidth, SuggestionsHeight,
-                scrollbarRoom: ScrollingList.PagedRoom, wrap: true, tall: true),
+                scrollbarRoom: ScrollingList.PagedRoom, wrap: true, look: RowLook.Tall),
             new PagerView(root, "sugg", WindowLayout.Current.SuggestionPager), SuggestionRows);
         _suggestions.RowSelected += OnSuggestionSelected;
         _quick = new ScrollingList(context, root.Require<IUiControl>("quick_host"), "atc_quick", SuggestionsWidth,
-            QuickListRows * Theme.TallRowHeight, scrollbarRoom: ScrollingList.PagedRoom, tall: true);
+            QuickListRows * Theme.TallRowHeight, scrollbarRoom: ScrollingList.PagedRoom, look: RowLook.Tall);
         _quick.RowSelected += row => _quickClicked = row;
 
         _execute.Clicked += OnExecuteClicked;

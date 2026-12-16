@@ -13,6 +13,8 @@ public static class AllTheCommandsProtocol
     public const string ListRowUiPath = "Metadata/UI/Mods/all-the-commands/ListRow.ui";
     public const string ListRowSmallUiPath = "Metadata/UI/Mods/all-the-commands/ListRowSmall.ui";
     public const string ListRowTallUiPath = "Metadata/UI/Mods/all-the-commands/ListRowTall.ui";
+    public const string ListRowModifierUiPath = "Metadata/UI/Mods/all-the-commands/ListRowModifier.ui";
+    public const string ListRowCardUiPath = "Metadata/UI/Mods/all-the-commands/ListRowCard.ui";
 
     /// <summary>The <see cref="ValuesRequest.Filter"/> values; empty asks for every value.</summary>
     public const string UniqueValues = "unique", BaseValues = "base";

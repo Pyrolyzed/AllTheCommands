@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using DualMod.AllTheCommands.Client.Foulborn;
 using DualMod.AllTheCommands.Client.GmCommands;
 using DualMod.AllTheCommands.Client.Ui;
 using DualMod.AllTheCommands.Shared;
@@ -148,16 +149,25 @@ public sealed partial class WindowLayoutTests
         Is(gm, "sugg_prev_button", at.SuggestionPager.Each, at.SuggestionPager.Height);
 
         List<Box> items = Read(at.Ui(AllTheCommandsProtocol.FoulbornTabUiPath));
-        Is(items, "source_title", at.SourceWidth - StepBadge.TitleRoom, 32f);
-        Is(items, "source_list_host", at.SourceList, 24 * Theme.RowHeight);
-        Is(items, "browser_list_host", at.ModifierList, 12 * Theme.RowHeight);
-        Is(items, "editor_list_host", at.ModifierList, 8 * Theme.RowHeight);
-        Is(items, "preview_list_host", at.PreviewList, 15 * Theme.RowHeight);
-        Is(items, "preview_status", at.PreviewWidth, 34f);
-        Is(items, "rarity_host", at.PreviewHalf, 36f);
-        Is(items, "preset_host", at.PresetList, 36f);
+        Is(items, "source_title", at.SourceWidth - StepBadge.TitleRoom, 34f);
+        Is(items, "source_list_host", at.SourceList, SourceSelector.PageSize * Theme.TallRowHeight);
+        Is(items, "browser_list_host", at.ModifierList, AffixBrowser.PageSize * Theme.ModifierRowHeight);
+        Is(items, "editor_list_host", at.ModifierList, SelectedAffixEditor.Rows * Theme.ModifierRowHeight);
+        Is(items, "preview_header", at.CardWidth, ItemCardFlow.Header);
+        Is(items, "preview_panel", at.PreviewWidth + 48f, WindowLayout.PanelHeight);
+        Is(items, "props_group", at.PreviewWidth, ItemCardFlow.PropertiesHeight);
+        Is(items, "custom_group", at.PreviewWidth, ItemCardFlow.CustomHeight(free: true));
+        Is(items, "preview_status", at.PreviewWidth, 48f);
+        Is(items, "generate_result_ok", at.PreviewWidth, 48f);
+        Is(items, "rarity_host", at.PreviewHalf, UiBits.ComboHeight);
+        Is(items, "preset_host", at.PresetList, UiBits.ComboHeight);
+        Is(items, "source_prev_button", at.SourcePager.Each, at.SourcePager.Height);
+        Is(items, "browser_prev_button", at.BrowserPager.Each, at.BrowserPager.Height);
+        Is(items, "browser_panel", at.BrowserPager.ParentWidth, at.BrowserPager.ParentHeight);
+        Is(items, "editor_panel", at.BrowserPager.ParentWidth, SlotRow.PanelHeight);
+        Is(items, "free_switch", at.FreeSwitch, 48f);
         foreach (string host in new[] { "pool_host", "side_host", "tag_host" })
-            Is(items, host, at.FilterWidth, 36f);
+            Is(items, host, at.FilterWidth, UiBits.ComboHeight);
     }
 
     /// <summary>The three columns of GM Commands fill the tab, 18 units apart, under the toolbar; Execute is where DetailFlow ends.</summary>
@@ -179,6 +189,50 @@ public sealed partial class WindowLayoutTests
         Assert.Equal((at.CommandPager.X, at.CommandPager.Y), (One("cmd_prev_button").X, One("cmd_prev_button").Y));
         Assert.Equal((at.SuggestionPager.X, at.SuggestionPager.Y), (One("sugg_prev_button").X, One("sugg_prev_button").Y));
         Assert.DoesNotContain(gm, b => b.Id.StartsWith("console", StringComparison.Ordinal));
+    }
+
+    /// <summary>The Item Creator's columns fill the tab as GM Commands' do, and nothing in a panel overlaps its pager.</summary>
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public void Item_creator_fills_the_tab_with_three_columns(string name)
+    {
+        WindowLayout at = Layout(name);
+        List<Box> items = Read(at.Ui(AllTheCommandsProtocol.FoulbornTabUiPath));
+        Box One(string id) => Assert.Single(items, b => b.Id == id);
+        Box toolbar = One("toolbar"), source = One("source_panel"), browser = One("browser_panel"), editor = One("editor_panel"), preview = One("preview_panel");
+        Assert.Equal(toolbar.Y + toolbar.Height + 18f, source.Y);
+        Assert.Equal(source.X + source.Width + 18f, browser.X);
+        Assert.Equal((browser.X, browser.Width, browser.Y + browser.Height + 18f), (editor.X, editor.Width, editor.Y));
+        Assert.Equal(browser.X + browser.Width + 18f, preview.X);
+        Assert.Equal(at.Tab, preview.X + preview.Width);
+        Assert.All(new[] { source, editor, preview }, b => Assert.Equal(WindowLayout.TabHeight, b.Y + b.Height));
+        Assert.Equal((at.SourcePager.X, at.SourcePager.Y), (One("source_prev_button").X, One("source_prev_button").Y));
+        Assert.Equal((at.BrowserPager.X, at.BrowserPager.Y), (One("browser_prev_button").X, One("browser_prev_button").Y));
+        Assert.True(at.BrowserPager.Left(PagerView.Buttons + 1, PagerView.Buttons + 2) + at.BrowserPager.Each <= One("browser_add_button").X);
+        Assert.Equal(ItemCardFlow.PropertiesTop(free: false), One("props_group").Y);
+        Assert.Equal((ItemCardFlow.Left(at), ItemCardFlow.Top), (One("preview_header").X, One("preview_header").Y));
+        // Siblings of a panel do not overlap (a hidden twin, a border behind a box and the item card aside).
+        foreach (Box panel in new[] { toolbar, source, browser, editor })
+        {
+            var own = items.Where(b => b.Parent == panel && !b.Id.EndsWith("_edge", StringComparison.Ordinal) && !b.Id.Contains("badge", StringComparison.Ordinal)
+                && !b.Id.StartsWith("slot", StringComparison.Ordinal) && !b.Id.Contains("_page_", StringComparison.Ordinal)
+                && !b.Id.EndsWith("_placeholder", StringComparison.Ordinal) && !b.Id.EndsWith("next_button", StringComparison.Ordinal)).ToList();
+            foreach (Box a in own)
+                foreach (Box b in own.Where(b => b != a))
+                    Assert.False(a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height, $"{a.Id} overlaps {b.Id}");
+        }
+    }
+
+    [Fact]
+    public void Modifier_and_card_rows_have_what_the_lists_fill()
+    {
+        List<Box> modifier = Read(AllTheCommandsProtocol.ListRowModifierUiPath), card = Read(AllTheCommandsProtocol.ListRowCardUiPath);
+        Assert.Equal(Theme.ModifierRowHeight, modifier.Single(b => b.Id == "row_root").Height);
+        Assert.Equal(ItemCardFlow.Row, card.Single(b => b.Id == "row_root").Height);
+        foreach (string id in new[] { "row_button", "row_highlight", "row_bar", "row_line", "row_label", "row_note" }.Concat(ModTag.Kinds.Select(k => $"row_tag_{k}")))
+            Assert.Contains(modifier, b => b.Id == id);
+        foreach (string id in new[] { "row_button", "row_label", "row_caps", "row_rule" })
+            Assert.Contains(card, b => b.Id == id);
     }
 
     [Fact]

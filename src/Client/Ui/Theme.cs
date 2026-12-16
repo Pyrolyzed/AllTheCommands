@@ -37,4 +37,7 @@ public static class Theme
 
     /// <summary>The same for the GM Commands lists.</summary>
     public const float TallRowHeight = 50f;
+
+    /// <summary>The same for the Item Creator's modifier lists.</summary>
+    public const float ModifierRowHeight = 42f;
 }

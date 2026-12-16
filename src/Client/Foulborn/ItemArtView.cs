@@ -5,13 +5,13 @@ using LocalExile.Client.Sdk.Engine;
 namespace DualMod.AllTheCommands.Client.Foulborn;
 
 /// <summary>
-/// The chosen item's inventory art beside its name in the preview (gen_ui.py: preview_art_host), as large as its
+/// The chosen item's inventory art beside its name card in the preview (gen_ui.py: preview_art_host), as large as its
 /// inventory footprint or shrunk to the host. Hidden while the server sends no art path.
 /// </summary>
 public sealed class ItemArtView : IDisposable
 {
     /// <summary>One inventory cell, in UI units.</summary>
-    public const float Cell = 47f;
+    public const float Cell = 70f;
 
     private readonly IClientContext _context;
     private readonly IUiControl? _host;

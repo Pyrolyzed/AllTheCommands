@@ -96,6 +96,29 @@ public static class TextFit
         return lines;
     }
 
+    /// <summary><paramref name="text"/> broken into lines no wider than <paramref name="width"/> by <see cref="Width"/>,
+    /// which is closer than a character count.</summary>
+    public static IReadOnlyList<string> WrapLine(string text, float width, float charWidth)
+    {
+        var lines = new List<string>();
+        string line = string.Empty;
+        foreach (string word in text.ReplaceLineEndings(" ").Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (line.Length > 0 && Width($"{line} {word}", charWidth) <= width) { line = $"{line} {word}"; continue; }
+            if (line.Length > 0) lines.Add(line);
+            line = word;
+            while (line.Length > 1 && Width(line, charWidth) > width)
+            {
+                int fits = line.Length - 1;
+                while (fits > 1 && Width(line[..fits], charWidth) > width) fits--;
+                lines.Add(line[..fits]);
+                line = line[fits..];
+            }
+        }
+        if (line.Length > 0) lines.Add(line);
+        return lines;
+    }
+
     /// <summary><see cref="Wrap(string?, int)"/> kept to <paramref name="maxLines"/> lines, the last ending in "..."
     /// when text was left out.</summary>
     public static IReadOnlyList<string> Wrap(string? text, int maxChars, int maxLines)

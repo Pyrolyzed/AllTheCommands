@@ -6,7 +6,7 @@ namespace AllTheCommands.Client.Tests;
 public sealed class ItemArtFitTests
 {
     [Fact]
-    public void Fits_Unchanged_WhenSmallEnough() => Assert.Equal((94f, 94f), ItemArtView.Fit(2, 2, 100f, 100f));
+    public void Fits_Unchanged_WhenSmallEnough() => Assert.Equal((140f, 140f), ItemArtView.Fit(2, 2, 142f, 292f));
 
     [Fact]
     public void Tall_ShrinksToHeight_KeepsRatio()
@@ -17,5 +17,5 @@ public sealed class ItemArtFitTests
     }
 
     [Fact]
-    public void NoSize_TreatedAsOneCell() => Assert.Equal((47f, 47f), ItemArtView.Fit(0, 0, 100f, 100f));
+    public void NoSize_TreatedAsOneCell() => Assert.Equal((70f, 70f), ItemArtView.Fit(0, 0, 100f, 100f));
 }

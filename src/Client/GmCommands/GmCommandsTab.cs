@@ -143,7 +143,7 @@ public sealed class GmCommandsTab : ITabPage
 
         IUiControl listHost = _layout.Require<IUiControl>("list_host");
         _list = new PagedList(new ScrollingList(_context, listHost, "atc_cmd", WindowLayout.Current.CommandList, ListRows * Theme.TallRowHeight,
-                scrollbarRoom: ScrollingList.PagedRoom, tall: true),
+                scrollbarRoom: ScrollingList.PagedRoom, look: RowLook.Tall),
             new PagerView(_layout, "cmd", WindowLayout.Current.CommandPager), ListRows);
         _list.RowSelected += OnRowSelected;
 

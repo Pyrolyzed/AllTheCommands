@@ -297,7 +297,7 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
             {
                 if (items.Find(baseId) is not { Supported: true } type || _uniqueEntries.ContainsKey(name)) continue;
                 var info = new FbUniqueInfo(name, type.Id, type.Name, type.Class, ClassName(type.Class), mutations,
-                    ArtPath: Art.ForUnique(name, type.Id));
+                    ArtPath: Art.ForUnique(name, type.Id), Width: type.Width, Height: type.Height);
                 _uniqueEntries[name] = new UniqueEntry(info, definition.Name, definition);
                 list.Add(info);
             }
@@ -341,7 +341,8 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
             if (IsCurrent(items, definition, type, legacy)) { current++; continue; }
             if (_uniqueEntries.ContainsKey(legacy.EntryName)) continue;
             var info = new FbUniqueInfo(legacy.EntryName, type.Id, type.Name, type.Class, ClassName(type.Class),
-                mutationCounts.GetValueOrDefault(definition.Name), Legacy: true, ArtPath: Art.ForUnique(definition.Name, type.Id));
+                mutationCounts.GetValueOrDefault(definition.Name), Legacy: true, ArtPath: Art.ForUnique(definition.Name, type.Id),
+                Width: type.Width, Height: type.Height);
             _uniqueEntries[legacy.EntryName] = new UniqueEntry(info, definition.Name, definition, legacy);
             list.Add(info);
             added++;

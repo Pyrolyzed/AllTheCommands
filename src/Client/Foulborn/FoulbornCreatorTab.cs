@@ -33,16 +33,12 @@ public sealed class FoulbornCreatorTab : ITabPage
     private ItemPreviewPanel? _preview;
     private PresetBar? _presets;
     private CutTextTips? _tips;
-    /// <summary>gen_ui.py: switch('free_switch', ..., 120, 40, ...).</summary>
-    private const float FreeSwitchWidth = 120f;
     private SegmentedSwitch? _modeSwitch, _freeSwitch;
     private StepBadge[] _steps = [];
     private ResultBar? _generateResult;
-    /// <summary>Boxes per side of the slot counters (gen_ui.py: slot_p_0..5, slot_s_0..5).</summary>
-    private const int SlotBoxes = 6;
-    private readonly List<(IUiControl? Box, IUiControl? On)>[] _slotBoxes = [[], []];
-    private ILabel? _slotsExtra;
-    private readonly ILabel?[] _slotCaptions = new ILabel?[2];
+    /// <summary>The slot counters (gen_ui.py: slots_{group}_caption, slot_{group}_{k}): prefixes, suffixes, fractured, Foulborn.</summary>
+    private static readonly string[] SlotGroups = ["p", "s", "f", "m"];
+    private (ILabel? Caption, (IUiControl? Box, IUiControl? On)[] Boxes)[] _slots = [];
     private bool _classesRequested;
     private float _previewIn = -1f;
     private FoulbornItemCode? _pendingCode;
@@ -77,23 +73,17 @@ public sealed class FoulbornCreatorTab : ITabPage
         _tips = new CutTextTips();
         UiBits.Tips = _tips;
 
-        _modeSwitch = new SegmentedSwitch(_layout, "mode_switch", 2, WindowLayout.Current.SourceWidth, 40f);
+        _modeSwitch = new SegmentedSwitch(_layout, "mode_switch", 2, WindowLayout.Current.SourceWidth, 48f);
         _modeSwitch.SetOptions(["Unique items", "Item bases"], 0);
         _modeSwitch.Changed += i => SwitchMode(i == 0 ? FoulbornMode.Unique : FoulbornMode.Base);
-        _freeSwitch = new SegmentedSwitch(_layout, "free_switch", 2, FreeSwitchWidth, 40f);
+        _freeSwitch = new SegmentedSwitch(_layout, "free_switch", 2, WindowLayout.Current.FreeSwitch, 48f);
         _freeSwitch.SetOptions(["Off", "On"], 0);
         _freeSwitch.Changed += i => { if ((i == 1) != _draft.Free) ToggleFree(); };
         _steps = [.. new[] { "source_title", "browser_title", "editor_title", "preview_title" }.Select(id => new StepBadge(_layout, id))];
         _generateResult = new ResultBar(_layout, "generate_result", WindowLayout.Current.PreviewWidth);
-        for (int side = 0; side < 2; side++)
-            for (int k = 0; k < SlotBoxes; k++)
-            {
-                string id = $"slot_{(side == 0 ? "p" : "s")}_{k}";
-                _slotBoxes[side].Add((_layout.Find<IUiControl>(id), _layout.Find<IUiControl>($"{id}_on")));
-            }
-        _slotsExtra = _layout.Find<ILabel>("slots_extra_label");
-        _slotCaptions[0] = _layout.Find<ILabel>("slots_p_caption");
-        _slotCaptions[1] = _layout.Find<ILabel>("slots_s_caption");
+        IUiWindow layout = _layout;
+        _slots = [.. SlotGroups.Select(g => (layout.Find<ILabel>($"slots_{g}_caption"), Enumerable.Range(0, SlotRow.MostBoxes)
+            .Select(k => (layout.Find<IUiControl>($"slot_{g}_{k}"), layout.Find<IUiControl>($"slot_{g}_{k}_on"))).ToArray()))];
 
         _source = new SourceSelector(_context, _client, _layout);
         _source.UniquePicked += u => { _client.RequestUniqueDetail(u.Name); Say($"Loading {u.Name}...", Theme.TextMuted); };
@@ -860,27 +850,43 @@ public sealed class FoulbornCreatorTab : ITabPage
         for (int i = 0; i < _steps.Length; i++) _steps[i].Set(done[i]);
 
         var (prefixes, suffixes, fractured, foulborn) = SlotCount.Of(_draft);
-        SlotUse[] sides = [prefixes, suffixes];
-        bool affixes = chosen && _draft.Mode == FoulbornMode.Base;
-        for (int side = 0; side < 2; side++)
+        // A unique has no affix slots of its own; a base shows Foulborn only in free mode, once it has one.
+        bool affixes = _draft.Mode == FoulbornMode.Base;
+        (SlotGroup Group, bool Shown)[] groups =
+        [
+            (new("Prefixes", prefixes.Used, prefixes.Max), chosen && affixes),
+            (new("Suffixes", suffixes.Used, suffixes.Max), chosen && affixes),
+            (new("Fractured", fractured, 1), chosen),
+            (new("Foulborn", foulborn, 1), chosen && (!affixes || foulborn > 0)),
+        ];
+        var places = new Queue<SlotPlace>(SlotRow.Place([.. groups.Where(g => g.Shown).Select(g => g.Group)], WindowLayout.Current.ModifierWidth));
+        float panelWidth = WindowLayout.Current.ModifierWidth + 48f;
+        for (int i = 0; i < _slots.Length; i++)
         {
-            // The P / S letter only next to its boxes (seen in game: a lone "P  S" over the buttons).
-            if (_slotCaptions[side] is { } caption) caption.Visible = affixes;
-            for (int k = 0; k < SlotBoxes; k++)
+            var (caption, boxes) = _slots[i];
+            SlotPlace? place = groups[i].Shown ? places.Dequeue() : null;
+            if (caption is not null)
             {
-                var (box, on) = _slotBoxes[side][k];
-                // A box per slot the item may have (more while free mode goes past it); filled while used.
-                bool shown = affixes && k < Math.Max(sides[side].Max, sides[side].Used);
-                if (box is not null) box.Visible = shown;
-                if (on is not null) on.Visible = shown && k < sides[side].Used;
+                caption.Visible = place is not null;
+                if (place is not null)
+                {
+                    UiPlace.At(caption, 24f + place.Caption, SlotRow.Top, place.CaptionWidth, SlotRow.Height, panelWidth, SlotRow.PanelHeight);
+                    caption.Text = groups[i].Group.Caption;
+                }
             }
-        }
-        if (_slotsExtra is not null)
-        {
-            var extra = new List<string>();
-            if (fractured > 0) extra.Add($"Fractured {fractured}");
-            if (foulborn > 0) extra.Add($"Foulborn {foulborn}");
-            _slotsExtra.Text = string.Join("  ", extra);
+            for (int k = 0; k < boxes.Length; k++)
+            {
+                bool shown = place is not null && k < place.Boxes;
+                void Box(IUiControl? box, bool visible)
+                {
+                    if (box is null) return;
+                    box.Visible = visible;
+                    if (visible) UiPlace.At(box, 24f + place!.FirstBox + k * SlotRow.Pitch, SlotRow.Top + (SlotRow.Height - SlotRow.BoxSize) / 2f,
+                        SlotRow.BoxSize, SlotRow.BoxSize, panelWidth, SlotRow.PanelHeight);
+                }
+                Box(boxes[k].Box, shown);
+                Box(boxes[k].On, shown && k < groups[i].Group.Used);
+            }
         }
     }
 

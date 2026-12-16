@@ -207,8 +207,9 @@ public sealed record FbBaseInfo(string Id, string Name, string ClassId, string C
 /// <param name="Mutations">How many MutatedUnique* (Foulborn) modifiers it has; 0 means no Foulborn version exists.</param>
 /// <param name="Legacy">An older version of the unique (Path of Building's legacy variants), not the one the game drops.</param>
 /// <param name="ArtPath">Its inventory art (its own, else its base's); null when the tables give none.</param>
+/// <param name="Width">Its inventory cells, for drawing the art in shape.</param>
 public sealed record FbUniqueInfo(string Name, string BaseId, string BaseName, string ClassId, string ClassName, int Mutations,
-    bool Legacy = false, string? ArtPath = null);
+    bool Legacy = false, string? ArtPath = null, int Width = 1, int Height = 1);
 
 /// <summary>C→S: the item classes.</summary>
 public sealed record FbClassesRequest(int RequestId);

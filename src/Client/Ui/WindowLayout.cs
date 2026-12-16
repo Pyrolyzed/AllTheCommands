@@ -31,6 +31,9 @@ public sealed record WindowLayout(string Suffix, float Window, float SourcePanel
     /// <inheritdoc cref="Tab"/>
     public const float TabHeight = 1224f;
 
+    /// <summary>A tab's panels, under its toolbar.</summary>
+    public const float PanelHeight = TabHeight - 106f;
+
     /// <summary>This layout's version of a .ui file.</summary>
     public string Ui(string path) => path.Insert(path.Length - ".ui".Length, Suffix);
 
@@ -53,15 +56,22 @@ public sealed record WindowLayout(string Suffix, float Window, float SourcePanel
     public float SuggestionList => SidePanel - 40f;
 
     // Item Creator
-    public float SourceWidth => SourcePanel - 24f;
-    public float SourceList => SourcePanel - 12f;
-    private float MiddlePanel => Tab - SourcePanel - PreviewPanel - 24f;
+    public float SourceWidth => SourcePanel - 48f;
+    public float SourceList => SourcePanel - 40f;
+    public PagerPlace SourcePager => PagerPlace.In(SourcePanel);
+    private float MiddlePanel => Tab - SourcePanel - PreviewPanel - 36f;
     /// <summary>The lists of the browser and the editor.</summary>
-    public float ModifierList => MiddlePanel - 12f;
-    public float ModifierWidth => MiddlePanel - 24f;
+    public float ModifierList => MiddlePanel - 40f;
+    public float ModifierWidth => MiddlePanel - 48f;
+    /// <summary>Left of the button that adds the modifier.</summary>
+    public PagerPlace BrowserPager => new(24f, 534f, ModifierWidth - 268f, 44f,
+        Math.Min(56f, MathF.Floor((ModifierWidth - 268f - (PagerView.Buttons + 1) * PagerPlace.Gap) / (PagerView.Buttons + 2))), MiddlePanel, 602f, Centred: false);
     public float FilterWidth => (ModifierWidth - 8f) / 2f;
-    public float PreviewWidth => PreviewPanel - 24f;
-    public float PreviewList => PreviewPanel - 12f;
+    public float PreviewWidth => PreviewPanel - 48f;
     public float PreviewHalf => (PreviewWidth - 8f) / 2f;
-    public float PresetList => Window > Compact.Window ? 470f : 310f;
+    /// <summary>The item card, right of the item's art.</summary>
+    public float CardWidth => PreviewWidth - Foulborn.ItemCardFlow.ArtWidth(this) - 18f;
+    public float PresetList => Window > Compact.Window ? 380f : 250f;
+    public float PresetName => Window > Compact.Window ? 498f : 248f;
+    public float FreeSwitch => Window > Compact.Window ? 200f : 140f;
 }

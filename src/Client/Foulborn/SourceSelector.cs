@@ -14,8 +14,8 @@ namespace DualMod.AllTheCommands.Client.Foulborn;
 /// </summary>
 public sealed class SourceSelector : IDisposable
 {
-    /// <summary>As many as the list shows, so it never scrolls beside its pager (gen_ui.py: listbox('source_list', ..., 24)).</summary>
-    private const int PageSize = 24;
+    /// <summary>As many as the list shows, so it never scrolls beside its pager (gen_ui.py: source_list_host).</summary>
+    public const int PageSize = 14;
     private static float ListWidth => WindowLayout.Current.SourceList;
     private const string AllClasses = "All item classes";
 
@@ -25,7 +25,8 @@ public sealed class SourceSelector : IDisposable
     private readonly PolledTextBox _search;
     private readonly ClassPicker _classPicker;
     private readonly IButton? _toggle;
-    private readonly ILabel? _title, _count, _page, _toggleCaption;
+    private readonly ILabel? _title, _count, _toggleCaption;
+    private readonly IUiControl? _toggleOn;
 
     private IReadOnlyList<FbClassInfo> _classes = [];
     private List<string> _classIds = [""];
@@ -50,10 +51,11 @@ public sealed class SourceSelector : IDisposable
         _client = client;
         _title = layout.Find<ILabel>("source_title");
         _count = layout.Find<ILabel>("source_count_label");
-        _page = layout.Find<ILabel>("source_page_label");
+        _toggleOn = layout.Find<IUiControl>("source_toggle_button_highlight");
         _toggleCaption = UiBits.CaptionOf(layout, "source_toggle_button");
 
-        _search = new PolledTextBox(layout.Require<ITextBox>("source_search_box"), 64);
+        _search = new PolledTextBox(layout.Require<ITextBox>("source_search_box"), 64)
+            .WithHint(layout.Find<ILabel>("source_search_placeholder"), WindowLayout.Current.SourceWidth - 118f);
         _search.Settled += _ => Reload(0);
         if (layout.Find<IButton>("source_clear_button") is { } clear)
             clear.Clicked += () => { _search.Write(string.Empty); _classPicker?.Select(0); _classPicker?.Close(); Reload(0); };
@@ -72,10 +74,11 @@ public sealed class SourceSelector : IDisposable
                 FillClasses();
                 Reload(0);
             };
-        _pager = new PagerView(layout, "source");
+        _pager = new PagerView(layout, "source", WindowLayout.Current.SourcePager);
         _pager.PageChosen += page => Reload((page - 1) * PageSize);
 
-        _list = new ScrollingList(context, layout.Require<IUiControl>("source_list_host"), "atc_fb_src", ListWidth, 24 * Theme.RowHeight, wrap: true);
+        _list = new ScrollingList(context, layout.Require<IUiControl>("source_list_host"), "atc_fb_src", ListWidth, PageSize * Theme.TallRowHeight,
+            scrollbarRoom: ScrollingList.PagedRoom, look: RowLook.Tall);
         _list.RowSelected += OnRowSelected;
 
         _client.ClassesReceived += OnClasses;
@@ -90,7 +93,7 @@ public sealed class SourceSelector : IDisposable
         _mode = mode;
         _selectedKey = null;
         _classPicker.Close();
-        UiBits.Set(_title, mode == FoulbornMode.Unique ? "CHOOSE A UNIQUE" : "CHOOSE A BASE", WindowLayout.Current.SourceWidth - StepBadge.TitleRoom, TextFit.SmallCaps, Theme.Heading);
+        UiBits.Set(_title, mode == FoulbornMode.Unique ? "Choose a unique" : "Choose a base", WindowLayout.Current.SourceWidth - StepBadge.TitleRoom, TextFit.SmallCaps, Theme.Heading);
         ShowToggle();
         FillClasses();
         Reload(0);
@@ -107,6 +110,7 @@ public sealed class SourceSelector : IDisposable
     {
         // It only filters uniques, so the item bases have no use for it.
         if (_toggle is not null) _toggle.Visible = _mode == FoulbornMode.Unique;
+        if (_toggleOn is not null) _toggleOn.Visible = _filter == UniqueFilter.FoulbornOnly;
         if (_toggleCaption is null) return;
         _toggleCaption.Text = _filter switch
         {
@@ -159,7 +163,7 @@ public sealed class SourceSelector : IDisposable
         _total = response.Total;
         _offset = response.Offset;
         var rows = _uniques.Select(u => new ListRow(u.Name, u.Mutations > 0 ? FoulbornColours.UniqueName : Theme.TextMuted,
-            Tooltip: () => UniqueTooltip(u))).ToList();
+            Tooltip: () => UniqueTooltip(u), Icon: new RowIcon(u.ArtPath, u.Width, u.Height))).ToList();
         int selected = _uniques.ToList().FindIndex(u => u.Name == _selectedKey);
         ShowRows(rows, selected, _filter switch
         {
@@ -175,7 +179,8 @@ public sealed class SourceSelector : IDisposable
         _bases = response.Bases;
         _total = response.Total;
         _offset = response.Offset;
-        var rows = _bases.Select(b => new ListRow(b.Name, FoulbornColours.NormalName, Tooltip: () => BaseTooltip(b))).ToList();
+        var rows = _bases.Select(b => new ListRow(b.Name, FoulbornColours.NormalName, Tooltip: () => BaseTooltip(b),
+            Icon: new RowIcon(b.ArtPath, b.Width, b.Height))).ToList();
         int selected = _bases.ToList().FindIndex(b => b.Id == _selectedKey);
         ShowRows(rows, selected, "No base matches");
     }
@@ -187,7 +192,6 @@ public sealed class SourceSelector : IDisposable
         if (_count is not null) _count.Text = $"{_total} found";
         _pages.At(_offset, _total, PageSize);
         _pager.Show(_pages);
-        if (_page is not null) _page.Text = "";
     }
 
     private void OnRowSelected(int index)

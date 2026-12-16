@@ -2,8 +2,9 @@ using LocalExile.Client.Sdk.Engine;
 
 namespace DualMod.AllTheCommands.Client.Ui;
 
-/// <summary>The row a pager's buttons are centred in, inside a panel (tools/gen_ui.py: gm_tab's pagers).</summary>
-public sealed record PagerPlace(float X, float Y, float Width, float Height, float Each, float ParentWidth, float ParentHeight)
+/// <summary>The row a pager's buttons are centred in (or start at the left of), inside a panel (tools/gen_ui.py: gm_tab's pagers).</summary>
+public sealed record PagerPlace(float X, float Y, float Width, float Height, float Each, float ParentWidth, float ParentHeight,
+    bool Centred = true)
 {
     public const float Gap = 6f;
 
@@ -18,7 +19,7 @@ public sealed record PagerPlace(float X, float Y, float Width, float Height, flo
 
     /// <summary>The left edge of button <paramref name="index"/> of <paramref name="count"/>.</summary>
     public float Left(int index, int count) =>
-        X + (Width - count * Each - (count - 1) * Gap) / 2f + index * (Each + Gap);
+        X + (Centred ? (Width - count * Each - (count - 1) * Gap) / 2f : 0f) + index * (Each + Gap);
 }
 
 /// <summary>
