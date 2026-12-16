@@ -98,6 +98,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _probe = UiProbe.CreateIfEnabled(context);
 #endif
         ExternalTabs.PublishHost(ShowExternalStatus);
+        ExternalTabs.PublishText(TextBoxText.Read, TextBoxText.Write);
         // An area change closes the window, as it closes the game's own panels.
         context.Game.Lifecycle.AreaLeft += OnAreaChanged;
         context.Game.Lifecycle.AreaEntered += OnAreaChanged;

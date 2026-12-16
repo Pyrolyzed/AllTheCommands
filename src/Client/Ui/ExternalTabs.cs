@@ -14,6 +14,9 @@ namespace DualMod.AllTheCommands.Client.Ui;
 ///   while All The Commands is loaded.</item>
 ///   <item>Its entry <c>"page"</c> is a <c>(float Width, float Height)</c>: the room a tab's layout has in the window, in
 ///   .ui units, set before any tab is built (All The Commands 2.0.0 and later).</item>
+///   <item>Its entry <c>"text"</c> is a <c>(Func&lt;ITextBox, string&gt; Read, Action&lt;ITextBox, string&gt; Write)</c>: the text of
+///   a .ui text box, which LECE itself does not reach on 3.29.3d (see <see cref="TextBoxText"/>; 2.5.0 and later). A box
+///   raises no event when the player types, so read it in Frame.</item>
 ///   <item>Its entry <c>"tabs"</c> is a <c>ConcurrentDictionary&lt;string, object&gt;</c>: mod id →
 ///   <c>(string Title, Action&lt;IUiControl&gt; Build, Action Shown, Action&lt;float&gt; Frame, Action Closed)</c>.
 ///   A mod adds its tab on load and removes it on unload. The window reads the list each time it opens, after its own
@@ -26,6 +29,7 @@ public static class ExternalTabs
     public const string HostEntry = "host";
     public const string TabsEntry = "tabs";
     public const string PageEntry = "page";
+    public const string TextEntry = "text";
 
     public sealed record Descriptor(string Id, (string Title, Action<IUiControl> Build, Action Shown, Action<float> Frame, Action Closed) Tab);
 
@@ -49,7 +53,14 @@ public static class ExternalTabs
 
     public static void PublishPageSize(float width, float height) => Registry()[PageEntry] = (width, height);
 
-    public static void WithdrawHost() => Registry().TryRemove(HostEntry, out _);
+    public static void PublishText(Func<ITextBox, string> read, Action<ITextBox, string> write) => Registry()[TextEntry] = (read, write);
+
+    /// <summary>Takes back what calls into this mod's code.</summary>
+    public static void WithdrawHost()
+    {
+        Registry().TryRemove(HostEntry, out _);
+        Registry().TryRemove(TextEntry, out _);
+    }
 
     /// <summary>The registered tabs, ordered by mod id; an entry of any other shape is skipped.</summary>
     public static IReadOnlyList<Descriptor> Descriptors()

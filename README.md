@@ -101,6 +101,7 @@ Another client mod can add its own tab to the window without referencing this mo
 - Entry `"tabs"` is a `ConcurrentDictionary<string, object>` from your mod id to `(string Title, Action<IUiControl> Build, Action Shown, Action<float> Frame, Action Closed)`. Add it in `Load`, remove it in `Unload`.
 - Entry `"host"` is an `Action<string>` that shows a line in the window's footer. It is there while All The Commands is loaded.
 - Entry `"page"` is a `(float Width, float Height)`: the room your layout has, in `.ui` units (2.0.0 and later; 1390 x 756 before). Read it in `Build`; it depends on the screen.
+- Entry `"text"` is a `(Func<ITextBox, string> Read, Action<ITextBox, string> Write)` for the text of your `.ui` text boxes, which LECE does not reach on 3.29.3d (2.5.0 and later). A box raises no event when the player types, so read it in `Frame`. Take it in `Build` and let go of it in `Closed`.
 
 The window reads the tabs each time it opens and puts them after its own, ordered by mod id. `Build` gets the tab's content container the first time the tab is selected (so a window opens without building every tab); `Shown` runs when the tab is selected, `Frame` once per game frame while the window is open and the tab has been built, and `Closed` when the window closes (only for a tab that was built). If a call throws, the error is logged, the tab shows "This tab failed: …" and the rest of the window keeps working. Put `"all-the-commands"` in your `nativeClient.depends` so your mod loads after this one.
 
