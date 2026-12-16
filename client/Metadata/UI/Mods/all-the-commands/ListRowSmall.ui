@@ -31,8 +31,8 @@ begin Frame
 			location = 0, 1;
 			size = 400, 34;
 			visible = false;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/RowSelected", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 122, 24, 20 );
 			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Frame

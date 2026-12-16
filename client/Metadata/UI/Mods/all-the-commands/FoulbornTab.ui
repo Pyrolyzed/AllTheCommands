@@ -46,8 +46,8 @@ begin Frame
 					location = 0, 0;
 					size = 60, 40;
 					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					background_colour = argb( 255, 122, 24, 20 );
 					pixel_border_colour = rgb( 255, 90, 69 );
 				end
 
@@ -77,8 +77,8 @@ begin Frame
 					location = 0, 0;
 					size = 60, 40;
 					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					background_colour = argb( 255, 122, 24, 20 );
 					pixel_border_colour = rgb( 255, 90, 69 );
 				end
 
@@ -143,13 +143,23 @@ begin Frame
 			text = "";
 		end
 
-		begin BasicButton
+		begin Button
 			id = preset_save_button;
 			location = 1220, 0;
 			size = 100, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = preset_save_button_edge;
+				location = 0, 0;
+				size = 100, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = preset_save_label;
@@ -164,13 +174,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = preset_load_button;
 			location = 1326, 0;
 			size = 100, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = preset_load_button_edge;
+				location = 0, 0;
+				size = 100, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = preset_load_label;
@@ -185,13 +205,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = preset_delete_button;
 			location = 1432, 0;
 			size = 110, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = preset_delete_button_edge;
+				location = 0, 0;
+				size = 110, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = preset_delete_label;
@@ -206,13 +236,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = preset_copy_button;
 			location = 1548, 0;
 			size = 100, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = preset_copy_button_edge;
+				location = 0, 0;
+				size = 100, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = preset_copy_label;
@@ -246,13 +286,23 @@ begin Frame
 			text = "Item code";
 		end
 
-		begin BasicButton
+		begin Button
 			id = code_import_button;
 			location = 1940, 0;
 			size = 130, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = code_import_button_edge;
+				location = 0, 0;
+				size = 130, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = code_import_label;
@@ -267,13 +317,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = code_export_button;
 			location = 2076, 0;
 			size = 130, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = code_export_button_edge;
+				location = 0, 0;
+				size = 130, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = code_export_label;
@@ -288,13 +348,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = code_held_button;
 			location = 2212, 0;
 			size = 118, 44;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = code_held_button_edge;
+				location = 0, 0;
+				size = 118, 44;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = code_held_label;
@@ -314,15 +384,15 @@ begin Frame
 		id = source_panel;
 		location = 0, 56;
 		size = 560, 1168;
-		background_colour = argb( 255, 13, 8, 8 );
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Frame
 			id = source_title_badge;
 			location = 12, 12;
 			size = 28, 28;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 179, 35, 29 );
 			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
@@ -374,26 +444,18 @@ begin Frame
 
 		begin Frame
 			id = source_title_rule;
-			location = 12, 44;
-			size = 536, 1;
+			location = 12, 43;
+			size = 536, 3;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
-		end
-
-		begin Frame
-			id = source_title_ornament_line;
-			location = 508, 26;
-			size = 28, 1;
-			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
 		end
 
 		begin Frame
 			id = source_title_ornament;
-			location = 538, 22;
-			size = 9, 9;
+			location = 528, 16;
+			size = 20, 20;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 255, 90, 69 );
 		end
 
 		begin Frame
@@ -416,8 +478,8 @@ begin Frame
 					location = 0, 0;
 					size = 268, 40;
 					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					background_colour = argb( 255, 122, 24, 20 );
 					pixel_border_colour = rgb( 255, 90, 69 );
 				end
 
@@ -447,8 +509,8 @@ begin Frame
 					location = 0, 0;
 					size = 268, 40;
 					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					background_colour = argb( 255, 122, 24, 20 );
 					pixel_border_colour = rgb( 255, 90, 69 );
 				end
 
@@ -487,13 +549,23 @@ begin Frame
 			text = "";
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_clear_button;
 			location = 438, 100;
 			size = 110, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_clear_button_edge;
+				location = 0, 0;
+				size = 110, 40;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = source_clear_label;
@@ -528,26 +600,32 @@ begin Frame
 				text = "All item classes";
 			end
 
-			begin Label
+			begin Frame
 				id = source_class_arrow;
-				location = 504, 0;
-				size = 26, 40;
-				auto_size = false;
-				text_align = MiddleCentre;
-				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 255, 122, 92 );
+				location = 506, 10;
+				size = 20, 20;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/Arrow", stretch;
 				mouse_enabled = false;
-				text = "v";
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_toggle_button;
 			location = 12, 200;
 			size = 250, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_toggle_button_edge;
+				location = 0, 0;
+				size = 250, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = source_toggle_label;
@@ -587,13 +665,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_prev_button;
 			location = 12, 1122;
 			size = 48, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_prev_button_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = source_prev_label;
@@ -608,22 +696,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_page_0_button;
 			location = 66, 1122;
 			size = 48, 36;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_page_0_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = source_page_0_highlight;
 				location = 0, 0;
 				size = 48, 36;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -640,22 +738,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_page_1_button;
 			location = 120, 1122;
 			size = 48, 36;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_page_1_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = source_page_1_highlight;
 				location = 0, 0;
 				size = 48, 36;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -672,22 +780,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_page_2_button;
 			location = 174, 1122;
 			size = 48, 36;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_page_2_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = source_page_2_highlight;
 				location = 0, 0;
 				size = 48, 36;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -704,22 +822,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_page_3_button;
 			location = 228, 1122;
 			size = 48, 36;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_page_3_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = source_page_3_highlight;
 				location = 0, 0;
 				size = 48, 36;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -736,22 +864,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_page_4_button;
 			location = 282, 1122;
 			size = 48, 36;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_page_4_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = source_page_4_highlight;
 				location = 0, 0;
 				size = 48, 36;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -768,22 +906,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_page_5_button;
 			location = 336, 1122;
 			size = 48, 36;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_page_5_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = source_page_5_highlight;
 				location = 0, 0;
 				size = 48, 36;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -800,22 +948,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_page_6_button;
 			location = 390, 1122;
 			size = 48, 36;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_page_6_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = source_page_6_highlight;
 				location = 0, 0;
 				size = 48, 36;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -832,13 +990,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = source_next_button;
 			location = 444, 1122;
 			size = 48, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = source_next_button_edge;
+				location = 0, 0;
+				size = 48, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = source_next_label;
@@ -869,15 +1037,15 @@ begin Frame
 		id = browser_panel;
 		location = 572, 56;
 		size = 1000, 640;
-		background_colour = argb( 255, 13, 8, 8 );
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Frame
 			id = browser_title_badge;
 			location = 12, 12;
 			size = 28, 28;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 179, 35, 29 );
 			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
@@ -929,26 +1097,18 @@ begin Frame
 
 		begin Frame
 			id = browser_title_rule;
-			location = 12, 44;
-			size = 976, 1;
+			location = 12, 43;
+			size = 976, 3;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
-		end
-
-		begin Frame
-			id = browser_title_ornament_line;
-			location = 948, 26;
-			size = 28, 1;
-			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
 		end
 
 		begin Frame
 			id = browser_title_ornament;
-			location = 978, 22;
-			size = 9, 9;
+			location = 968, 16;
+			size = 20, 20;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 255, 90, 69 );
 		end
 
 		begin Label
@@ -1018,13 +1178,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_prev_button;
 			location = 12, 586;
 			size = 45, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_prev_button_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = browser_prev_label;
@@ -1039,22 +1209,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_page_0_button;
 			location = 63, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_page_0_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = browser_page_0_highlight;
 				location = 0, 0;
 				size = 45, 42;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -1071,22 +1251,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_page_1_button;
 			location = 114, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_page_1_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = browser_page_1_highlight;
 				location = 0, 0;
 				size = 45, 42;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -1103,22 +1293,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_page_2_button;
 			location = 165, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_page_2_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = browser_page_2_highlight;
 				location = 0, 0;
 				size = 45, 42;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -1135,22 +1335,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_page_3_button;
 			location = 216, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_page_3_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = browser_page_3_highlight;
 				location = 0, 0;
 				size = 45, 42;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -1167,22 +1377,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_page_4_button;
 			location = 267, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_page_4_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = browser_page_4_highlight;
 				location = 0, 0;
 				size = 45, 42;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -1199,22 +1419,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_page_5_button;
 			location = 318, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_page_5_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = browser_page_5_highlight;
 				location = 0, 0;
 				size = 45, 42;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -1231,22 +1461,32 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_page_6_button;
 			location = 369, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_page_6_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Frame
 				id = browser_page_6_highlight;
 				location = 0, 0;
 				size = 45, 42;
 				visible = false;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 				mouse_enabled = false;
-				background_colour = argb( 255, 179, 35, 29 );
 				pixel_border_colour = rgb( 255, 90, 69 );
 			end
 
@@ -1263,13 +1503,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_next_button;
 			location = 420, 586;
 			size = 45, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = browser_next_button_edge;
+				location = 0, 0;
+				size = 45, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = browser_next_label;
@@ -1295,13 +1545,23 @@ begin Frame
 			text = "";
 		end
 
-		begin BasicButton
+		begin Button
 			id = browser_add_button;
 			location = 688, 586;
 			size = 300, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 179, 35, 29 );
-			pixel_border_colour = rgb( 255, 90, 69 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryPressed";
+
+			begin Frame
+				id = browser_add_button_edge;
+				location = 0, 0;
+				size = 300, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
 
 			begin Label
 				id = browser_add_label;
@@ -1321,15 +1581,15 @@ begin Frame
 		id = editor_panel;
 		location = 572, 708;
 		size = 1000, 516;
-		background_colour = argb( 255, 13, 8, 8 );
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Frame
 			id = editor_title_badge;
 			location = 12, 14;
 			size = 28, 28;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 179, 35, 29 );
 			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
@@ -1381,35 +1641,37 @@ begin Frame
 
 		begin Frame
 			id = editor_title_rule;
-			location = 12, 48;
-			size = 330, 1;
+			location = 12, 47;
+			size = 330, 3;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
-		end
-
-		begin Frame
-			id = editor_title_ornament_line;
-			location = 302, 28;
-			size = 28, 1;
-			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
 		end
 
 		begin Frame
 			id = editor_title_ornament;
-			location = 332, 24;
-			size = 9, 9;
+			location = 322, 18;
+			size = 20, 20;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 255, 90, 69 );
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_allmax_button;
 			location = 604, 10;
 			size = 122, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_allmax_button_edge;
+				location = 0, 0;
+				size = 122, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_allmax_label;
@@ -1424,13 +1686,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_allrand_button;
 			location = 734, 10;
 			size = 132, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_allrand_button_edge;
+				location = 0, 0;
+				size = 132, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_allrand_label;
@@ -1445,13 +1717,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_clear_button;
 			location = 874, 10;
 			size = 114, 36;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_clear_button_edge;
+				location = 0, 0;
+				size = 114, 36;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_clear_label;
@@ -1785,13 +2067,23 @@ begin Frame
 			text = "";
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_min_button;
 			location = 524, 390;
 			size = 100, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_min_button_edge;
+				location = 0, 0;
+				size = 100, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_min_label;
@@ -1806,13 +2098,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_max_button;
 			location = 632, 390;
 			size = 100, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_max_button_edge;
+				location = 0, 0;
+				size = 100, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_max_label;
@@ -1827,13 +2129,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_random_button;
 			location = 740, 390;
 			size = 100, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_random_button_edge;
+				location = 0, 0;
+				size = 100, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_random_label;
@@ -1848,13 +2160,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_set_button;
 			location = 848, 390;
 			size = 140, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 179, 35, 29 );
-			pixel_border_colour = rgb( 255, 90, 69 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryPressed";
+
+			begin Frame
+				id = editor_set_button_edge;
+				location = 0, 0;
+				size = 140, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
 
 			begin Label
 				id = editor_set_label;
@@ -1869,13 +2191,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_remove_button;
 			location = 12, 450;
 			size = 238, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_remove_button_edge;
+				location = 0, 0;
+				size = 238, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_remove_label;
@@ -1890,13 +2222,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_fracture_button;
 			location = 258, 450;
 			size = 238, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_fracture_button_edge;
+				location = 0, 0;
+				size = 238, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_fracture_label;
@@ -1911,13 +2253,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_empower_button;
 			location = 504, 450;
 			size = 238, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_empower_button_edge;
+				location = 0, 0;
+				size = 238, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_empower_label;
@@ -1932,13 +2284,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = editor_info_button;
 			location = 750, 450;
 			size = 238, 46;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = editor_info_button_edge;
+				location = 0, 0;
+				size = 238, 46;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = editor_info_label;
@@ -1958,15 +2320,15 @@ begin Frame
 		id = preview_panel;
 		location = 1584, 56;
 		size = 746, 1168;
-		background_colour = argb( 255, 13, 8, 8 );
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		pixel_border_colour = rgb( 90, 32, 35 );
 
 		begin Frame
 			id = preview_title_badge;
 			location = 12, 12;
 			size = 28, 28;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 179, 35, 29 );
 			pixel_border_colour = rgb( 255, 90, 69 );
 
 			begin Label
@@ -2018,33 +2380,25 @@ begin Frame
 
 		begin Frame
 			id = preview_title_rule;
-			location = 12, 44;
-			size = 722, 1;
+			location = 12, 43;
+			size = 722, 3;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
-		end
-
-		begin Frame
-			id = preview_title_ornament_line;
-			location = 694, 26;
-			size = 28, 1;
-			mouse_enabled = false;
-			background_colour = argb( 255, 156, 45, 45 );
 		end
 
 		begin Frame
 			id = preview_title_ornament;
-			location = 724, 22;
-			size = 9, 9;
+			location = 714, 16;
+			size = 20, 20;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Ornament", stretch;
 			mouse_enabled = false;
-			background_colour = argb( 255, 255, 90, 69 );
 		end
 
 		begin Frame
 			id = preview_header;
 			location = 12, 48;
 			size = 626, 84;
-			background_colour = argb( 255, 58, 26, 10 );
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/PreviewHeader", stretch;
 			pixel_border_colour = rgb( 168, 87, 47 );
 
 			begin Label
@@ -2104,9 +2458,9 @@ begin Frame
 
 		begin Frame
 			id = preview_divider;
-			location = 30, 202;
-			size = 686, 8;
-			background = "Art/2DArt/UIImages/InGame/Divider", stretch;
+			location = 30, 204;
+			size = 686, 4;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
 		end
 
 		begin Frame
@@ -2155,13 +2509,23 @@ begin Frame
 			text = "";
 		end
 
-		begin BasicButton
+		begin Button
 			id = custom_add_button;
 			location = 542, 792;
 			size = 92, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = custom_add_button_edge;
+				location = 0, 0;
+				size = 92, 40;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = custom_add_label;
@@ -2176,13 +2540,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = custom_paste_button;
 			location = 642, 792;
 			size = 92, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = custom_paste_button_edge;
+				location = 0, 0;
+				size = 92, 40;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = custom_paste_label;
@@ -2316,13 +2690,23 @@ begin Frame
 			text = "";
 		end
 
-		begin BasicButton
+		begin Button
 			id = apply_props_button;
 			location = 446, 880;
 			size = 288, 40;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = apply_props_button_edge;
+				location = 0, 0;
+				size = 288, 40;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = apply_props_label;
@@ -2344,13 +2728,23 @@ begin Frame
 			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
-		begin BasicButton
+		begin Button
 			id = volatile_button;
 			location = 12, 932;
 			size = 357, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = volatile_button_edge;
+				location = 0, 0;
+				size = 357, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = volatile_label;
@@ -2365,13 +2759,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = corrupt_button;
 			location = 377, 932;
 			size = 357, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = corrupt_button_edge;
+				location = 0, 0;
+				size = 357, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = corrupt_label;
@@ -2386,13 +2790,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = vestigial_button;
 			location = 12, 984;
 			size = 357, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = vestigial_button_edge;
+				location = 0, 0;
+				size = 357, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = vestigial_label;
@@ -2407,13 +2821,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = foulborn_button;
 			location = 377, 984;
 			size = 357, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = foulborn_button_edge;
+				location = 0, 0;
+				size = 357, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = foulborn_label;
@@ -2428,13 +2852,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = reset_button;
 			location = 12, 1036;
 			size = 357, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = reset_button_edge;
+				location = 0, 0;
+				size = 357, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = reset_label;
@@ -2449,13 +2883,23 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = preview_refresh_button;
 			location = 377, 1036;
 			size = 357, 42;
 			mouse_enabled = true;
-			background_colour = argb( 255, 36, 20, 21 );
-			pixel_border_colour = rgb( 90, 32, 35 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+			begin Frame
+				id = preview_refresh_button_edge;
+				location = 0, 0;
+				size = 357, 42;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 90, 32, 35 );
+			end
 
 			begin Label
 				id = preview_refresh_label;
@@ -2470,13 +2914,39 @@ begin Frame
 			end
 		end
 
-		begin BasicButton
+		begin Button
 			id = generate_button;
 			location = 12, 1092;
 			size = 722, 64;
 			mouse_enabled = true;
-			background_colour = argb( 255, 179, 35, 29 );
-			pixel_border_colour = rgb( 255, 90, 69 );
+			draw_mode = DrawModeStretched;
+			normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal";
+			hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryHover";
+			pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryPressed";
+
+			begin Frame
+				id = generate_button_edge;
+				location = 0, 0;
+				size = 722, 64;
+				mouse_enabled = false;
+				pixel_border_colour = rgb( 255, 90, 69 );
+			end
+
+			begin Frame
+				id = generate_button_gem_left;
+				location = 14, 22;
+				size = 20, 20;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonGem", stretch;
+				mouse_enabled = false;
+			end
+
+			begin Frame
+				id = generate_button_gem_right;
+				location = 688, 22;
+				size = 20, 20;
+				background = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonGem", stretch;
+				mouse_enabled = false;
+			end
 
 			begin Label
 				id = generate_label;
@@ -2497,8 +2967,8 @@ begin Frame
 		location = 12, 250;
 		size = 1210, 586;
 		visible = false;
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		mouse_enabled = true;
-		background_colour = argb( 255, 13, 8, 8 );
 		pixel_border_colour = rgb( 156, 45, 45 );
 
 		begin Frame

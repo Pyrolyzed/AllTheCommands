@@ -14,8 +14,12 @@ begin Frame
 	visible = true;
 	mouse_enabled = true;
 	propagate_properties = false;
-	background_colour = argb( 255, 7, 5, 5 );
-	pixel_border_colour = rgb( 156, 45, 45 );
+	background = "Art/2DArt/UIImages/Mods/all-the-commands/Window", tile;
+	border = normal,
+		"Art/2DArt/UIImages/Mods/all-the-commands/BorderTopLeft", "Art/2DArt/UIImages/Mods/all-the-commands/BorderTop", "Art/2DArt/UIImages/Mods/all-the-commands/BorderTopRight",
+		"Art/2DArt/UIImages/Mods/all-the-commands/BorderLeft", "Art/2DArt/UIImages/Mods/all-the-commands/BorderRight",
+		"Art/2DArt/UIImages/Mods/all-the-commands/BorderBottomLeft", "Art/2DArt/UIImages/Mods/all-the-commands/BorderBottom", "Art/2DArt/UIImages/Mods/all-the-commands/BorderBottomRight";
+	border_position = outside;
 
 	begin StackLayout
 		id = body;
@@ -50,27 +54,29 @@ begin Frame
 				text = "LocalExile Extension  -  powered by LECE";
 			end
 
-			begin BasicButton
+			begin Button
 				id = close_button;
 				location = 2322, 10;
 				size = 40, 40;
 				mouse_enabled = true;
-				background = "Art/2DArt/UIImages/Common/ButtonCloseNormal", stretch;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/CloseNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/CloseHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ClosePressed";
 			end
 		end
 
 		begin Frame
 			id = header_divider;
-			size = 2344, 8;
+			size = 2344, 4;
 			float = centre;
-			background = "Art/2DArt/UIImages/InGame/Divider", stretch;
-			margin = 0, 2, 0, 10;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
+			margin = 0, 4, 0, 12;
 		end
 
 		begin Frame
 			id = tabs_host;
 			size = 2364, 1288;
-			background_colour = argb( 255, 7, 5, 5 );
 			pixel_border_colour = rgb( 90, 32, 35 );
 		end
 
@@ -122,8 +128,8 @@ begin Frame
 		location = 0, 0;
 		size = 720, 60;
 		visible = false;
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		mouse_enabled = false;
-		background_colour = argb( 255, 13, 8, 8 );
 		pixel_border_colour = rgb( 156, 45, 45 );
 
 		begin Label

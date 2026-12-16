@@ -5,6 +5,9 @@
 Stock 3.29 controls only, unique sibling ids, no max_length on TextBox (3.29 rejects it), no margin on a Picture inside
 a StackLayout. Lists and combo boxes are made at runtime inside the *_host frames. A caption that does not fit its
 button wraps onto a second line: allow about 14 units a character plus 24.
+
+The images (SKIN) are the mod's own, drawn by tools/gen_ui_art.py and added to the game's sprite list by mod.json. A
+control has an image or a colour behind it, never both. Wells and text boxes stay flat, so text on them reads well.
 """
 from pathlib import Path
 
@@ -17,11 +20,7 @@ LAYOUTS = {'': (2400, 560, 746, 640), 'Compact': (1960, 440, 606, 560)}
 
 # The black-and-red palette (src/Client/Ui/Theme.cs has the runtime half with the same values).
 WINDOW = 'argb( 255, 7, 5, 5 )'
-PAGE = WELL = WINDOW
-CARD = 'argb( 255, 13, 8, 8 )'
-RAISED = 'argb( 255, 36, 20, 21 )'
-SELECTED = 'argb( 255, 122, 24, 20 )'
-ACCENT = 'argb( 255, 179, 35, 29 )'
+WELL = WINDOW
 EDGE, EDGE_STRONG = 'rgb( 90, 32, 35 )', 'rgb( 156, 45, 45 )'
 ACCENT_BRIGHT = 'rgb( 255, 90, 69 )'
 ACCENT_BRIGHT_BG = 'argb( 255, 255, 90, 69 )'
@@ -35,6 +34,8 @@ GOLD, CAPTION, CAPTION2 = HEADING, HEADING, MUTED
 WELL_EDGE, BUTTON_EDGE = EDGE, EDGE
 SMALL, SMALLSC, NORMAL, NORMALSC, LARGESC = ('Fonts.SmallNormal', 'Fonts.SmallNormalSC', 'Fonts.Normal',
                                              'Fonts.NormalSC', 'Fonts.LargeSC')
+
+SKIN = 'Art/2DArt/UIImages/Mods/all-the-commands/'     # gen_ui_art.py: NAMES
 
 out, ind = [], 0
 
@@ -79,8 +80,14 @@ def label(id, x, y, wd, h, text='', font=SMALLSC, colour=CAPTION2, align='Middle
     block('Label', id, x, y, wd, h, *extra, f'text = "{text}";', hidden=hidden).leaf()
 
 
-def frame(id, x, y, wd, h, bg=None, edge=None, hidden=False, mouse=None):
-    extra = []
+def skin(name, how='stretch'):
+    """The line that puts one of the mod's images behind a control; only Window and Panel are made to tile."""
+    return f'background = "{SKIN}{name}", {how};'
+
+
+def frame(id, x, y, wd, h, bg=None, edge=None, hidden=False, mouse=None, art=None):
+    """bg is a flat colour, art a skin() instead of it."""
+    extra = [art] if art else []
     if mouse is not None:
         extra.append(f'mouse_enabled = {mouse};')
     if bg:
@@ -91,7 +98,7 @@ def frame(id, x, y, wd, h, bg=None, edge=None, hidden=False, mouse=None):
 
 
 def card(id, x, y, wd, h):
-    return frame(id, x, y, wd, h, CARD, EDGE)
+    return frame(id, x, y, wd, h, None, EDGE, art=skin('Panel', 'tile'))
 
 
 def listbox(id, x, y, wd, rows):
@@ -101,7 +108,7 @@ def listbox(id, x, y, wd, rows):
 
 
 def divider(id, x, y, wd):
-    block('Frame', id, x, y, wd, 8, 'background = "Art/2DArt/UIImages/InGame/Divider", stretch;').leaf()
+    block('Frame', id, x, y + 2, wd, 4, skin('Rule')).leaf()
 
 
 def push(id, x, y, wd, h, bg, edge, hidden=False):
@@ -109,9 +116,20 @@ def push(id, x, y, wd, h, bg, edge, hidden=False):
                  f'pixel_border_colour = {edge};', hidden=hidden)
 
 
+def image_button(id, x, y, wd, h, art, hidden=False):
+    """A Button drawn from three images, as in the stock HUD.ui: it lights up under the mouse and sinks when pressed."""
+    return block('Button', id, x, y, wd, h, 'mouse_enabled = true;', 'draw_mode = DrawModeStretched;',
+                 *(f'{state.lower()}_image = "{SKIN}{art}{state}";' for state in ('Normal', 'Hover', 'Pressed')), hidden=hidden)
+
+
 def button(id, x, y, wd, h, text, primary=False, font=SMALLSC):
-    bg, edge, colour = ((ACCENT, ACCENT_BRIGHT, 'rgb( 255, 255, 255 )') if primary else (RAISED, BUTTON_EDGE, TEXT))
-    with push(id, x, y, wd, h, bg, edge):
+    edge, colour = (ACCENT_BRIGHT, 'rgb( 255, 255, 255 )') if primary else (BUTTON_EDGE, TEXT)
+    with image_button(id, x, y, wd, h, 'Primary' if primary else 'Button'):
+        # The images stretch, so they have no border of their own: it would be thicker on a wider button.
+        frame(f'{id}_edge', 0, 0, wd, h, None, edge, mouse='false').leaf()
+        if font == NORMALSC:        # a tab's main action
+            for side, gx in (('left', 14), ('right', wd - 34)):
+                frame(f'{id}_gem_{side}', gx, (h - 20) // 2, 20, 20, mouse='false', art=skin('ButtonGem')).leaf()
         label(id.replace('_button', '_label'), 0, 0, wd, h, text, font, colour, 'MiddleCentre', passive=True)
 
 
@@ -119,7 +137,7 @@ def picker(id, prefix, x, y, wd, h, text):
     """A button that opens a list: its value and an arrow."""
     with push(id, x, y, wd, h, WELL, BUTTON_EDGE):
         label(f'{prefix}_value', 10, 0, wd - 44, h, text, NORMAL, BRIGHT, passive=True)
-        label(f'{prefix}_arrow', wd - 32, 0, 26, h, 'v', colour=GOLD, align='MiddleCentre', passive=True)
+        frame(f'{prefix}_arrow', wd - 30, (h - 20) // 2, 20, 20, mouse='false', art=skin('Arrow')).leaf()
 
 
 def textbox(id, x, y, wd, h, hidden=False):
@@ -137,7 +155,7 @@ def combo_host(id, x, y, wd, h=36, hidden=False):
 
 
 def popup(id, x, y, wd, h):
-    return frame(id, x, y, wd, h, CARD, EDGE_STRONG, hidden=True, mouse='true')
+    return frame(id, x, y, wd, h, None, EDGE_STRONG, hidden=True, mouse='true', art=skin('Panel', 'tile'))
 
 
 PAGER_BUTTONS = 7  # PagerView's buttons: PageStrip never needs more
@@ -151,8 +169,10 @@ def pager(prefix, x, y, wd, h):
     button(f'{prefix}_prev_button', x, y, each, h, '<')
     for i in range(PAGER_BUTTONS):
         bx = x + (i + 1) * (each + gap)
-        with push(f'{prefix}_page_{i}_button', bx, y, each, h, RAISED, EDGE, hidden=True):
-            frame(f'{prefix}_page_{i}_highlight', 0, 0, each, h, ACCENT, ACCENT_BRIGHT, hidden=True, mouse='false').leaf()
+        with image_button(f'{prefix}_page_{i}_button', bx, y, each, h, 'Button', hidden=True):
+            frame(f'{prefix}_page_{i}_edge', 0, 0, each, h, None, EDGE, mouse='false').leaf()
+            frame(f'{prefix}_page_{i}_highlight', 0, 0, each, h, None, ACCENT_BRIGHT, hidden=True, mouse='false',
+                  art=skin('PrimaryNormal')).leaf()
             label(f'{prefix}_page_{i}_label', 0, 0, each, h, '', SMALL, TEXT, 'MiddleCentre', passive=True)
     button(f'{prefix}_next_button', x + (PAGER_BUTTONS + 1) * (each + gap), y, each, h, '>')
     return (PAGER_BUTTONS + 2) * each + (PAGER_BUTTONS + 1) * gap
@@ -164,7 +184,8 @@ def switch(id, x, y, wd, h, options, hidden=False):
         for i, text in enumerate(options):
             ox, ow = wd * i // len(options), wd * (i + 1) // len(options) - wd * i // len(options)
             with push(f'{id}_{i}_button', ox, 0, ow, h, 'argb( 0, 0, 0, 0 )', EDGE):
-                frame(f'{id}_{i}_highlight', 0, 0, ow, h, SELECTED, ACCENT_BRIGHT, hidden=True, mouse='false').leaf()
+                frame(f'{id}_{i}_highlight', 0, 0, ow, h, None, ACCENT_BRIGHT, hidden=True, mouse='false',
+                      art=skin('PrimaryNormal')).leaf()
                 label(f'{id}_{i}_label', 0, 0, ow, h, text, SMALL, MUTED, 'MiddleCentre', passive=True)
 
 
@@ -180,18 +201,18 @@ def group_rule(id, x, y, h):
 
 def title(id, x, y, wd, text, number=None, h=32):
     """A panel title: an optional step badge ({id}_badge, its green twin {id}_badge_done), the text in HEADING, a red
-    rule under it and a red ornament at its right end (flat colours: no custom texture is loaded by a .ui)."""
+    rule under it that fades out to the right, and a red gem at its right end."""
     tx = x
     if number is not None:
-        for suffix, bg, edge, colour, hidden in (('', ACCENT, ACCENT_BRIGHT, 'rgb( 255, 255, 255 )', False),
-                                                 ('_done', SUCCESS_BG, SUCCESS_EDGE, SUCCESS_TEXT, True)):
-            with frame(f'{id}_badge{suffix}', x, y + (h - 28) // 2, 28, 28, bg, edge, hidden=hidden, mouse='false'):
+        for suffix, bg, art, edge, colour, hidden in (
+                ('', None, skin('PrimaryNormal'), ACCENT_BRIGHT, 'rgb( 255, 255, 255 )', False),
+                ('_done', SUCCESS_BG, None, SUCCESS_EDGE, SUCCESS_TEXT, True)):
+            with frame(f'{id}_badge{suffix}', x, y + (h - 28) // 2, 28, 28, bg, edge, hidden=hidden, mouse='false', art=art):
                 label(f'{id}_badge{suffix}_label', 0, 0, 28, 28, str(number), SMALL, colour, 'MiddleCentre', passive=True)
         tx = x + 36
     label(id, tx, y, wd - (tx - x) - 44, h, text, NORMALSC, HEADING, outline=True)
-    frame(f'{id}_rule', x, y + h + 2, wd, 1, 'argb( 255, 156, 45, 45 )', mouse='false').leaf()
-    frame(f'{id}_ornament_line', x + wd - 40, y + h // 2, 28, 1, 'argb( 255, 156, 45, 45 )', mouse='false').leaf()
-    frame(f'{id}_ornament', x + wd - 10, y + h // 2 - 4, 9, 9, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
+    frame(f'{id}_rule', x, y + h + 1, wd, 3, mouse='false', art=skin('Rule')).leaf()
+    frame(f'{id}_ornament', x + wd - 20, y + h // 2 - 10, 20, 20, mouse='false', art=skin('Ornament')).leaf()
 
 
 def result_bar(id, x, y, wd, h=40):
@@ -236,8 +257,11 @@ def panel(W, suffix):
     ind += 1
     for line in ('id = all_the_commands_panel;', 'aspect_mode = scaley;', f'size = {W}, {WINDOW_H};',
                  f'min_size = {W}, {WINDOW_H};', 'auto_size = false, true;', 'float = centre;', 'y = 40;', 'visible = true;',
-                 'mouse_enabled = true;', 'propagate_properties = false;', f'background_colour = {WINDOW};',
-                 f'pixel_border_colour = {EDGE_STRONG};'):
+                 'mouse_enabled = true;', 'propagate_properties = false;', skin('Window', 'tile'), 'border = normal,',
+                 *('\t' + ', '.join(f'"{SKIN}Border{piece}"' for piece in row) + end for row, end in (
+                     (('TopLeft', 'Top', 'TopRight'), ','), (('Left', 'Right'), ','),
+                     (('BottomLeft', 'Bottom', 'BottomRight'), ';'))),
+                 'border_position = outside;'):      # inside would cover the tabs' edge
         w(line)
     w()
     w('begin StackLayout')
@@ -247,13 +271,11 @@ def panel(W, suffix):
     stacked('header_bar', inner, 66)
     label('title_label', 4, 2, 760, 36, 'All The Commands', LARGESC, GOLD, outline=True)
     label('subtitle_label', 6, 38, 760, 22, 'LocalExile Extension  -  powered by LECE', colour=MUTED)
-    block('BasicButton', 'close_button', inner - 42, 10, 40, 40, 'mouse_enabled = true;',
-          'background = "Art/2DArt/UIImages/Common/ButtonCloseNormal", stretch;').leaf()
+    image_button('close_button', inner - 42, 10, 40, 40, 'Close').leaf()
     end()
-    stacked('header_divider', inner - 20, 8, 'float = centre;',
-            'background = "Art/2DArt/UIImages/InGame/Divider", stretch;', 'margin = 0, 2, 0, 10;')
+    stacked('header_divider', inner - 20, 4, 'float = centre;', skin('Rule'), 'margin = 0, 4, 0, 12;')
     end()
-    stacked('tabs_host', inner, TABS_H, f'background_colour = {PAGE};', f'pixel_border_colour = {EDGE};')
+    stacked('tabs_host', inner, TABS_H, f'pixel_border_colour = {EDGE};')
     end()
     stacked('footer_bar', inner, 34, 'margin = 0, 8, 0, 0;')
     status = inner - 600
@@ -265,7 +287,7 @@ def panel(W, suffix):
     w()
     w("// The window's own hover tooltip (PanelTooltip.cs), last so it draws over the tabs. Code sizes, moves and fills it;")
     w('// it never takes the mouse, or hovering it would hide it.')
-    with frame('atc_tooltip', 0, 0, 720, 60, CARD, EDGE_STRONG, hidden=True, mouse='false'):
+    with frame('atc_tooltip', 0, 0, 720, 60, None, EDGE_STRONG, hidden=True, mouse='false', art=skin('Panel', 'tile')):
         label('tooltip_title', 12, 12, 696, 34, '', NORMALSC, GOLD, passive=True)
         for i in range(24):
             label(f'tooltip_line_{i}', 12, 46 + 26 * i, 696, 26, '', SMALL, TEXT, passive=True, hidden=True)
@@ -428,7 +450,7 @@ def item_tab(W, S, P, suffix):
             I = P - 24                  # WindowLayout.PreviewWidth
             (lx, half), (rx, _) = row_of(12, I, 2)
             title('preview_title', 12, 10, I, 'PREVIEW', 4)
-            with frame('preview_header', 12, 48, I - 96, 84, 'argb( 255, 58, 26, 10 )', 'rgb( 168, 87, 47 )'):
+            with frame('preview_header', 12, 48, I - 96, 84, None, 'rgb( 168, 87, 47 )', art=skin('PreviewHeader')):
                 label('preview_name', 0, 6, I - 96, 40, '', LARGESC, UNIQUE, 'MiddleCentre', outline=True)
                 label('preview_base', 0, 46, I - 96, 32, '', NORMAL, UNIQUE, 'MiddleCentre')
             # The item's inventory art (ItemArtView), shrunk to fit.
@@ -470,7 +492,7 @@ def list_row(name, font):
     with block('Frame', 'row_root', 0, 0, 400, ROW, 'propagate_properties = false;'):
         with block('BasicButton', 'row_button', 0, 0, 400, ROW, 'mouse_enabled = true;', 'background_colour = argb( 0, 0, 0, 0 );'):
             frame('row_stripe', 0, 0, 400, ROW, 'argb( 255, 20, 11, 11 )', hidden=True, mouse='false').leaf()
-            with frame('row_highlight', 0, 1, 400, ROW - 2, SELECTED, ACCENT_BRIGHT, hidden=True, mouse='false'):
+            with frame('row_highlight', 0, 1, 400, ROW - 2, None, ACCENT_BRIGHT, hidden=True, mouse='false', art=skin('RowSelected')):
                 frame('row_bar', 0, 0, 4, ROW - 2, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
             label('row_label', 8, 0, 390, ROW, '', font, TEXT, passive=True)
             label('row_note', 190, 0, 200, ROW, '', font, FAINT, 'MiddleRight', passive=True)  # ScrollingList.NoteWidth

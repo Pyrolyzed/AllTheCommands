@@ -29,7 +29,8 @@ mod.json, settings.json   Waypoint manifest + settings
 src/Shared/               protocol (message records, constants)
 src/Server/               server half -> all-the-commands.dll (ServerBridge)
 src/Client/               client half -> all-the-commands.Client.dll (Client.Sdk)
-client/                   .ui files loaded into the client, written by tools/gen_ui.py
+client/                   .ui files (written by tools/gen_ui.py) and the window's texture, loaded into the client
+art-src/ui-atlas.png      the texture's source, drawn by tools/gen_ui_art.py
 tools/Installer/          installer (WaypointModInstaller from LECE)
 scripts/deploy.ps1        build + validation + install
 ```
@@ -47,14 +48,15 @@ The server reloads the mod by itself (hot reload), so the script only restarts t
 
 In game, open the window from the HUD menu (**All The Commands** row) or with its key (**F8** unless rebound). Insert is not used: LECE 1.5.0 reserves it for its own overlay.
 
-## Look (2.1.0)
+## Look (2.2.0)
 
 - The whole window is black and red: black panels, dark red borders, red-orange headings and a red accent for the main action of each tab (Execute, Generate item) and for what is selected. Item text keeps the game's own colours.
+- The window has its own images (2.2.0): a frame with a red gem in each corner, a dark grained surface, buttons that light up under the mouse and sink when pressed, fading red rules and gems on the panel titles. `tools/gen_ui_art.py` draws them and lists them in `mod.json` (`spritePatches`), which the installer merges into the game's sprite list; its header says how to encode the texture.
 - Long lists turn pages with numbered buttons (`< 1 2 3 ... 9 >`) instead of a scrollbar, and each page holds exactly the rows that fit, so no row is ever cut off.
 - Choices of two or three options are switches (Free `Off | On`, `Unique items | Item bases`, a GM parameter with 2-3 values).
 - GM Commands: the usage line is coloured (command red, required parts gold, optional parts muted), required parameters have a red `*`, each command in the list shows its `/name`, and a finished command shows in a green or red bar.
 - Item Creator: the four panels have numbered step badges that turn green as the item is chosen and given modifiers; modifiers carry coloured Prefix, Suffix, Implicit, Fractured and Foulborn tags; the editor shows prefix and suffix slot counters for base items; the preview shows the item's inventory art (read from the game's ItemVisualIdentity table); Generate ends in a green or red bar.
-- Known limits: the panel ornaments are drawn with flat colours (no custom texture is loaded by a `.ui` file); the unique list has no per-row icons; a long wrapped suggestion can split across two pages.
+- Known limits: the unique list has no per-row icons; a long wrapped suggestion can split across two pages.
 
 ## GM Commands tab
 
