@@ -48,7 +48,7 @@ The server reloads the mod by itself (hot reload), so the script only restarts t
 
 In game, open the window from the HUD menu (**All The Commands** row) or with its key (**F8** unless rebound). Insert is not used: LECE 1.5.0 reserves it for its own overlay.
 
-## Look (2.2.0)
+## Look (2.3.0)
 
 - The whole window is black and red: black panels, dark red borders, red-orange headings and a red accent for the main action of each tab (Execute, Generate item) and for what is selected. Item text keeps the game's own colours.
 - The window has its own images (2.2.0): a frame with a red gem in each corner, a dark grained surface, buttons that light up under the mouse and sink when pressed, fading red rules and gems on the panel titles. `tools/gen_ui_art.py` draws them and lists them in `mod.json` (`spritePatches`), which the installer merges into the game's sprite list; its header says how to encode the texture.
@@ -62,6 +62,8 @@ In game, open the window from the HUD menu (**All The Commands** row) or with it
 
 - The command list comes from the server: every chat command the character can type, from the `gm-commands` mod, the server's own modules (Atlas, Pantheon, Tattoos, Delve, vendors, the player commands such as `/played`), the Gateway's (`/mod`, `/reload` ...) and other mods (State Control, Zoom, PoB, Expanded Currencies, LE.trade, Vaalforged Scarabs). Clicking runs a command the same way as typing it in chat, and the reply shows in the window, in chat and as a notification.
 - Commands are grouped into categories that open and close with a click, with search, a category filter and hover tooltips.
+- Three columns (2.3.0): the commands, the chosen command, and the suggestions for its parameter. A command without suggestions shows Quick access there: the last 10 commands you ran (a click puts one back with its values, it does not run it) and the others of its category.
+- The Console under the parameters keeps the commands you ran and the server's full replies until the game closes. Command line shows exactly what Execute will send, or what is still missing.
 - Parameters are set in text boxes and dropdowns. Item, monster, area, gem, stat, NPC and quest flag fields suggest values from the server's catalogues.
 - Unique and radius jewels have a roll editor for choosing each modifier's value.
 - Destructive commands (passive reset, kill, despawn, etc.) need a second click.

@@ -141,7 +141,12 @@ public sealed class GmCommandsTab : ITabPage
             new PagerView(_layout, "cmd"), ListRows);
         _list.RowSelected += OnRowSelected;
 
-        _detail = new CommandDetailView(_context, _client, _main, _layout.Require<IUiControl>("detail_panel"));
+        _detail = new CommandDetailView(_context, _client, _main, _layout);
+        _detail.EntryOpened += entry =>
+        {
+            _selected = entry;
+            _toggled = true;
+        };
 
         _client.CatalogReceived += OnCatalog;
         if (_client.Catalog is { } catalog)
@@ -205,6 +210,7 @@ public sealed class GmCommandsTab : ITabPage
         if (_shownCommands is not null && CommandCatalog.SameCommands(_shownCommands, response.Commands)) return;
         _shownCommands = response.Commands;
         _entries = CommandCatalog.Build(response.Commands);
+        _detail?.SetCommands(_entries);
         string previous = _restorePending && _keptCategory is { } kept ? kept : CurrentCategory;
         _categories = [AllCategories, .. _entries.Select(e => e.Category).Distinct().OrderBy(CommandCatalog.CategoryIndex)];
         _categoryIndex = Math.Max(0, _categories.IndexOf(previous));

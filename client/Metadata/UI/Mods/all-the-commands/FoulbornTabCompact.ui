@@ -698,7 +698,7 @@ begin Frame
 
 		begin Button
 			id = source_page_0_button;
-			location = 58, 1122;
+			location = 104, 1122;
 			size = 40, 36;
 			visible = false;
 			mouse_enabled = true;
@@ -740,7 +740,7 @@ begin Frame
 
 		begin Button
 			id = source_page_1_button;
-			location = 104, 1122;
+			location = 150, 1122;
 			size = 40, 36;
 			visible = false;
 			mouse_enabled = true;
@@ -782,7 +782,7 @@ begin Frame
 
 		begin Button
 			id = source_page_2_button;
-			location = 150, 1122;
+			location = 196, 1122;
 			size = 40, 36;
 			visible = false;
 			mouse_enabled = true;
@@ -824,7 +824,7 @@ begin Frame
 
 		begin Button
 			id = source_page_3_button;
-			location = 196, 1122;
+			location = 242, 1122;
 			size = 40, 36;
 			visible = false;
 			mouse_enabled = true;
@@ -866,7 +866,7 @@ begin Frame
 
 		begin Button
 			id = source_page_4_button;
-			location = 242, 1122;
+			location = 288, 1122;
 			size = 40, 36;
 			visible = false;
 			mouse_enabled = true;
@@ -908,7 +908,7 @@ begin Frame
 
 		begin Button
 			id = source_page_5_button;
-			location = 288, 1122;
+			location = 334, 1122;
 			size = 40, 36;
 			visible = false;
 			mouse_enabled = true;
@@ -950,7 +950,7 @@ begin Frame
 
 		begin Button
 			id = source_page_6_button;
-			location = 334, 1122;
+			location = 380, 1122;
 			size = 40, 36;
 			visible = false;
 			mouse_enabled = true;
@@ -992,7 +992,7 @@ begin Frame
 
 		begin Button
 			id = source_next_button;
-			location = 380, 1122;
+			location = 58, 1122;
 			size = 40, 36;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -1211,7 +1211,7 @@ begin Frame
 
 		begin Button
 			id = browser_page_0_button;
-			location = 63, 586;
+			location = 114, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
@@ -1253,7 +1253,7 @@ begin Frame
 
 		begin Button
 			id = browser_page_1_button;
-			location = 114, 586;
+			location = 165, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
@@ -1295,7 +1295,7 @@ begin Frame
 
 		begin Button
 			id = browser_page_2_button;
-			location = 165, 586;
+			location = 216, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
@@ -1337,7 +1337,7 @@ begin Frame
 
 		begin Button
 			id = browser_page_3_button;
-			location = 216, 586;
+			location = 267, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
@@ -1379,7 +1379,7 @@ begin Frame
 
 		begin Button
 			id = browser_page_4_button;
-			location = 267, 586;
+			location = 318, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
@@ -1421,7 +1421,7 @@ begin Frame
 
 		begin Button
 			id = browser_page_5_button;
-			location = 318, 586;
+			location = 369, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
@@ -1463,7 +1463,7 @@ begin Frame
 
 		begin Button
 			id = browser_page_6_button;
-			location = 369, 586;
+			location = 420, 586;
 			size = 45, 42;
 			visible = false;
 			mouse_enabled = true;
@@ -1505,7 +1505,7 @@ begin Frame
 
 		begin Button
 			id = browser_next_button;
-			location = 420, 586;
+			location = 63, 586;
 			size = 45, 42;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;

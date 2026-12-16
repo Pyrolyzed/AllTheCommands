@@ -135,6 +135,10 @@ public sealed class ScrollingList : IDisposable
 
     public int Count => _rows.Count;
 
+    /// <summary>Whether the list is on screen. Off while something around it is hidden, which the list cannot see itself:
+    /// it then leaves the mouse wheel to the list shown in its place.</summary>
+    public bool OnScreen { get; set; } = true;
+
     /// <summary>Visual rows (an entry wrapped over several rows counts each).</summary>
     private int LineCount => _lines.Count;
 
@@ -403,7 +407,7 @@ public sealed class ScrollingList : IDisposable
     {
         CameraState camera = _context.Game.Camera.GetState();
         UiRect rect = _scroll.Rect;
-        _hitArea = camera.ViewportHeight > 0f && _scroll.Visible && rect.Width > 0f && rect.Height > 0f
+        _hitArea = OnScreen && camera.ViewportHeight > 0f && _scroll.Visible && rect.Width > 0f && rect.Height > 0f
             ? new HitArea(rect.X, rect.Y, rect.Width, rect.Height, CameraState.VirtualUiHeight / camera.ViewportHeight)
             : null;
     }

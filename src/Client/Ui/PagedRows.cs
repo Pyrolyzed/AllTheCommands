@@ -50,6 +50,8 @@ public sealed class PagedList : IDisposable
     }
 
     public int RowChars => _list.RowChars;
+    /// <inheritdoc cref="ScrollingList.OnScreen"/>
+    public bool OnScreen { set => _list.OnScreen = value; }
     public string Describe() => _list.Describe();
     public void OnFrame() => _list.OnFrame();
 

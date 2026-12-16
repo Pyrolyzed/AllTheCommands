@@ -9,12 +9,13 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// <param name="SourcePanel">The Item Creator's left column.</param>
 /// <param name="PreviewPanel">The Item Creator's right column.</param>
 /// <param name="CommandPanel">The GM Commands list's panel.</param>
-public sealed record WindowLayout(string Suffix, float Window, float SourcePanel, float PreviewPanel, float CommandPanel)
+/// <param name="SidePanel">The GM Commands suggestions or quick list, right of the details.</param>
+public sealed record WindowLayout(string Suffix, float Window, float SourcePanel, float PreviewPanel, float CommandPanel, float SidePanel)
 {
-    public static readonly WindowLayout Wide = new("", 2400f, 560f, 746f, 640f);
+    public static readonly WindowLayout Wide = new("", 2400f, 560f, 746f, 640f, 600f);
 
     /// <summary>For a screen the wide window does not fit on (4:3, 5:4).</summary>
-    public static readonly WindowLayout Compact = new("Compact", 1960f, 440f, 606f, 560f);
+    public static readonly WindowLayout Compact = new("Compact", 1960f, 440f, 606f, 560f, 480f);
 
     /// <summary>The layout of the window that is open (or opened last). Game thread.</summary>
     public static WindowLayout Current { get; private set; } = Wide;
@@ -39,9 +40,16 @@ public sealed record WindowLayout(string Suffix, float Window, float SourcePanel
 
     // GM Commands
     public float CommandList => CommandPanel - 16f;
-    public float DetailWidth => Tab - CommandPanel - 14f - 48f;
-    /// <summary>Each of the two columns under a command's description.</summary>
-    public float ParamWidth => (DetailWidth - 24f) / 2f;
+    public float DetailWidth => Tab - CommandPanel - SidePanel - 28f - 48f;
+    /// <summary>A parameter's name and hint, left of its editor.</summary>
+    public float ParamLabelWidth => Window > Compact.Window ? 300f : 260f;
+    /// <summary>A parameter's editor.</summary>
+    public float ParamWidth => DetailWidth - ParamLabelWidth;
+    /// <summary>The result bar, left of the Execute button.</summary>
+    public float ResultWidth => DetailWidth - 336f;
+    public float SideWidth => SidePanel - 32f;
+    public float SuggestionList => SidePanel - 24f;
+    public float QuickList => SidePanel - 16f;
 
     // Item Creator
     public float SourceWidth => SourcePanel - 24f;

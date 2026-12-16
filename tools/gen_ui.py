@@ -15,8 +15,8 @@ DIR = Path(__file__).resolve().parent.parent / 'client/Metadata/UI/Mods/all-the-
 ROW = 36                      # Theme.RowHeight
 WINDOW_H, TABS_H, TAB_H = 1440, 1288, 1224
 
-# window, source column, preview column, command list: the rest of each tab goes to the middle / the details
-LAYOUTS = {'': (2400, 560, 746, 640), 'Compact': (1960, 440, 606, 560)}
+# window, source column, preview column, command list, suggestions: the rest of each tab goes to its middle column
+LAYOUTS = {'': (2400, 560, 746, 640, 600), 'Compact': (1960, 440, 606, 560, 480)}
 
 # The black-and-red palette (src/Client/Ui/Theme.cs has the runtime half with the same values).
 WINDOW = 'argb( 255, 7, 5, 5 )'
@@ -162,19 +162,19 @@ PAGER_BUTTONS = 7  # PagerView's buttons: PageStrip never needs more
 
 
 def pager(prefix, x, y, wd, h):
-    """A numbered pager: < (prev), PAGER_BUTTONS page buttons, > (next), over wd units. PagerView fills it; a page
-    button's _highlight marks the current page."""
+    """A numbered pager over wd units: < and > side by side, then PAGER_BUTTONS page buttons, so a short list leaves no
+    gap before the >. PagerView fills it; a page button's _highlight marks the current page."""
     gap = 6
     each = min(48, (wd - gap * (PAGER_BUTTONS + 1)) // (PAGER_BUTTONS + 2))
     button(f'{prefix}_prev_button', x, y, each, h, '<')
     for i in range(PAGER_BUTTONS):
-        bx = x + (i + 1) * (each + gap)
+        bx = x + (i + 2) * (each + gap)
         with image_button(f'{prefix}_page_{i}_button', bx, y, each, h, 'Button', hidden=True):
             frame(f'{prefix}_page_{i}_edge', 0, 0, each, h, None, EDGE, mouse='false').leaf()
             frame(f'{prefix}_page_{i}_highlight', 0, 0, each, h, None, ACCENT_BRIGHT, hidden=True, mouse='false',
                   art=skin('PrimaryNormal')).leaf()
             label(f'{prefix}_page_{i}_label', 0, 0, each, h, '', SMALL, TEXT, 'MiddleCentre', passive=True)
-    button(f'{prefix}_next_button', x + (PAGER_BUTTONS + 1) * (each + gap), y, each, h, '>')
+    button(f'{prefix}_next_button', x + each + gap, y, each, h, '>')
     return (PAGER_BUTTONS + 2) * each + (PAGER_BUTTONS + 1) * gap
 
 
@@ -299,7 +299,7 @@ def tab_root(id, wd):
     return block('Frame', id, 6, 6, wd, TAB_H, 'mouse_enabled = true;', 'propagate_properties = false;')
 
 
-def gm_tab(W, LW, suffix):
+def gm_tab(W, LW, SW, suffix):
     R = W - 70
     with tab_root('gm_tab_root', R):
         with frame('toolbar', 0, 0, R, 68):
@@ -313,56 +313,73 @@ def gm_tab(W, LW, suffix):
         with frame('list_panel', 0, 80, LW, 1144, WELL, EDGE):
             frame('list_host', 8, 14, LW - 16, 29 * ROW).leaf()      # GmCommandsTab.ListRows
             pager('cmd', 8, 1144 - 56, LW - 16, 40)
-        D = R - LW - 14
+        D = R - LW - SW - 28
+        # ConsoleRoom (ConsoleLog.cs) has the same heights.
         with card('detail_panel', LW + 14, 80, D, 1144):
-            I = D - 48                  # WindowLayout.DetailWidth
-            (lx, C), (rx, _) = row_of(24, I, 2, 24)  # C: WindowLayout.ParamWidth
+            I = D - 48                                  # WindowLayout.DetailWidth
+            N = 300 if W > 1960 else 260                # WindowLayout.ParamLabelWidth
+            C = I - N                                   # WindowLayout.ParamWidth
             label('detail_category', 24, 16, I, 26, colour=CAPTION)
             label('detail_title', 24, 44, I, 44, 'Choose a command', LARGESC, HEADING, outline=True)
             label('detail_usage', 24, 92, I, 28, '', SMALL, MUTED, hidden=True)
             # The usage in colours (UsageText.Parts): the code lays out what it uses, left to right.
-            with frame('usage_well', 24, 90, I, 32, WELL, EDGE):
+            with frame('usage_well', 24, 92, I, 32, WELL, EDGE):
                 for k in range(12):          # CommandDetailView.UsageParts
                     label(f'usage_part_{k}', 10, 0, 40, 32, '', SMALL, TEXT, hidden=True)
-            divider('detail_divider', 24, 130, I)
-            for i in range(3):
-                label(f'desc_line_{i}', 24, 146 + 34 * i, I, 34, '', NORMAL, TEXT)
-            label('params_caption', lx, 264, C, 26, colour=CAPTION)
+            for i in range(3):               # CommandDetailView.DescriptionLines
+                label(f'desc_line_{i}', 24, 134 + 28 * i, I, 28, '', SMALL, TEXT)
+            title('params_caption', 24, 228, I, 'Parameters')
             for i in range(6):
-                with frame(f'param_row_{i}', lx, 298 + 76 * i, C, 66):
+                with frame(f'param_row_{i}', 24, 278 + 58 * i, I, 50):
                     label(f'param_required_{i}', 0, 0, 16, 26, '*', SMALL, ACCENT_BRIGHT, hidden=True)
-                    label(f'param_label_{i}', 16, 0, C // 2 - 16, 26, 'Parameter')
-                    label(f'param_hint_{i}', C // 2, 0, C // 2, 26, '', SMALL, FAINT, 'MiddleRight')
-                    textbox(f'param_input_{i}', 0, 30, C, 36)
-                    combo_host(f'param_choice_host_{i}', 0, 30, C, hidden=True)
-                    switch(f'param_switch_{i}', 0, 30, C, 36, ('', '', ''), hidden=True)
-            label('rolls_caption', lx, 374, C, 26, colour=CAPTION)
-            one = C - 96                # WindowLayout.RollOneBoxLabelWidth
+                    label(f'param_label_{i}', 16, 0, N - 24, 26, 'Parameter', colour=TEXT)
+                    label(f'param_hint_{i}', 16, 25, N - 24, 24, '', SMALL, FAINT)
+                    textbox(f'param_input_{i}', N, 7, C, 36)
+                    combo_host(f'param_choice_host_{i}', N, 7, C, hidden=True)
+                    switch(f'param_switch_{i}', N, 7, C, 36, ('', '', ''), hidden=True)
+            # Under the first parameter: only commands with a single one have rolls or a preview.
+            label('rolls_caption', 24, 340, I, 26, colour=CAPTION)
+            one = I - 96                # CommandDetailView.RollOneBoxLabelWidth
             for i in range(10):
-                with frame(f'roll_row_{i}', lx, 404 + 40 * i, C, 36, hidden=True):
+                with frame(f'roll_row_{i}', 24, 372 + 40 * i, I, 36, hidden=True):
                     label(f'roll_label_{i}', 0, 0, one, 36, '', SMALL, TEXT)
-                    label(f'roll_full_{i}', 0, 0, C, 36, '', SMALL, MUTED, hidden=True)
+                    label(f'roll_full_{i}', 0, 0, I, 36, '', SMALL, MUTED, hidden=True)
                     with push(f'roll_pick_{i}', 0, 0, one, 36, WELL, BUTTON_EDGE, hidden=True):
                         label(f'roll_pick_text_{i}', 8, 0, one - 34, 36, '', SMALL, BRIGHT, passive=True)
                         label(f'roll_pick_arrow_{i}', one - 26, 0, 22, 36, '>', align='MiddleCentre', colour=GOLD, passive=True)
-                    textbox(f'roll_value_{i}_0', C - 184, 0, 90, 36, hidden=True)
-                    textbox(f'roll_value_{i}_1', C - 90, 0, 90, 36, hidden=True)
-            label('suggestions_caption', rx, 264, C, 26, colour=CAPTION, hidden=True)
-            textbox('suggestions_search', rx, 294, C, 40, hidden=True)
-            combo_host('suggestions_source_host', rx, 340, C, hidden=True)
-            with frame('suggestions_panel', rx, 384, C, 18 * ROW + 60, WELL, WELL_EDGE, hidden=True):
-                frame('suggestions_host', 4, 6, C - 8, 18 * ROW).leaf()  # CommandDetailView.SuggestionRows
-                pager('sugg', 4, 18 * ROW + 14, C - 8, 40)
-            button('execute_button', lx, 820, 320, 56, 'Execute', True, NORMALSC)
-            # Beside the last parameters: they and the note never show together.
+                    textbox(f'roll_value_{i}_0', I - 184, 0, 90, 36, hidden=True)
+                    textbox(f'roll_value_{i}_1', I - 90, 0, 90, 36, hidden=True)
+            label('preview_caption', 24, 340, I, 26, colour=CAPTION, hidden=True)
+            with frame('preview_panel', 24, 372, I, 450, WELL, WELL_EDGE, hidden=True):
+                for i in range(17):
+                    label(f'preview_line_{i}', 8, 4 + 26 * i, I - 16, 26, '', SMALL, TEXT)
             for i in range(5):
-                label(f'warning_line_{i}', lx, 528 + 28 * i, C, 28, '', SMALL, CHANGED)
-            label('preview_caption', 24, 374, I, 26, colour=CAPTION, hidden=True)
-            with frame('preview_panel', 24, 404, I, 400, WELL, WELL_EDGE, hidden=True):
-                for i in range(14):
-                    label(f'preview_line_{i}', 8, 4 + 28 * i, I - 16, 28, '', SMALL, TEXT)
-            label('result_label', lx, 886, C, 44, '', SMALL, MUTED)
-            result_bar('result_bar', lx, 888, C)
+                label(f'warning_line_{i}', 24, 458 + 28 * i, I, 28, '', SMALL, CHANGED)
+            # The console, drawn for a command without parameters; the code shortens it from the top.
+            label('console_caption', 24, 286, I, 26, 'Console', colour=CAPTION)
+            frame('console_well', 24, 316, I, 640, WELL, WELL_EDGE, mouse='false').leaf()
+            for i in range(24):              # ConsoleRoom.MaxLines
+                label(f'console_line_{i}', 36, 324 + 26 * i, I - 24, 26, '', SMALL, TEXT, passive=True, hidden=True)
+            label('line_caption', 24, 968, I, 26, 'Command line', colour=CAPTION)
+            with frame('line_well', 24, 998, I, 40, WELL, WELL_EDGE):
+                label('line_command', 12, 0, 200, 40, '', SMALL, ACCENT_BRIGHT)
+                label('line_arguments', 212, 0, I - 224, 40, '', SMALL, CHANGED)
+            label('result_label', 24, 1066, I - 336, 40, '', SMALL, MUTED)
+            result_bar('result_bar', 24, 1066, I - 336)
+            button('execute_button', 24 + I - 320, 1058, 320, 56, 'Execute', True, NORMALSC)
+        # One of the two is shown: the suggestions of a lookup parameter, else the quick list.
+        with card('suggestions_card', R - SW, 80, SW, 1144):
+            title('suggestions_title', 16, 14, SW - 32, 'Suggestions')
+            label('suggestions_caption', SW - 16 - 44 - 220, 14, 220, 32, '', SMALL, MUTED, 'MiddleRight')
+            textbox('suggestions_search', 16, 58, SW - 32, 40)
+            label('suggestions_hint', 16, 106, SW - 32, 36, '', SMALL, MUTED)
+            combo_host('suggestions_source_host', 16, 106, SW - 32, hidden=True)
+            with frame('suggestions_panel', 8, 150, SW - 16, 25 * ROW + 64, WELL, WELL_EDGE):
+                frame('suggestions_host', 4, 6, SW - 24, 25 * ROW).leaf()  # CommandDetailView.SuggestionRows
+                pager('sugg', 4, 25 * ROW + 16, SW - 24, 40)
+        with card('quick_card', R - SW, 80, SW, 1144):
+            title('quick_title', 16, 14, SW - 32, 'Quick access')
+            listbox('quick', 8, 64, SW - 16, 29)        # CommandDetailView.QuickListRows
         # Tall enough for every category and the root's last child, so it draws over the panels below it.
         with popup('category_popup', 600, 68, 380, 17 * ROW + 10):
             frame('category_popup_host', 0, 5, 380, 17 * ROW).leaf()
@@ -500,9 +517,9 @@ def list_row(name, font):
          "// and draws nothing). row_button takes the click; it is not the root, which is merged into the window, so code could not find it.")
 
 
-for suffix, (window, source, preview, commands) in LAYOUTS.items():
+for suffix, (window, source, preview, commands, side) in LAYOUTS.items():
     panel(window, suffix)
-    gm_tab(window, commands, suffix)
+    gm_tab(window, commands, side, suffix)
     item_tab(window, source, preview, suffix)
 list_row('ListRow.ui', NORMAL)
 list_row('ListRowSmall.ui', SMALL)

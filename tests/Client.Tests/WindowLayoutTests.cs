@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
+using DualMod.AllTheCommands.Client.GmCommands;
 using DualMod.AllTheCommands.Client.Ui;
 using DualMod.AllTheCommands.Shared;
 using Xunit;
@@ -97,9 +98,14 @@ public sealed partial class WindowLayoutTests
         Is(gm, "gm_tab_root", at.Tab, WindowLayout.TabHeight);
         Is(gm, "list_host", at.CommandList, 29 * Theme.RowHeight);
         Is(gm, "detail_title", at.DetailWidth, 44f);
+        Is(gm, "detail_panel", at.DetailWidth + 48f, ConsoleRoom.PanelHeight);
         Is(gm, "param_choice_host_0", at.ParamWidth, 36f);
-        Is(gm, "suggestions_host", at.ParamWidth - 8f, 18 * Theme.RowHeight);
-        Is(gm, "roll_label_0", at.ParamWidth - 96f, 36f);
+        Is(gm, "param_switch_0", at.ParamWidth, 36f);
+        Is(gm, "suggestions_host", at.SuggestionList, CommandDetailView.SuggestionRows * Theme.RowHeight);
+        Is(gm, "suggestions_source_host", at.SideWidth, 36f);
+        Is(gm, "quick_host", at.QuickList, CommandDetailView.QuickListRows * Theme.RowHeight);
+        Is(gm, "roll_label_0", at.DetailWidth - 96f, 36f);
+        Is(gm, "result_bar_ok", at.ResultWidth, 40f);
 
         List<Box> items = Read(at.Ui(AllTheCommandsProtocol.FoulbornTabUiPath));
         Is(items, "source_title", at.SourceWidth - StepBadge.TitleRoom, 32f);
@@ -112,6 +118,33 @@ public sealed partial class WindowLayoutTests
         Is(items, "preset_host", at.PresetList, 36f);
         foreach (string host in new[] { "pool_host", "side_host", "tag_host" })
             Is(items, host, at.FilterWidth, 36f);
+    }
+
+    /// <summary>The three columns of GM Commands fill the tab, 14 units apart; the console's lines are where ConsoleRoom says.</summary>
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public void Gm_commands_fills_the_tab_with_three_columns(string name)
+    {
+        WindowLayout at = Layout(name);
+        List<Box> gm = Read(at.Ui(AllTheCommandsProtocol.GmTabUiPath));
+        Box One(string id) => Assert.Single(gm, b => b.Id == id);
+        Box list = One("list_panel"), detail = One("detail_panel"), suggestions = One("suggestions_card"), quick = One("quick_card");
+        Assert.Equal(list.X + list.Width + 14f, detail.X);
+        Assert.Equal(detail.X + detail.Width + 14f, suggestions.X);
+        Assert.Equal(at.Tab, suggestions.X + suggestions.Width);
+        Assert.Equal((suggestions.X, suggestions.Y, suggestions.Width, suggestions.Height), (quick.X, quick.Y, quick.Width, quick.Height));
+
+        Assert.Equal(ConsoleRoom.ParamsTop, One("param_row_0").Y);
+        Assert.Equal(ConsoleRoom.ParamPitch, One("param_row_1").Y - One("param_row_0").Y);
+        Assert.Equal(ConsoleRoom.MaxLines, gm.Count(b => b.Id.StartsWith("console_line_", StringComparison.Ordinal)));
+        Assert.Equal((ConsoleRoom.RollsTop, ConsoleRoom.RollPitch), (One("roll_row_0").Y, One("roll_row_1").Y - One("roll_row_0").Y));
+        Assert.Equal(ConsoleRoom.WarningTop, One("warning_line_0").Y);
+        Box well = One("console_well");
+        Assert.Equal((ConsoleRoom.WellTop(ConsoleRoom.MaxLines), ConsoleRoom.WellHeight(ConsoleRoom.MaxLines)), (well.Y, well.Height));
+        Assert.True(One($"console_line_0").Y >= well.Y && well.Y + well.Height <= One("line_caption").Y);
+        Assert.True(One("line_well").Y + One("line_well").Height <= One("execute_button").Y);
+        foreach (string tall in new[] { "roll_row_9", "preview_panel" })
+            Assert.True(One(tall).Y + One(tall).Height <= ConsoleRoom.TallContentEnd, tall);
     }
 
     [Theory]
