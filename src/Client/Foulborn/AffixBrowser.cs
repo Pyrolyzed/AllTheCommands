@@ -13,7 +13,8 @@ namespace DualMod.AllTheCommands.Client.Foulborn;
 /// </summary>
 public sealed class AffixBrowser : IDisposable
 {
-    private const int PageSize = 50;
+    /// <summary>As many as the list shows, so it never scrolls beside its pager (gen_ui.py: browser_list_host).</summary>
+    public const int PageSize = 8;
     private static float ListWidth => WindowLayout.Current.ModifierList;
     private const string AllTags = "All categories";
     private static readonly string[] Sides = ["Both sides", "Prefixes only", "Suffixes only"];
@@ -23,8 +24,8 @@ public sealed class AffixBrowser : IDisposable
     private readonly FoulbornClient _client;
     private readonly ScrollingList _list;
     private readonly PolledTextBox _search;
-    private readonly IComboBox _poolCombo, _sideCombo, _tagCombo;
-    private readonly ILabel? _page, _hint, _addCaption;
+    private readonly DropList _poolCombo, _sideCombo, _tagCombo;
+    private readonly ILabel? _hint, _addCaption;
     private readonly IUiControl? _sideHost;
 
     private List<(string Pool, string Label)> _pools = [];
@@ -32,6 +33,8 @@ public sealed class AffixBrowser : IDisposable
     private List<string> _tags = [];
     private FoulbornDraft? _draft;
     private int _offset, _total;
+    private readonly PagerView _pager;
+    private readonly PagerState _pages = new();
     private int _selected = -1;
     private string _signature = "";
     private int _poolIndex, _sideIndex;
@@ -58,33 +61,31 @@ public sealed class AffixBrowser : IDisposable
     /// <summary>Raised with the chosen modifier and its pool when the player adds it.</summary>
     public event Action<FbModInfo, string>? AddRequested;
 
-    public AffixBrowser(IClientContext context, FoulbornClient client, IUiWindow layout)
+    public AffixBrowser(IClientContext context, FoulbornClient client, IUiWindow layout, DropPopup popup)
     {
         _client = client;
-        IUiService ui = context.Game.Ui;
-        _page = layout.Find<ILabel>("browser_page_label");
         _hint = layout.Find<ILabel>("browser_hint");
         _addCaption = UiBits.CaptionOf(layout, "browser_add_button");
         _sideHost = layout.Find<IUiControl>("side_host");
 
-        _poolCombo = UiBits.Combo(ui, layout.Require<IUiControl>("pool_host"), "atc_fb_pool_combo", WindowLayout.Current.FilterWidth, 36f, ["-"]);
+        _poolCombo = new DropList(layout, "pool_host", popup, WindowLayout.Current.FilterWidth, ["-"]);
         _poolCombo.SelectionChanged += _ => { _tags = []; Reload(0, force: true); };
-        _sideCombo = UiBits.Combo(ui, layout.Require<IUiControl>("side_host"), "atc_fb_side_combo", WindowLayout.Current.FilterWidth, 36f, Sides);
+        _sideCombo = new DropList(layout, "side_host", popup, WindowLayout.Current.FilterWidth, Sides);
         _sideCombo.SelectionChanged += _ => Reload(0, force: true);
-        _tagCombo = UiBits.Combo(ui, layout.Require<IUiControl>("tag_host"), "atc_fb_tag_combo", WindowLayout.Current.FilterWidth, 36f, [AllTags]);
+        _tagCombo = new DropList(layout, "tag_host", popup, WindowLayout.Current.FilterWidth, [AllTags]);
         _tagCombo.SelectionChanged += _ => Reload(0, force: true);
 
-        _search = new PolledTextBox(layout.Require<ITextBox>("browser_search_box"), 64);
+        _search = new PolledTextBox(layout.Require<ITextBox>("browser_search_box"), 64)
+            .WithHint(layout.Find<ILabel>("browser_search_placeholder"), WindowLayout.Current.FilterWidth);
         _search.Settled += _ => Reload(0, force: true);
 
-        if (layout.Find<IButton>("browser_prev_button") is { } prev)
-            prev.Clicked += () => { if (_offset > 0) Reload(Math.Max(0, _offset - PageSize), force: true); };
-        if (layout.Find<IButton>("browser_next_button") is { } next)
-            next.Clicked += () => { if (_offset + PageSize < _total) Reload(_offset + PageSize, force: true); };
+        _pager = new PagerView(layout, "browser", WindowLayout.Current.BrowserPager);
+        _pager.PageChosen += page => Reload((page - 1) * PageSize, force: true);
         if (layout.Find<IButton>("browser_add_button") is { } add)
             add.Clicked += AddSelected;
 
-        _list = new ScrollingList(context, layout.Require<IUiControl>("browser_list_host"), "atc_fb_mods", ListWidth, 12 * Theme.RowHeight, small: true, wrap: true);
+        _list = new ScrollingList(context, layout.Require<IUiControl>("browser_list_host"), "atc_fb_mods", ListWidth, PageSize * Theme.ModifierRowHeight,
+            scrollbarRoom: ScrollingList.PagedRoom, look: RowLook.Modifier);
         _list.RowSelected += i => _selected = i;
         _client.ModsReceived += OnMods;
         ShowMessage("Choose an item first.");
@@ -109,7 +110,7 @@ public sealed class AffixBrowser : IDisposable
             if (draft.Free)
                 _pools = [(FoulbornPool.AnyExplicit, "ALL mods: explicit"), (FoulbornPool.AnyImplicit, "ALL mods: implicit"),
                     (FoulbornPool.AnyEnchant, "ALL mods: enchant"), (FoulbornPool.AnyScourge, "ALL mods: scourge"), .. _pools];
-            UiBits.Refill(_poolCombo, [.. _pools.Select(p => p.Label)], null);
+            _poolCombo.Refill([.. _pools.Select(p => p.Label)], null);
             _tags = [];
         }
         Reload(0, force: newItem);
@@ -150,7 +151,7 @@ public sealed class AffixBrowser : IDisposable
         _signature = signature;
         _client.RequestMods(request);
         if (_sideHost is not null) _sideHost.Visible = sided;
-        UiBits.Set(_hint, Pool switch
+        ShowHint(draft, Pool switch
         {
             FoulbornPool.AnyScourge => "Free: + upside, - downside",
             _ when FoulbornPool.IsAny(Pool) => "Free: every modifier",
@@ -162,8 +163,17 @@ public sealed class AffixBrowser : IDisposable
             FoulbornPool.Essence => "Any item level",
             _ when draft.Mode == FoulbornMode.Unique => "One, fractured",
             _ => $"Item level {draft.ItemLevel}",
-        }, WindowLayout.Current.ModifierWidth - 340f, TextFit.Small);
+        });
         if (_addCaption is not null) _addCaption.Text = mutated ? "Replace original" : "Add to item";
+    }
+
+    /// <summary>Whose modifiers these are, and what the pool allows when there is room for both.</summary>
+    private void ShowHint(FoulbornDraft draft, string rule)
+    {
+        float room = WindowLayout.Current.ModifierWidth - 296f;
+        string item = $"for {(draft.Mode == FoulbornMode.Unique ? draft.Unique?.Name : null) ?? draft.Base?.Name}";
+        string both = $"{item} - {rule}";
+        UiBits.Set(_hint, TextFit.LineWidth(both, "SmallNormalSC") <= room ? both : item, room, TextFit.SmallCaps);
     }
 
     private void OnMods(FbModsResponse response)
@@ -182,7 +192,7 @@ public sealed class AffixBrowser : IDisposable
         {
             string? keep = _pendingTag ?? _tagCombo.SelectedText;
             _tags = [.. response.Tags];
-            UiBits.Refill(_tagCombo, [AllTags, .. _tags], keep);
+            _tagCombo.Refill([AllTags, .. _tags], keep);
             // Reopened on a category: its list is asked for now that the category is in the picker.
             if (_pendingTag is { } pending)
             {
@@ -194,11 +204,14 @@ public sealed class AffixBrowser : IDisposable
                 }
             }
         }
-        var rows = _mods.Select(m => new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m))).ToList();
-        if (rows.Count == 0) rows.Add(new ListRow("Nothing matches (or it would clash with the item)", Theme.TextFaint, Selectable: false));
+        var rows = _mods.Select(m => new ListRow(m.Lines.Count == 0 ? m.Id : string.Join(" / ", m.Lines), Theme.Text,
+            Tooltip: () => Tooltip(m))).ToList();
+        if (rows.Count == 0)
+            rows.Add(new ListRow(Pool == FoulbornPool.Corrupted && _draft is { Corrupted: false, Volatile: false }
+                ? "Corrupt the item first" : "Nothing matches (or it would clash with the item)", Theme.TextFaint, Selectable: false));
         _list.SetRows(rows);
-        int pages = Math.Max(1, (_total + PageSize - 1) / PageSize);
-        if (_page is not null) _page.Text = $"{_total} - page {_offset / PageSize + 1}/{pages}";
+        _pages.At(_offset, _total, PageSize);
+        _pager.Show(_pages);
     }
 
     private void AddSelected()
@@ -206,29 +219,6 @@ public sealed class AffixBrowser : IDisposable
         if (_selected < 0 || _selected >= _mods.Count) return;
         AddRequested?.Invoke(_mods[_selected], Pool);
     }
-
-    private string RowText(FbModInfo m)
-    {
-        string line = m.Lines.Count == 0 ? m.Id : string.Join(" / ", m.Lines);
-        // Scourge modifiers (Hellscape*): "+" an upside, "-" a downside, "G" a shift gimmick.
-        string side = m.Generation switch { 1 => "P", 2 => "S", 24 => "+", 25 => "-", 26 => "G", _ => "" };
-        if (Pool == FoulbornPool.Essence) return $"{side} {line}";
-        if (FoulbornPool.IsAny(Pool)) return $"{(side.Length > 0 ? side : m.Generation == 3 ? "I" : "?")} {line}";
-        return Pool == FoulbornPool.Affix ? $"{side}{(m.Tier > 0 ? m.Tier.ToString(System.Globalization.CultureInfo.InvariantCulture) : "")} {line}" : line;
-    }
-
-    private string RowColour(FbModInfo m) => Pool switch
-    {
-        FoulbornPool.Mutated => FoulbornColours.Mutated,
-        FoulbornPool.UniqueImplicit => FoulbornColours.UniqueImplicit,
-        FoulbornPool.Corrupted => FoulbornColours.Corrupted,
-        FoulbornPool.Eldritch => FoulbornColours.Eldritch,
-        FoulbornPool.AnyScourge => FoulbornColours.Scourge,
-        _ when FoulbornPool.IsAny(Pool) && m.Id.StartsWith("MutatedUnique", StringComparison.Ordinal) => FoulbornColours.Mutated,
-        _ when FoulbornPool.IsAny(Pool) => FoulbornColours.Modifier,
-        _ when _draft?.Mode == FoulbornMode.Unique && _draft.Free != true => FoulbornColours.Fractured,
-        _ => FoulbornColours.Modifier,
-    };
 
     /// <summary>Everything the game data says about a modifier.</summary>
     public static TooltipContent Tooltip(FbModInfo m)
@@ -270,7 +260,8 @@ public sealed class AffixBrowser : IDisposable
         _mods = [];
         _selected = -1;
         _list.SetRows([new ListRow(text, Theme.TextFaint, Selectable: false)]);
-        if (_page is not null) _page.Text = string.Empty;
+        _pages.At(0, 0, PageSize);
+        _pager.Show(_pages);
     }
 
     public void Dispose()

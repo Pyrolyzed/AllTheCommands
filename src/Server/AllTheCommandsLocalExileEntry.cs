@@ -184,8 +184,36 @@ public sealed class AllTheCommandsLocalExileEntry : IMod, IDisposable
                 return null;
 
             IReadOnlyList<ValueOption> list = [.. values.Select(v => new ValueOption(v.Value, v.Detail ?? string.Empty))];
+            if (kind.ToLowerInvariant() is "item" or AllTheCommandsProtocol.UniqueJewelKind or AllTheCommandsProtocol.RadiusJewelKind)
+                list = WithLooks(list);
             _values[kind] = (now, list);
             return list;
+        }
+
+        /// <summary>Adds what an item suggestion looks like: whether it is a unique, its inventory art and its size.</summary>
+        private static IReadOnlyList<ValueOption> WithLooks(IReadOnlyList<ValueOption> values)
+        {
+            try
+            {
+                var uniques = new Dictionary<string, (string Base, string? Identity)>(StringComparer.OrdinalIgnoreCase);
+                foreach (var definition in GameDataCatalog.Uniques) uniques.TryAdd(definition.Name, (definition.BaseTypeId, definition.VisualIdentityId));
+                return [.. values.Select(v =>
+                {
+                    // A base is listed by its name with its id as the detail, or the other way round where names repeat.
+                    var (uniqueBase, identity) = v.Detail.StartsWith("Metadata/", StringComparison.Ordinal) || v.Value.StartsWith("Metadata/", StringComparison.Ordinal)
+                        ? (null, null) : uniques.GetValueOrDefault(v.Value);
+                    string id = uniqueBase ?? (v.Value.StartsWith("Metadata/", StringComparison.Ordinal) ? v.Value : v.Detail);
+                    var type = Program.Items.Find(id);
+                    string? art = uniqueBase is null ? FoulbornGameCatalog.Art.ForBase(id) : FoulbornGameCatalog.Art.ForUnique(v.Value, id, identity);
+                    return v with { Unique = uniqueBase is not null || v.Detail == "unique", Art = art, Width = type?.Width ?? 1, Height = type?.Height ?? 1 };
+                })];
+            }
+            catch (Exception ex)
+            {
+                // The names alone are enough to run the command.
+                Console.Error.WriteLine($"[all-the-commands] item suggestions without pictures: {ex.Message}");
+                return [.. values.Select(v => v with { Unique = v.Detail == "unique" })];
+            }
         }
 
         /// <summary>

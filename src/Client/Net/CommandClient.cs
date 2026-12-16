@@ -53,10 +53,10 @@ public sealed class CommandClient : IDisposable
     }
 
     /// <summary>Asks for completion values; an answer to an older request is dropped.</summary>
-    public void RequestValues(string kind, string query)
+    public void RequestValues(string kind, string query, string filter = "")
     {
         _valuesId = ++_nextId;
-        _context.Net.Send(new ValuesRequest(_valuesId, kind, query, AllTheCommandsProtocol.MaxValues(kind)));
+        _context.Net.Send(new ValuesRequest(_valuesId, kind, query, AllTheCommandsProtocol.MaxValues(kind), filter));
     }
 
     /// <summary>Runs a command on the server; false (and nothing sent) while another one is running.</summary>

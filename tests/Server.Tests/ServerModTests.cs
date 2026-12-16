@@ -41,7 +41,7 @@ public sealed class ServerModTests
         }
 
         public IEnumerable<ValueOption>? GetValues(string kind) => kind == "broken" ? throw new InvalidOperationException("broken") : kind == "item"
-            ? [new("Iron Ring", "Metadata/Items/Rings/Ring1"), new("Ring of Iron", "x"), new("Mageblood", "unique"), new("Gold Ring", "iron-ish")]
+            ? [new("Iron Ring", "Metadata/Items/Rings/Ring1"), new("Ring of Iron", "x"), new("Mageblood", "unique", Unique: true), new("Gold Ring", "iron-ish")]
             : null;
     }
 
@@ -162,6 +162,18 @@ public sealed class ServerModTests
         Assert.Equal(["Iron Ring", "Ring of Iron", "Gold Ring"], r.Values.Select(v => v.Value));
         Assert.Equal(3, r.TotalMatches);
         Assert.Empty(mod.BuildValues("c1", new ValuesRequest(2, "nope", "", 10)).Values);
+    }
+
+    /// <summary>The suggestions' drop-down: only uniques, or only bases; its count is of those.</summary>
+    [Fact]
+    public void Values_can_be_only_uniques_or_only_bases()
+    {
+        var (mod, _) = Create();
+        ValuesResponse Ask(string filter) => mod.BuildValues("c1", new ValuesRequest(1, "item", "", 10, filter));
+        Assert.Equal(["Mageblood"], Ask(AllTheCommandsProtocol.UniqueValues).Values.Select(v => v.Value));
+        Assert.Equal(1, Ask(AllTheCommandsProtocol.UniqueValues).TotalMatches);
+        Assert.Equal(["Gold Ring", "Iron Ring", "Ring of Iron"], Ask(AllTheCommandsProtocol.BaseValues).Values.Select(v => v.Value));
+        Assert.Equal(4, Ask("").TotalMatches);
     }
 
     private sealed class FakeRolls : IUniqueRollsHost

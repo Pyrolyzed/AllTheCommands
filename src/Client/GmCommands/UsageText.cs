@@ -2,9 +2,58 @@ using System.Text;
 
 namespace DualMod.AllTheCommands.Client.GmCommands;
 
+/// <summary>What a piece of a usage line is, for colouring it.</summary>
+public enum UsagePartKind { Command, Required, Optional, Text }
+
+/// <summary>A piece of a usage line; the pieces of a line, joined, are the line.</summary>
+public sealed record UsagePart(string Text, UsagePartKind Kind);
+
 /// <summary>Reads the usage lines commands register (<c>/name args (explanation)</c>).</summary>
 public static class UsageText
 {
+    /// <summary>
+    /// A short usage cut into pieces: the leading <c>/word</c> is the command, a <c>&lt;...&gt;</c> is required, a
+    /// <c>[...]</c> optional (brackets inside one stay in it), the rest text. An unclosed bracket runs to the end.
+    /// </summary>
+    public static IReadOnlyList<UsagePart> Parts(string usage)
+    {
+        var parts = new List<UsagePart>();
+        int i = 0;
+        if (usage.StartsWith('/'))
+        {
+            while (i < usage.Length && !char.IsWhiteSpace(usage[i])) i++;
+            parts.Add(new UsagePart(usage[..i], UsagePartKind.Command));
+        }
+        var text = new StringBuilder();
+        while (i < usage.Length)
+        {
+            char c = usage[i];
+            if (c is not ('<' or '['))
+            {
+                text.Append(c);
+                i++;
+                continue;
+            }
+            if (text.Length > 0) { parts.Add(new UsagePart(text.ToString(), UsagePartKind.Text)); text.Clear(); }
+            int depth = 0, start = i;
+            for (; i < usage.Length; i++)
+            {
+                if (usage[i] is '<' or '[') depth++;
+                else if (usage[i] is '>' or ']' && --depth == 0) { i++; break; }
+            }
+            parts.Add(new UsagePart(usage[start..i], c == '<' ? UsagePartKind.Required : UsagePartKind.Optional));
+        }
+        if (text.Length > 0) parts.Add(new UsagePart(text.ToString(), UsagePartKind.Text));
+        return parts;
+    }
+
+    /// <summary>The usage to show in <paramref name="chars"/> characters: the server's, or when that is longer one
+    /// written from the parameters (<c>/item &lt;item&gt; [count]</c>).</summary>
+    public static string Shown(CommandEntry entry, int chars) =>
+        entry.ShortUsage.Length <= chars || entry.Params.Count == 0 ? entry.ShortUsage
+        : string.Join(' ', [$"/{entry.Name}", .. entry.Params.Select(p => p.Label.ToLowerInvariant()).Zip(entry.Params,
+            (label, p) => p.Optional ? $"[{label}]" : $"<{label}>")]);
+
     /// <summary>The usage without its " (explanation)".</summary>
     public static string ShortUsage(string usage)
     {

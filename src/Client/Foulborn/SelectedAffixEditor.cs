@@ -13,12 +13,14 @@ namespace DualMod.AllTheCommands.Client.Foulborn;
 /// </summary>
 public sealed class SelectedAffixEditor : IDisposable
 {
+    /// <summary>Rows the list shows; more scroll (gen_ui.py: editor_list_host).</summary>
+    public const int Rows = 5;
     private static float ListWidth => WindowLayout.Current.ModifierList;
 
     private readonly IClientContext _context;
     private readonly ScrollingList _list;
     private readonly PolledTextBox _values;
-    private readonly ILabel? _range, _removeCaption, _fractureCaption, _empowerCaption;
+    private readonly ILabel? _title, _name, _range, _removeCaption, _fractureCaption, _empowerCaption;
     private readonly Random _random = new();
     private FoulbornDraft? _draft;
     private int _selected = -1;
@@ -32,11 +34,14 @@ public sealed class SelectedAffixEditor : IDisposable
     public SelectedAffixEditor(IClientContext context, IUiWindow layout)
     {
         _context = context;
+        _title = layout.Find<ILabel>("editor_title");
+        _name = layout.Find<ILabel>("editor_name_label");
         _range = layout.Find<ILabel>("editor_range_label");
         _removeCaption = UiBits.CaptionOf(layout, "editor_remove_button");
         _fractureCaption = UiBits.CaptionOf(layout, "editor_fracture_button");
         _empowerCaption = UiBits.CaptionOf(layout, "editor_empower_button");
-        _values = new PolledTextBox(layout.Require<ITextBox>("editor_values_box"), 40, delay: 10f);
+        _values = new PolledTextBox(layout.Require<ITextBox>("editor_values_box"), 40, delay: 10f)
+            .WithHint(layout.Find<ILabel>("editor_values_placeholder"), WindowLayout.Current.ModifierWidth - 422f);
         _values.Settled += _ => SetTyped();
 
         void On(string id, Action action)
@@ -55,7 +60,8 @@ public sealed class SelectedAffixEditor : IDisposable
         On("editor_allrand_button", () => RollAll(FoulbornDraft.RollKind.Random));
         On("editor_clear_button", ClearAdded);
 
-        _list = new ScrollingList(context, layout.Require<IUiControl>("editor_list_host"), "atc_fb_sel", ListWidth, 8 * Theme.RowHeight, small: true, wrap: true);
+        _list = new ScrollingList(context, layout.Require<IUiControl>("editor_list_host"), "atc_fb_sel", ListWidth, Rows * Theme.ModifierRowHeight,
+            look: RowLook.Modifier, fullWhenItFits: true);
         _list.RowSelected += i => { _selected = i; ShowSelected(); };
         ShowRows();
     }
@@ -73,6 +79,7 @@ public sealed class SelectedAffixEditor : IDisposable
     /// <summary>Redraws the rows, keeping (or moving to) a selection.</summary>
     public void ShowRows(DraftMod? select = null)
     {
+        if (_title is not null) _title.Text = _draft?.Mods.Count > 0 ? $"Edit modifiers - {_draft.Mods.Count}" : "Edit modifiers";
         if (_draft is not { } draft || draft.Mods.Count == 0)
         {
             _selected = -1;
@@ -82,7 +89,8 @@ public sealed class SelectedAffixEditor : IDisposable
         }
         if (select is not null) _selected = draft.Mods.IndexOf(select);
         if (_selected >= draft.Mods.Count) _selected = draft.Mods.Count - 1;
-        _list.SetRows([.. draft.Mods.Select(m => new ListRow(RowText(m), RowColour(m), Tooltip: () => Tooltip(m)))], _selected);
+        _list.SetRows([.. draft.Mods.Select(m => new ListRow(ModText.Of(m), RowColour(m), Tooltip: () => Tooltip(m),
+            Note: Ranges(m)))], _selected);
         if (_selected >= 0) _list.ScrollTo(_selected);
         ShowSelected();
     }
@@ -109,11 +117,7 @@ public sealed class SelectedAffixEditor : IDisposable
         _ => m.Role,
     } + (m.Fractured ? ", fractured" : "") + (m.Empowered ? ", empowered" : "");
 
-    private static string RowText(DraftMod m)
-    {
-        string line = m.Info.Lines.Count > 0 ? string.Join(" / ", m.Info.Lines) : m.Info.Id;
-        return $"[{Tag(m)}] {line} = {string.Join(", ", m.Values.Select(v => v.ToString(CultureInfo.InvariantCulture)))}";
-    }
+    private string Ranges(DraftMod m) => ModText.Ranges(m.Info.Stats.Select((_, i) => _draft!.Bounds(m, i)));
 
     /// <summary>A value a Volatile Vaal Orb took past the modifier's own roll shows in the corruption colour, as the
     /// preview shows it.</summary>
@@ -121,16 +125,7 @@ public sealed class SelectedAffixEditor : IDisposable
         m.Empowered ? FoulbornColours.Empowered
         : _draft?.VolatileScales(m) == true && m.Values.Where((v, i) => i < m.Info.Stats.Count
             && (v < m.Info.Stats[i].Min || v > m.Info.Stats[i].Max)).Any() ? FoulbornColours.Corrupted
-        : m.Fractured ? FoulbornColours.Fractured
-        : m.Role switch
-        {
-            FoulbornRole.Mutated => FoulbornColours.Mutated,
-            FoulbornRole.UniqueImplicit => FoulbornColours.UniqueImplicit,
-            FoulbornRole.CorruptedImplicit => FoulbornColours.Corrupted,
-            FoulbornRole.EldritchImplicit => FoulbornColours.Eldritch,
-            _ when m.Info.Id.StartsWith("MutatedUnique", StringComparison.Ordinal) => FoulbornColours.Mutated,
-            _ => FoulbornColours.Modifier,
-        };
+        : Theme.Text;
 
     private TooltipContent Tooltip(DraftMod m)
     {
@@ -146,23 +141,26 @@ public sealed class SelectedAffixEditor : IDisposable
     {
         if (Selected is not { } mod)
         {
-            UiBits.Set(_range, _draft?.HasItem == true ? "Select a modifier to edit its values" : "Choose an item first", WindowLayout.Current.ModifierWidth, TextFit.Small, Theme.TextMuted);
+            ShowName(_draft?.HasItem == true ? "Select a modifier to edit its values" : "Choose an item first");
+            UiBits.Set(_range, "", RangeWidth, TextFit.Small);
             _values.Write(string.Empty);
             return;
         }
-        var ranges = mod.Info.Stats.Select((s, i) =>
-        {
-            var (low, high) = _draft!.Bounds(mod, i);
-            return low == high ? low.ToString(CultureInfo.InvariantCulture) : $"{low} to {high}";
-        });
+        string ranges = Ranges(mod);
         string why = (mod.Empowered ? " (empowered)" : "") + (_draft!.VolatileScales(mod) ? " (Volatile Vaal)" : "")
             + (_draft.Free ? " (free: any value)" : "");
-        UiBits.Set(_range, $"Range: {string.Join(" | ", ranges)}{why}", WindowLayout.Current.ModifierWidth, TextFit.Small, Theme.Text);
+        ShowName(ModText.Of(mod));
+        UiBits.Set(_range, ranges.Length > 0 ? $"range {ranges}{why}" : $"fixed{why}", RangeWidth, TextFit.Small, Theme.TextMuted);
         _values.Write(string.Join(" ", mod.Values.Select(v => v.ToString(CultureInfo.InvariantCulture))));
         if (_removeCaption is not null) _removeCaption.Text = mod.Role == FoulbornRole.Mutated ? "Restore" : "Remove";
         if (_fractureCaption is not null) _fractureCaption.Text = mod.Fractured ? "Unfracture" : "Fracture";
         if (_empowerCaption is not null) _empowerCaption.Text = mod.Empowered ? "Unempower" : "Empower";
     }
+
+    /// <summary>gen_ui.py: editor_range_label, right of editor_name_label.</summary>
+    private const float RangeWidth = 320f;
+
+    private void ShowName(string text) => UiBits.Set(_name, text, WindowLayout.Current.ModifierWidth - 330f, TextFit.Small, Theme.TextMuted);
 
     private void RollSelected(FoulbornDraft.RollKind kind)
     {

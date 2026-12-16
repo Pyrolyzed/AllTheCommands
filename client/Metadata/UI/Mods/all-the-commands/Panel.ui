@@ -6,16 +6,20 @@
 begin Frame
 	id = all_the_commands_panel;
 	aspect_mode = scaley;
-	size = 2400, 1440;
-	min_size = 2400, 1440;
+	size = 2400, 1450;
+	min_size = 2400, 1450;
 	auto_size = false, true;
 	float = centre;
 	y = 40;
 	visible = true;
 	mouse_enabled = true;
 	propagate_properties = false;
-	background_colour = argb( 255, 12, 12, 14 );
-	pixel_border_colour = rgb( 150, 116, 72 );
+	background = "Art/2DArt/UIImages/Mods/all-the-commands/Window", tile;
+	border = normal,
+		"Art/2DArt/UIImages/Mods/all-the-commands/BorderTopLeft", "Art/2DArt/UIImages/Mods/all-the-commands/BorderTop", "Art/2DArt/UIImages/Mods/all-the-commands/BorderTopRight",
+		"Art/2DArt/UIImages/Mods/all-the-commands/BorderLeft", "Art/2DArt/UIImages/Mods/all-the-commands/BorderRight",
+		"Art/2DArt/UIImages/Mods/all-the-commands/BorderBottomLeft", "Art/2DArt/UIImages/Mods/all-the-commands/BorderBottom", "Art/2DArt/UIImages/Mods/all-the-commands/BorderBottomRight";
+	border_position = outside;
 
 	begin StackLayout
 		id = body;
@@ -34,7 +38,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.LargeSC;
-				foreground_colour = rgb( 226, 190, 126 );
+				foreground_colour = rgb( 255, 122, 92 );
 				outline_colour = rgb( 0, 0, 0 );
 				text = "All The Commands";
 			end
@@ -46,32 +50,551 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "LocalExile Extension  -  powered by LECE";
 			end
 
-			begin BasicButton
+			begin Button
 				id = close_button;
 				location = 2322, 10;
 				size = 40, 40;
 				mouse_enabled = true;
-				background = "Art/2DArt/UIImages/Common/ButtonCloseNormal", stretch;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/CloseNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/CloseHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ClosePressed";
 			end
 		end
 
 		begin Frame
 			id = header_divider;
-			size = 2344, 8;
+			size = 2344, 4;
 			float = centre;
-			background = "Art/2DArt/UIImages/InGame/Divider", stretch;
-			margin = 0, 2, 0, 10;
+			background = "Art/2DArt/UIImages/Mods/all-the-commands/Rule", stretch;
+			margin = 0, 4, 0, 12;
 		end
 
 		begin Frame
 			id = tabs_host;
-			size = 2364, 1288;
-			background_colour = argb( 255, 20, 19, 21 );
-			pixel_border_colour = rgb( 124, 98, 64 );
+			size = 2364, 1298;
+
+			begin Button
+				id = tab_0_button;
+				location = 11, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_0_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_0_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_0_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_1_button;
+				location = 245, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_1_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_1_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_1_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_2_button;
+				location = 479, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_2_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_2_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_2_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_3_button;
+				location = 713, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_3_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_3_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_3_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_4_button;
+				location = 947, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_4_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_4_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_4_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_5_button;
+				location = 1182, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_5_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_5_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_5_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_6_button;
+				location = 1416, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_6_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_6_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_6_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_7_button;
+				location = 1650, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_7_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_7_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_7_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_8_button;
+				location = 1884, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_8_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_8_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_8_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_9_button;
+				location = 2118, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_9_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
+				end
+
+				begin Frame
+					id = tab_9_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
+				end
+
+				begin Label
+					id = tab_9_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Frame
+				id = tabs_line;
+				location = 11, 50;
+				size = 2342, 2;
+				mouse_enabled = false;
+				background_colour = argb( 255, 156, 45, 45 );
+			end
+
+			begin Frame
+				id = tab_page_0;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_1;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_2;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_3;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_4;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_5;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_6;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_7;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_8;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_9;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
 		end
 
 		begin Frame
@@ -86,7 +609,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleLeft;
 				font = Fonts.SmallNormal;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Connecting to the server...";
 			end
 
@@ -97,7 +620,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleCentre;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 206, 180, 136 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "Author: epitqvist";
 			end
 
@@ -108,7 +631,7 @@ begin Frame
 				auto_size = false;
 				text_align = MiddleRight;
 				font = Fonts.SmallNormalSC;
-				foreground_colour = rgb( 182, 171, 150 );
+				foreground_colour = rgb( 224, 207, 198 );
 				text = "F8 - show or hide";
 			end
 		end
@@ -122,9 +645,10 @@ begin Frame
 		location = 0, 0;
 		size = 720, 60;
 		visible = false;
+		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		mouse_enabled = false;
-		background_colour = argb( 255, 14, 13, 15 );
-		pixel_border_colour = rgb( 190, 148, 92 );
+		border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner";
+		border_position = inside;
 
 		begin Label
 			id = tooltip_title;
@@ -133,7 +657,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
-			foreground_colour = rgb( 226, 190, 126 );
+			foreground_colour = rgb( 255, 122, 92 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -146,7 +670,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -159,7 +683,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -172,7 +696,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -185,7 +709,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -198,7 +722,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -211,7 +735,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -224,7 +748,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -237,7 +761,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -250,7 +774,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -263,7 +787,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -276,7 +800,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -289,7 +813,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -302,7 +826,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -315,7 +839,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -328,7 +852,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -341,7 +865,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -354,7 +878,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -367,7 +891,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -380,7 +904,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -393,7 +917,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -406,7 +930,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -419,7 +943,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -432,7 +956,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end
@@ -445,7 +969,7 @@ begin Frame
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormal;
-			foreground_colour = rgb( 232, 225, 210 );
+			foreground_colour = rgb( 255, 246, 238 );
 			mouse_enabled = false;
 			text = "";
 		end

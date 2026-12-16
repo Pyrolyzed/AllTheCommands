@@ -32,8 +32,14 @@ public sealed class FoulbornCreatorTab : ITabPage
     private SelectedAffixEditor? _editor;
     private ItemPreviewPanel? _preview;
     private PresetBar? _presets;
+    private DropPopup? _popup;
     private CutTextTips? _tips;
-    private ILabel? _uniqueModeCaption, _baseModeCaption, _freeCaption;
+    private SegmentedSwitch? _modeSwitch, _freeSwitch;
+    private StepBadge[] _steps = [];
+    private ResultBar? _generateResult;
+    /// <summary>The slot counters (gen_ui.py: slots_{group}_caption, slot_{group}_{k}): prefixes, suffixes, fractured, Foulborn.</summary>
+    private static readonly string[] SlotGroups = ["p", "s", "f", "m"];
+    private (ILabel? Caption, (IUiControl? Box, IUiControl? On)[] Boxes)[] _slots = [];
     private bool _classesRequested;
     private float _previewIn = -1f;
     private FoulbornItemCode? _pendingCode;
@@ -68,25 +74,31 @@ public sealed class FoulbornCreatorTab : ITabPage
         _tips = new CutTextTips();
         UiBits.Tips = _tips;
 
-        _uniqueModeCaption = UiBits.CaptionOf(_layout, "mode_unique_button");
-        _baseModeCaption = UiBits.CaptionOf(_layout, "mode_base_button");
-        if (_layout.Find<IButton>("mode_unique_button") is { } unique) unique.Clicked += () => SwitchMode(FoulbornMode.Unique);
-        if (_layout.Find<IButton>("mode_base_button") is { } baseButton) baseButton.Clicked += () => SwitchMode(FoulbornMode.Base);
-        _freeCaption = UiBits.CaptionOf(_layout, "free_button");
-        if (_layout.Find<IButton>("free_button") is { } free) free.Clicked += ToggleFree;
+        _modeSwitch = new SegmentedSwitch(_layout, "mode_switch", 2, WindowLayout.Current.SourceWidth, 48f);
+        _modeSwitch.SetOptions(["Unique items", "Item bases"], 0);
+        _modeSwitch.Changed += i => SwitchMode(i == 0 ? FoulbornMode.Unique : FoulbornMode.Base);
+        _freeSwitch = new SegmentedSwitch(_layout, "free_switch", 2, WindowLayout.Current.FreeSwitch, 48f);
+        _freeSwitch.SetOptions(["Off", "On"], 0);
+        _freeSwitch.Changed += i => { if ((i == 1) != _draft.Free) ToggleFree(); };
+        _steps = [.. new[] { "source_title", "browser_title", "editor_title", "preview_title" }.Select(id => new StepBadge(_layout, id))];
+        _generateResult = new ResultBar(_layout, "generate_result", WindowLayout.Current.PreviewWidth);
+        IUiWindow layout = _layout;
+        _slots = [.. SlotGroups.Select(g => (layout.Find<ILabel>($"slots_{g}_caption"), Enumerable.Range(0, SlotRow.MostBoxes)
+            .Select(k => (layout.Find<IUiControl>($"slot_{g}_{k}"), layout.Find<IUiControl>($"slot_{g}_{k}_on"))).ToArray()))];
 
         _source = new SourceSelector(_context, _client, _layout);
         _source.UniquePicked += u => { _client.RequestUniqueDetail(u.Name); Say($"Loading {u.Name}...", Theme.TextMuted); };
         _source.BasePicked += b => { _client.RequestBaseDetail(b.Id, _draft.ItemLevel); Say($"Loading {b.Name}...", Theme.TextMuted); };
 
-        _browser = new AffixBrowser(_context, _client, _layout);
+        _popup = new DropPopup(_context, _layout);
+        _browser = new AffixBrowser(_context, _client, _layout, _popup);
         _browser.AddRequested += AddModifier;
 
         _editor = new SelectedAffixEditor(_context, _layout);
         _editor.Changed += DraftChanged;
         _editor.Status += Say;
 
-        _preview = new ItemPreviewPanel(_context, _layout);
+        _preview = new ItemPreviewPanel(_context, _layout, _popup);
         _preview.GenerateClicked += Generate;
         _preview.RefreshClicked += () => RequestPreview(now: true);
         _preview.ResetClicked += () => SwitchMode(_draft.Mode, force: true);
@@ -104,7 +116,7 @@ public sealed class FoulbornCreatorTab : ITabPage
         _preview.PropertiesApplied += ApplyProperties;
         _preview.RarityChanged += ChangeRarity;
 
-        _presets = new PresetBar(_context, _layout, new PresetStore(PresetStore.DefaultPath))
+        _presets = new PresetBar(_layout, _popup, new PresetStore(PresetStore.DefaultPath))
         {
             Capture = name => _draft.HasItem ? _draft.ToPreset(name) : null,
         };
@@ -138,8 +150,7 @@ public sealed class FoulbornCreatorTab : ITabPage
 
     private void ShowModeCaptions()
     {
-        if (_uniqueModeCaption is not null) _uniqueModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Unique ? Theme.Gold : Theme.TextMuted;
-        if (_baseModeCaption is not null) _baseModeCaption.ForegroundColor = _draft.Mode == FoulbornMode.Base ? Theme.Gold : Theme.TextMuted;
+        _modeSwitch?.Select(_draft.Mode == FoulbornMode.Base ? 1 : 0);
     }
 
     private IUiWindow? LoadLayout(IUiControl page)
@@ -179,6 +190,7 @@ public sealed class FoulbornCreatorTab : ITabPage
         _editor?.OnFrame(deltaSeconds);
         _preview?.OnFrame(deltaSeconds);
         _presets?.OnFrame(deltaSeconds);
+        _popup?.OnFrame();
         if (_armedText is not null && (_armedFor -= deltaSeconds) <= 0f)
         {
             Disarm();
@@ -209,8 +221,7 @@ public sealed class FoulbornCreatorTab : ITabPage
     {
         if (!force && mode == _draft.Mode) return;
         _draft.Reset(mode);
-        if (_uniqueModeCaption is not null) _uniqueModeCaption.ForegroundColor = mode == FoulbornMode.Unique ? Theme.Gold : Theme.TextMuted;
-        if (_baseModeCaption is not null) _baseModeCaption.ForegroundColor = mode == FoulbornMode.Base ? Theme.Gold : Theme.TextMuted;
+        _modeSwitch?.Select(mode == FoulbornMode.Base ? 1 : 0);
         _source?.SetMode(mode);
         ItemChanged(newItem: true);
         _preview?.Clear(mode == FoulbornMode.Unique
@@ -457,9 +468,7 @@ public sealed class FoulbornCreatorTab : ITabPage
 
     private void ShowFree()
     {
-        if (_freeCaption is null) return;
-        _freeCaption.Text = _draft.Free ? "Free: ON" : "Free: off";
-        _freeCaption.ForegroundColor = _draft.Free ? Theme.Warning : Theme.TextMuted;
+        _freeSwitch?.Select(_draft.Free ? 1 : 0);
     }
 
     // ---- item codes ----
@@ -750,6 +759,8 @@ public sealed class FoulbornCreatorTab : ITabPage
         _browser?.SetDraft(_draft, newItem);
         _editor?.SetDraft(_draft);
         _preview?.ShowDraft(_draft);
+        ShowProgress();
+        if (newItem) _generateResult?.Hide();
         if (_draft.HasItem) RequestPreview(now: true);
     }
 
@@ -760,6 +771,8 @@ public sealed class FoulbornCreatorTab : ITabPage
         _editor?.ShowRows(_editor.Selected);
         _browser?.Refresh();
         _preview?.ShowDraft(_draft);
+        ShowProgress();
+        _generateResult?.Hide();
         if (_draft.HasItem) _previewIn = PreviewDelay;
     }
 
@@ -819,19 +832,71 @@ public sealed class FoulbornCreatorTab : ITabPage
             // The held item is replaced (or gone): a later Generate makes a new item instead of replacing again.
             _draft.ReplaceHeldId = null;
             Say(response.Message, Theme.Success);
+            _generateResult?.Show(true, response.Message);
             _context.Game.Toasts.Show("Item Creator", response.Message, ToastSeverity.Success);
         }
         else
         {
             string reason = response.Errors.Count > 1 ? $"{response.Message}" : response.Message;
             Say(reason, Theme.Error);
+            _generateResult?.Show(false, reason);
             if (response.Errors.Count > 0 && response.Preview is null) _preview?.ShowErrors(response.Errors);
             _context.Game.Toasts.Show("Item Creator", reason, ToastSeverity.Error);
         }
     }
 
+    /// <summary>The step badges and the slot counters follow the draft.</summary>
+    private void ShowProgress()
+    {
+        var (chosen, hasMods) = ItemSteps.Of(_draft);
+        bool[] done = [chosen, hasMods, hasMods, false];
+        for (int i = 0; i < _steps.Length; i++) _steps[i].Set(done[i]);
+
+        var (prefixes, suffixes, fractured, foulborn) = SlotCount.Of(_draft);
+        // A unique has no affix slots of its own; a base shows Foulborn only in free mode, once it has one.
+        bool affixes = _draft.Mode == FoulbornMode.Base;
+        (SlotGroup Group, bool Shown)[] groups =
+        [
+            (new("Prefixes", prefixes.Used, prefixes.Max), chosen && affixes),
+            (new("Suffixes", suffixes.Used, suffixes.Max), chosen && affixes),
+            (new("Fractured", fractured, 1), chosen),
+            (new("Foulborn", foulborn, 1), chosen && (!affixes || foulborn > 0)),
+        ];
+        var places = new Queue<SlotPlace>(SlotRow.Place([.. groups.Where(g => g.Shown).Select(g => g.Group)], WindowLayout.Current.ModifierWidth));
+        float panelWidth = WindowLayout.Current.ModifierWidth + 48f;
+        for (int i = 0; i < _slots.Length; i++)
+        {
+            var (caption, boxes) = _slots[i];
+            SlotPlace? place = groups[i].Shown ? places.Dequeue() : null;
+            if (caption is not null)
+            {
+                caption.Visible = place is not null;
+                if (place is not null)
+                {
+                    UiPlace.At(caption, 24f + place.Caption, SlotRow.Top, place.CaptionWidth, SlotRow.Height, panelWidth, SlotRow.PanelHeight);
+                    caption.Text = groups[i].Group.Caption;
+                }
+            }
+            for (int k = 0; k < boxes.Length; k++)
+            {
+                bool shown = place is not null && k < place.Boxes;
+                void Box(IUiControl? box, bool visible)
+                {
+                    if (box is null) return;
+                    box.Visible = visible;
+                    if (visible) UiPlace.At(box, 24f + place!.FirstBox + k * SlotRow.Pitch, SlotRow.Top + (SlotRow.Height - SlotRow.BoxSize) / 2f,
+                        SlotRow.BoxSize, SlotRow.BoxSize, panelWidth, SlotRow.PanelHeight);
+                }
+                Box(boxes[k].Box, shown);
+                Box(boxes[k].On, shown && k < groups[i].Group.Used);
+            }
+        }
+    }
+
     private void Say(string text, string colour)
     {
+        // A new status (Generating..., still being made) is not hidden under the last result.
+        _generateResult?.Hide();
         if (_shown) _main.SetStatus(text, colour);
         _preview?.Status(text, colour);
     }
@@ -852,6 +917,8 @@ public sealed class FoulbornCreatorTab : ITabPage
         _browser?.Dispose();
         _editor?.Dispose();
         _preview?.Dispose();
+        _popup?.Dispose();
+        _popup = null;
         _source = null;
         _browser = null;
         _editor = null;

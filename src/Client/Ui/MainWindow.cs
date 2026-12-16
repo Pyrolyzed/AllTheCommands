@@ -5,7 +5,7 @@ using LocalExile.Client.Sdk.Engine;
 namespace DualMod.AllTheCommands.Client.Ui;
 
 /// <summary>
-/// The All The Commands window: loads the chrome (Panel.ui), creates the tab container inside <c>tabs_host</c>, builds
+/// The All The Commands window: loads the chrome (Panel.ui), names its tabs (<see cref="TabStrip"/>), builds
 /// one <see cref="ITabPage"/> per tab and owns the footer status line. Lives from one open to the next close.
 /// </summary>
 public sealed class MainWindow : IDisposable
@@ -14,9 +14,8 @@ public sealed class MainWindow : IDisposable
     private readonly IUiControl _host;
     private readonly IUiWindow _window;
     private readonly List<ITabPage> _pages = [];
-    private readonly List<IUiControl> _contents = [];
     private readonly List<bool> _built = [];
-    private readonly ITabContainer? _tabs;
+    private readonly TabStrip? _tabs;
     private readonly ILabel? _status;
     private readonly ILabel? _keyHint;
     private readonly Func<string?>? _toggleKey;
@@ -73,33 +72,34 @@ public sealed class MainWindow : IDisposable
             if (_window.Find<IButton>("close_button") is { } close)
                 close.Clicked += Close;
 
-            IUiControl tabsHost = _window.Require<IUiControl>("tabs_host");
-            _tabs = context.Game.Ui.CreateTabContainer(tabsHost, "atc_tabs");
-            _tabs.SetPosition(6f, 6f);
-            _tabs.SetSize(tabsHost.Rect.Width - 12f, tabsHost.Rect.Height - 12f);
-
             // A page is built the first time its tab shows: building every tab at open was most of the open's lag.
             foreach (Func<MainWindow, ITabPage> factory in pageFactories)
             {
                 ITabPage page = factory(this);
+                if (_pages.Count == TabStrip.Most)
+                {
+                    context.Logger.Warn($"No room for the tab '{page.Title}': the window shows {TabStrip.Most}.");
+                    page.Dispose();
+                    continue;
+                }
                 _pages.Add(page);
-                _contents.Add(_tabs.AddTab(page.Title));
                 _built.Add(false);
             }
 
-            _tabs.ActiveTabChanged += OnActiveTabChanged;
+            _tabs = new TabStrip(_window, [.. _pages.Select(p => p.Title)], WindowLayout.Current.Inner);
+            _tabs.Selected += OnActiveTabChanged;
             if (_pages.Count > 0)
             {
                 // The tab shown when the window last closed, if it is still there.
                 int start = Math.Max(0, _pages.FindIndex(p => p.Title == _lastTab));
-                _tabs.SelectTab(start);
+                _tabs.Select(start);
                 try { Show(start); }
                 catch (Exception ex) when (start != 0)
                 {
                     // A kept tab that fails must not stop every later open: the window falls back to the first one.
                     _context.Logger.Error($"Tab '{_pages[start].Title}' failed to build: {ex}");
                     _lastTab = null;
-                    _tabs.SelectTab(0);
+                    _tabs.Select(0);
                     Show(0);
                 }
             }
@@ -304,7 +304,7 @@ public sealed class MainWindow : IDisposable
         _mouse?.Dispose();
         _window.Closed -= OnWindowClosed;
         if (_tabs is not null)
-            _tabs.ActiveTabChanged -= OnActiveTabChanged;
+            _tabs.Selected -= OnActiveTabChanged;
         // Handles zeroed first, so nothing the pages let go of can reach the freed controls natively.
         bool cleared = ClearHandles();
         UiTeardown.WhileGameUiFreed(DisposePages);
@@ -352,7 +352,6 @@ public sealed class MainWindow : IDisposable
             catch (Exception ex) { _context.Logger.Warn($"Tab '{page.Title}' failed to dispose: {ex.Message}"); }
         }
         _pages.Clear();
-        _contents.Clear();
         _built.Clear();
         _statusTips.Dispose();
     }
@@ -375,10 +374,11 @@ public sealed class MainWindow : IDisposable
 
     private void Show(int index)
     {
+        ScrollingList.ShownPage = index; // before Build: a list belongs to the page it is made in
         if (!_built[index])
         {
             _built[index] = true;
-            _pages[index].Build(_contents[index]);
+            _pages[index].Build(_tabs!.Page(index));
         }
         _pages[index].OnShown();
     }
@@ -402,7 +402,7 @@ public sealed class MainWindow : IDisposable
         _mouse?.Dispose();
         _window.Closed -= OnWindowClosed;
         if (_tabs is not null)
-            _tabs.ActiveTabChanged -= OnActiveTabChanged;
+            _tabs.Selected -= OnActiveTabChanged;
         DisposePages();
         if (_window.IsOpen)
             _window.Close();

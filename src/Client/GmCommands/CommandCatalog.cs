@@ -190,7 +190,7 @@ public static class CommandCatalog
             Description = "Puts an item into the inventory by base type, Id, name or unique name.",
             Params =
             [
-                ParamSpec.Lookup("Item", "item"),
+                ParamSpec.Lookup("Item", "item", hint: "base, Id or unique"),
                 ParamSpec.Number("Count", optional: true, min: 1, max: 60),
                 ParamSpec.OptionalChoice("Rarity", "As generated", "magic", "rare"),
                 ParamSpec.Choice("Rolls", new ChoiceOption("Random", string.Empty), new ChoiceOption("Best possible", "max")),

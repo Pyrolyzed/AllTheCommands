@@ -296,7 +296,8 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
             foreach (var (name, baseId) in forms)
             {
                 if (items.Find(baseId) is not { Supported: true } type || _uniqueEntries.ContainsKey(name)) continue;
-                var info = new FbUniqueInfo(name, type.Id, type.Name, type.Class, ClassName(type.Class), mutations);
+                var info = new FbUniqueInfo(name, type.Id, type.Name, type.Class, ClassName(type.Class), mutations,
+                    ArtPath: Art.ForUnique(name, type.Id, definition.VisualIdentityId), Width: type.Width, Height: type.Height);
                 _uniqueEntries[name] = new UniqueEntry(info, definition.Name, definition);
                 list.Add(info);
             }
@@ -340,7 +341,8 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
             if (IsCurrent(items, definition, type, legacy)) { current++; continue; }
             if (_uniqueEntries.ContainsKey(legacy.EntryName)) continue;
             var info = new FbUniqueInfo(legacy.EntryName, type.Id, type.Name, type.Class, ClassName(type.Class),
-                mutationCounts.GetValueOrDefault(definition.Name), Legacy: true);
+                mutationCounts.GetValueOrDefault(definition.Name), Legacy: true, ArtPath: Art.ForUnique(definition.Name, type.Id, definition.VisualIdentityId),
+                Width: type.Width, Height: type.Height);
             _uniqueEntries[legacy.EntryName] = new UniqueEntry(info, definition.Name, definition, legacy);
             list.Add(info);
             added++;
@@ -445,7 +447,44 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
 
     FbBaseInfo BaseInfo(ItemCatalog.BaseType t) =>
         new(t.Id, t.Name, t.Class, ClassName(t.Class), t.DropLevel, t.Width, t.Height, t.Components.Contains("Quality"),
-            [.. (t.Implicits ?? []).SelectMany(m => Lines(m, i => m.RangeAt(i)))]);
+            [.. (t.Implicits ?? []).SelectMany(m => Lines(m, i => m.RangeAt(i)))], Art.ForBase(t.Id));
+
+    static readonly Lazy<ItemArt> SharedArt = new(LoadArt);
+
+    /// <summary>Inventory art paths, read once from the client tables (see ItemArt).</summary>
+    internal static ItemArt Art => SharedArt.Value;
+
+    static ItemArt LoadArt()
+    {
+        if (!ClientTables.Has("ItemVisualIdentity")) return ItemArt.Empty;
+        List<string?> dds = [], identities = [];
+        foreach (var row in ClientTables.Table("ItemVisualIdentity"))
+        {
+            dds.Add(row.TextOrNull("DDSFile"));
+            identities.Add(row.TextOrNull("Id"));
+        }
+        var bases = new List<(string, int?)>();
+        if (ClientTables.Has("BaseItemTypes"))
+            foreach (var row in ClientTables.Table("BaseItemTypes"))
+                if (row.TextOrNull("Id") is { Length: > 0 } id && row.Has("ItemVisualIdentity"))
+                    bases.Add((id, row.IntOrNull("ItemVisualIdentity")));
+        List<(string?, int?)> uniques = [], renamed = [];
+        if (ClientTables.Has("UniqueStashLayout") && ClientTables.Has("Words"))
+        {
+            var words = ClientTables.Table("Words");
+            foreach (var row in ClientTables.Table("UniqueStashLayout"))
+            {
+                string? wordsColumn = row.Has("WordsKey") ? "WordsKey" : row.Has("Words") ? "Words" : null;
+                string? visualColumn = row.Has("ItemVisualIdentityKey") ? "ItemVisualIdentityKey" : row.Has("ItemVisualIdentity") ? "ItemVisualIdentity" : null;
+                if (wordsColumn is null || visualColumn is null || row.IntOrNull(wordsColumn) is not int word) continue;
+                var named = words.Row(word);
+                uniques.Add((named?.TextOrNull("Text"), row.IntOrNull(visualColumn)));
+                // A renamed unique (Tasalio's Sign, Emperor's Vigilance...) has its present name in Text2.
+                renamed.Add((named?.TextOrNull("Text2"), row.IntOrNull(visualColumn)));
+            }
+        }
+        return new ItemArt(dds, bases, uniques.Concat(renamed), identities);
+    }
 
     static IReadOnlyList<string> Lines(ModCatalog.Mod mod, Func<int, (int Min, int Max)> range) =>
         ModWording.RangeLines([.. mod.Stats.Select((s, i) => (s.Name, range(i).Min, range(i).Max))], Describe);

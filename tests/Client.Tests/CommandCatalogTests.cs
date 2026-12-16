@@ -9,15 +9,26 @@ namespace AllTheCommands.Client.Tests;
 public sealed partial class CommandCatalogTests
 {
     [Fact]
-    public void Warnings_fit_beside_the_parameters_they_share_space_with()
+    public void Warnings_fit_under_the_parameters()
     {
-        int width = TextFit.Chars(WindowLayout.Compact.ParamWidth, TextFit.Small);
+        int width = TextFit.Chars(WindowLayout.Compact.DetailWidth, TextFit.Small);
         foreach (string name in CommandCatalog.DescribedNames)
         {
             CommandEntry entry = CommandCatalog.Describe(new CommandInfo(name, "/" + name, []));
             if (entry.Warning is not { } warning) continue;
             Assert.True(entry.Params.Count <= CommandMeta.MaxParamsWithWarning, $"/{name} has a warning and {entry.Params.Count} parameters");
             Assert.DoesNotContain("...", string.Join(" ", UsageText.Wrap(warning, width, 5)));
+        }
+    }
+
+    [Fact]
+    public void Descriptions_fit_their_lines()
+    {
+        int width = TextFit.Chars(WindowLayout.Compact.DetailWidth, TextFit.Normal);
+        foreach (string name in CommandCatalog.DescribedNames)
+        {
+            string text = CommandCatalog.Describe(new CommandInfo(name, "/" + name, [])).Description;
+            Assert.Equal(text, string.Join(" ", UsageText.Wrap(text, width, CommandDetailView.DescriptionLines)));
         }
     }
 

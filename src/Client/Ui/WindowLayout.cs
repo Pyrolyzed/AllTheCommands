@@ -9,12 +9,13 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// <param name="SourcePanel">The Item Creator's left column.</param>
 /// <param name="PreviewPanel">The Item Creator's right column.</param>
 /// <param name="CommandPanel">The GM Commands list's panel.</param>
-public sealed record WindowLayout(string Suffix, float Window, float SourcePanel, float PreviewPanel, float CommandPanel)
+/// <param name="SidePanel">The GM Commands suggestions or quick list, right of the details.</param>
+public sealed record WindowLayout(string Suffix, float Window, float SourcePanel, float PreviewPanel, float CommandPanel, float SidePanel)
 {
-    public static readonly WindowLayout Wide = new("", 2400f, 560f, 746f, 640f);
+    public static readonly WindowLayout Wide = new("", 2400f, 560f, 746f, 560f, 610f);
 
     /// <summary>For a screen the wide window does not fit on (4:3, 5:4).</summary>
-    public static readonly WindowLayout Compact = new("Compact", 1960f, 440f, 606f, 560f);
+    public static readonly WindowLayout Compact = new("Compact", 1960f, 440f, 606f, 480f, 500f);
 
     /// <summary>The layout of the window that is open (or opened last). Game thread.</summary>
     public static WindowLayout Current { get; private set; } = Wide;
@@ -25,9 +26,13 @@ public sealed record WindowLayout(string Suffix, float Window, float SourcePanel
     /// <summary>Picks the layout for a window about to open; an unknown screen width gets the wide one.</summary>
     public static void Choose(float? screenWidth) => Current = screenWidth is { } width ? For(width) : Wide;
 
-    public const float TabsHeight = 1288f;
+    public const float WindowHeight = 1450f;
+    public const float TabsHeight = 1298f;
     /// <inheritdoc cref="Tab"/>
     public const float TabHeight = 1224f;
+
+    /// <summary>A tab's panels, under its toolbar.</summary>
+    public const float PanelHeight = TabHeight - 106f;
 
     /// <summary>This layout's version of a .ui file.</summary>
     public string Ui(string path) => path.Insert(path.Length - ".ui".Length, Suffix);
@@ -38,21 +43,35 @@ public sealed record WindowLayout(string Suffix, float Window, float SourcePanel
     public float Tab => Window - 70f;
 
     // GM Commands
-    public float CommandList => CommandPanel - 16f;
-    public float DetailWidth => Tab - CommandPanel - 14f - 48f;
-    /// <summary>Each of the two columns under a command's description.</summary>
-    public float ParamWidth => (DetailWidth - 24f) / 2f;
+    // The lists are 8 wider than their column, the room they keep for a scrollbar they never show (ScrollingList.PagedRoom).
+    public float CommandList => CommandPanel - 40f;
+    public PagerPlace CommandPager => PagerPlace.In(CommandPanel);
+    public PagerPlace SuggestionPager => PagerPlace.In(SidePanel);
+    public float DetailWidth => Tab - CommandPanel - SidePanel - 36f - 48f;
+    /// <summary>A parameter's name and hint, left of its editor.</summary>
+    public float ParamLabelWidth => Window > Compact.Window ? 280f : 270f;
+    /// <summary>A parameter's editor.</summary>
+    public float ParamWidth => DetailWidth - ParamLabelWidth;
+    public float SideWidth => SidePanel - 48f;
+    public float SuggestionList => SidePanel - 40f;
 
     // Item Creator
-    public float SourceWidth => SourcePanel - 24f;
-    public float SourceList => SourcePanel - 12f;
-    private float MiddlePanel => Tab - SourcePanel - PreviewPanel - 24f;
+    public float SourceWidth => SourcePanel - 48f;
+    public float SourceList => SourcePanel - 40f;
+    public PagerPlace SourcePager => PagerPlace.In(SourcePanel);
+    private float MiddlePanel => Tab - SourcePanel - PreviewPanel - 36f;
     /// <summary>The lists of the browser and the editor.</summary>
-    public float ModifierList => MiddlePanel - 12f;
-    public float ModifierWidth => MiddlePanel - 24f;
+    public float ModifierList => MiddlePanel - 40f;
+    public float ModifierWidth => MiddlePanel - 48f;
+    /// <summary>Left of the button that adds the modifier.</summary>
+    public PagerPlace BrowserPager => new(24f, 534f, ModifierWidth - 268f, 44f,
+        Math.Min(56f, MathF.Floor((ModifierWidth - 268f - (PagerView.Buttons + 1) * PagerPlace.Gap) / (PagerView.Buttons + 2))), MiddlePanel, 602f, Centred: false);
     public float FilterWidth => (ModifierWidth - 8f) / 2f;
-    public float PreviewWidth => PreviewPanel - 24f;
-    public float PreviewList => PreviewPanel - 12f;
+    public float PreviewWidth => PreviewPanel - 48f;
     public float PreviewHalf => (PreviewWidth - 8f) / 2f;
-    public float PresetList => Window > Compact.Window ? 470f : 310f;
+    /// <summary>The item card, right of the item's art.</summary>
+    public float CardWidth => PreviewWidth - Foulborn.ItemCardFlow.ArtWidth(this) - 18f;
+    public float PresetList => Window > Compact.Window ? 380f : 250f;
+    public float PresetName => Window > Compact.Window ? 498f : 248f;
+    public float FreeSwitch => Window > Compact.Window ? 200f : 140f;
 }

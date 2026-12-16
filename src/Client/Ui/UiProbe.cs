@@ -128,7 +128,7 @@ internal sealed class UiProbe
                 frame.SetPosition(100f, 100f);
                 frame.SetSize(800f, 300f);
                 var list = new ScrollingList(_context, frame, "atc_probe", 388f, 300f);
-                list.SetRows([new ListRow("Header", Theme.Accent, Selectable: false), .. Enumerable.Range(1, 39).Select(n => new ListRow($"Row {n}", Theme.Text))], selectIndex: 3);
+                list.SetRows([new ListRow("Header", Theme.Heading, Selectable: false), .. Enumerable.Range(1, 39).Select(n => new ListRow($"Row {n}", Theme.Text))], selectIndex: 3);
                 ILabel plain = ui.CreateLabel(frame, "Plain label", "atc_probe_plain");
                 plain.SetPosition(400f, 0f);
                 plain.SetSize(300f, 30f);

@@ -1,3 +1,4 @@
+using DualMod.AllTheCommands.Client.Foulborn;
 using DualMod.AllTheCommands.Shared;
 using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
@@ -10,8 +11,30 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// <param name="Selectable">Clicking a row that is not does nothing.</param>
 /// <param name="Tooltip">Shown while the row is hovered; null for none.</param>
 /// <param name="Header">Never shaded or highlighted, also when it can be clicked.</param>
+/// <param name="Note">A short tag at the row's right end (on an entry's first line), e.g. "Prefix" or "/item".</param>
+/// <param name="NoteColour">The note's colour; the faint text colour when null.</param>
+/// <param name="Icon">A picture before the text (tall lists only).</param>
+/// <param name="Rule">A line instead of the text (card lists only).</param>
+/// <param name="Caps">The text in small caps (card lists only).</param>
 public sealed record ListRow(string Text, string Colour, bool Selectable = true, Func<TooltipContent?>? Tooltip = null,
-    bool Header = false);
+    bool Header = false, string? Note = null, string? NoteColour = null, RowIcon? Icon = null,
+    bool Rule = false, bool Caps = false);
+
+/// <summary>A row's item picture: its art (null: the empty square) and its inventory size.</summary>
+public sealed record RowIcon(string? Art, int Width, int Height);
+
+/// <summary>How a list's rows look: which .ui file each is.</summary>
+public enum RowLook
+{
+    /// <summary>ListRow.ui or ListRowSmall.ui: every other row shaded.</summary>
+    Plain,
+    /// <summary>ListRowTall.ui: headings, an icon, a text and a note, with lines between.</summary>
+    Tall,
+    /// <summary>ListRowModifier.ui: a modifier with its tag and range.</summary>
+    Modifier,
+    /// <summary>ListRowCard.ui: a line of an item's description, centred.</summary>
+    Card,
+}
 
 /// <summary>
 /// A selectable, scrollable list of text rows. The rows sit straight in a native <c>ScrollableFrame</c>, one every
@@ -34,20 +57,38 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Where the list is on screen, in the 1600-high virtual UI space, with the pixel-to-UI scale.</summary>
     private sealed record HitArea(float X, float Y, float Width, float Height, float UiPerPixel);
 
-    private sealed record Row(IUiControl Frame, IUiWindow Window, IUiControl? Highlight, IButton? Button, int Entry);
+    private sealed record Row(IUiControl Frame, IUiWindow Window, IUiControl? Highlight, IButton? Button, int Entry, IUiWindow? Art = null);
 
     /// <summary>Indent of the lines after an entry's first, when wrapping.</summary>
     private const string Continuation = "   ";
 
+    /// <summary>The width of a row's note (gen_ui.py: list_row's row_note).</summary>
+    private const float NoteWidth = 200f;
+
+    /// <summary>The scrollbar's room in a list that never scrolls (one page of rows).</summary>
+    public const float PagedRoom = 8f;
+
+    /// <summary>gen_ui.py: tall_row's row_icon, and where its texts start without and with one.</summary>
+    public const float IconSize = 36f;
+    private const float TallInset = 16f, IconInset = 68f;
+
     private readonly IClientContext _context;
     private readonly IScrollableFrame _scroll;
     private readonly string _idPrefix;
-    private readonly float _width;
-    private readonly float _height;
-    private readonly float _rowWidth;
+    private float _width;
+    private float _height;
+    private float _rowWidth;
+    private readonly bool _fullWhenItFits;
 
     /// <summary>How many characters one row shows before its text is cut (for wrapping long texts into rows).</summary>
-    public int RowChars => TextFit.Chars(_rowWidth - 10f, _charWidth);
+    public int RowChars => TextFit.Chars(_rowWidth - (_look != RowLook.Plain ? 2 * TallInset : 10f), _charWidth);
+
+    /// <summary>The width a card's text has, beside the scrollbar or not.</summary>
+    public float CardTextWidth(bool scrolls) => _width - (scrolls ? ScrollbarRoom : PagedRoom) - 2 * CardInset;
+
+    private const float CardInset = 8f;
+    private readonly RowLook _look;
+    private readonly float _rowHeight;
     private readonly string _rowUi;
     private readonly float _charWidth;
     private readonly bool _wrap;
@@ -57,8 +98,6 @@ public sealed class ScrollingList : IDisposable
     private readonly List<Row> _rowControls = [];
     /// <summary>Every visual row of the list; the first <c>_rowControls.Count</c> of them are made.</summary>
     private readonly List<(ListRow Row, string Text, int Entry)> _lines = [];
-    /// <summary>Native handles of the list's own controls, to tell from the game's hover that no dropdown covers it.</summary>
-    private readonly HashSet<nint> _owned = [];
     private IReadOnlyList<ListRow> _rows = [];
     private int _serial;
     private int _selected = -1;
@@ -94,16 +133,33 @@ public sealed class ScrollingList : IDisposable
     /// <param name="scrollbarRoom">Width kept free on the right for the scrollbar; a list sized to never scroll can
     /// keep less.</param>
     /// <param name="wrap">Show a text too long for one row over several rows instead of cutting it.</param>
+    /// <param name="fullWhenItFits">Keep the scrollbar's room only while there are more rows than the list shows.</param>
     public ScrollingList(IClientContext context, IUiControl host, string idPrefix, float width, float height, bool small = false,
-        float scrollbarRoom = ScrollbarRoom, bool wrap = false)
+        float scrollbarRoom = ScrollbarRoom, bool wrap = false, RowLook look = RowLook.Plain,
+        bool fullWhenItFits = false)
     {
+        _look = look;
+        _fullWhenItFits = fullWhenItFits;
+        _rowHeight = look switch
+        {
+            RowLook.Tall => Theme.TallRowHeight,
+            RowLook.Modifier => Theme.ModifierRowHeight,
+            RowLook.Card => ItemCardFlow.Row,
+            _ => Theme.RowHeight,
+        };
         _wrap = wrap;
         _context = context;
         _idPrefix = idPrefix;
         _width = width;
         _height = height;
         _rowWidth = width - scrollbarRoom;
-        _rowUi = small ? AllTheCommandsProtocol.ListRowSmallUiPath : AllTheCommandsProtocol.ListRowUiPath;
+        _rowUi = look switch
+        {
+            RowLook.Tall => AllTheCommandsProtocol.ListRowTallUiPath,
+            RowLook.Modifier => AllTheCommandsProtocol.ListRowModifierUiPath,
+            RowLook.Card => AllTheCommandsProtocol.ListRowCardUiPath,
+            _ => small ? AllTheCommandsProtocol.ListRowSmallUiPath : AllTheCommandsProtocol.ListRowUiPath,
+        };
         _charWidth = small ? TextFit.Small : TextFit.Normal;
         _scroll = context.Game.Ui.CreateScrollableFrame(host, $"{idPrefix}_scroll");
         _scroll.SetPosition(0f, 0f);
@@ -118,8 +174,8 @@ public sealed class ScrollingList : IDisposable
     private void OnMouse(MouseEventArgs e)
     {
         if (e.Kind != InputEventKind.Wheel || e.WheelDelta == 0 || _hitArea is not { } area) return;
-        // An open combo dropdown may cover the list; the wheel is the dropdown's then, and the game routes it there.
-        if (Dropdowns.IsOpen) return;
+        // An open drop-down may cover the list; the wheel is the drop-down's own list's then.
+        if (Dropdowns.IsOpen && !InDropdown) return;
         float x = e.X * area.UiPerPixel;
         float y = e.Y * area.UiPerPixel;
         if (x < area.X || x >= area.X + area.Width || y < area.Y || y >= area.Y + area.Height) return;
@@ -130,29 +186,63 @@ public sealed class ScrollingList : IDisposable
 
     public int Count => _rows.Count;
 
+    /// <summary>Whether the list is on screen. Off while something around it is hidden, which the list cannot see itself:
+    /// it then leaves the mouse wheel to the list shown in its place.</summary>
+    public bool OnScreen { get; set; } = true;
+
+    /// <summary>The list is an open drop-down's own.</summary>
+    public bool InDropdown { get; init; }
+
+    /// <summary>The window's tab on screen. A list made while another one was shown is on a hidden page.</summary>
+    public static int ShownPage { get; set; }
+
+    private readonly int _page = ShownPage;
+
     /// <summary>Visual rows (an entry wrapped over several rows counts each).</summary>
     private int LineCount => _lines.Count;
 
     /// <summary>The lines an entry shows: one, or with <c>wrap</c> as many as its text needs.</summary>
     public static IReadOnlyList<string> Lines(string text, int rowChars, bool wrap)
     {
-        if (!wrap || text.Length <= rowChars) return [text];
+        if (!wrap || TextFit.Wrap(text, rowChars).Count <= 1) return [text];
         var lines = TextFit.Wrap(text, Math.Max(4, rowChars - Continuation.Length));
         return lines.Count == 0 ? [text] : [lines[0], .. lines.Skip(1).Select(l => Continuation + l)];
     }
+
+    /// <summary>The characters a row's text has: the whole row, less the note's room when it has a note.</summary>
+    public static int TextChars(ListRow row, int rowChars, int noteChars) =>
+        row.Note is { Length: > 0 } ? Math.Max(4, rowChars - noteChars) : rowChars;
+
+    /// <summary>Makes the list this high, for the rows set next. Its host is the caller's to size, before this.</summary>
+    public void SetHeight(float height) => SetSize(_width, height);
+
+    /// <inheritdoc cref="SetHeight"/>
+    public void SetSize(float width, float height)
+    {
+        _rowWidth += width - _width;
+        _width = width;
+        _height = height;
+        _scroll.SetSize(width, height);
+        _scroll.SetPosition(0f, 0f);
+    }
+
+    private int NoteChars => TextFit.Chars(NoteWidth + 8f, _charWidth);
 
     public void SetRows(IReadOnlyList<ListRow> rows, int selectIndex = -1)
     {
         ClearRows();
         _rows = rows;
         _selected = -1;
+        if (_fullWhenItFits) _rowWidth = _width - (rows.Count * _rowHeight > _height ? ScrollbarRoom : PagedRoom);
 
         _firstLine.Clear();
         _lines.Clear();
         for (int e = 0; e < rows.Count; e++)
         {
             _firstLine.Add(_lines.Count);
-            foreach (string text in Lines(rows[e].Text, RowChars, _wrap))
+            int chars = _look != RowLook.Plain ? RowChars - (rows[e].Icon is null ? 0 : (int)MathF.Ceiling((IconInset - TallInset) / _charWidth))
+                : TextChars(rows[e], RowChars, NoteChars);
+            foreach (string text in Lines(rows[e].Text, chars, _wrap))
                 _lines.Add((rows[e], text, e));
         }
         // Each row is a native window load (about 0.3 ms): the first screens now, the rest over the next frames.
@@ -173,7 +263,7 @@ public sealed class ScrollingList : IDisposable
     }
 
     /// <summary>Rows made in the frame the list is filled: what shows, plus a wheel notch; the rest follow a frame later.</summary>
-    private int FirstBuild => (int)MathF.Ceiling(_height / Theme.RowHeight) + RowsPerNotch;
+    private int FirstBuild => (int)MathF.Ceiling(_height / _rowHeight) + RowsPerNotch;
 
     /// <summary>Rows made per later frame until the list is complete.</summary>
     private const int RowsPerFrame = 24;
@@ -191,49 +281,186 @@ public sealed class ScrollingList : IDisposable
             IUiControl frame = ui.CreateFrame(_scroll.ContentContainer, $"{_idPrefix}_row_{serial}");
             // A Frame made in code is centred in its parent and its position is an offset from there (measured in
             // game: a 344x30 row in a 388x300 list sat 22 right and 135 down), so take the centring back out.
-            frame.SetPosition(-(_width - _rowWidth) / 2f, i * Theme.RowHeight - (_height - Theme.RowHeight) / 2f);
-            frame.SetSize(_rowWidth, Theme.RowHeight);
+            frame.SetPosition(-(_width - _rowWidth) / 2f, i * _rowHeight - (_height - _rowHeight) / 2f);
+            frame.SetSize(_rowWidth, _rowHeight);
 
             // No window id: a registered id outlives a window the game freed (leaving the game), and the next list's row
             // with the same id would "replace" the freed one.
             IUiWindow window = ui.CreateWindowInto(frame, _rowUi, null);
             IButton? button = window.Find<IButton>("row_button");
             IUiControl? highlight = window.Find<IUiControl>("row_highlight");
-            window.SetSize(_rowWidth, Theme.RowHeight); // the window is the row_root frame
-            button?.SetSize(_rowWidth, Theme.RowHeight);
+            window.SetSize(_rowWidth, _rowHeight); // the window is the row_root frame
+            button?.SetSize(_rowWidth, _rowHeight);
             if (button is null && !_warned)
             {
                 _warned = true;
                 _context.Logger.Warn($"{_rowUi} has no row_button; list rows cannot be clicked.");
             }
-            highlight?.SetSize(_rowWidth, Theme.RowHeight - 2f);
+            highlight?.SetSize(_rowWidth, _rowHeight - 2f);
             // Every other entry is shaded (by entry, not by line: the lines of a wrapped one belong together).
             IUiControl? stripe = window.Find<IUiControl>("row_stripe");
-            stripe?.SetSize(_rowWidth, Theme.RowHeight);
+            stripe?.SetSize(_rowWidth, _rowHeight);
             if (stripe is not null && row.Selectable && !row.Header && index % 2 == 1) stripe.Visible = true;
             if (highlight is not null && index == _selected) highlight.Visible = true; // selected before this row was made
+            IUiWindow? art = null;
+            bool firstLine = i == 0 || _lines[i - 1].Entry != index;
+            if (_look != RowLook.Plain)
+            {
+                switch (_look)
+                {
+                    case RowLook.Tall: art = FillTall(window, row, text, firstLine, last: i == _lines.Count - 1 || _lines[i + 1].Entry != index); break;
+                    case RowLook.Modifier: FillModifier(window, row, text); break;
+                    default: FillCard(window, row, text); break;
+                }
+                Finish(new Row(frame, window, highlight, button, index, art), row);
+                continue;
+            }
+            ILabel? note = window.Find<ILabel>("row_note");
+            float textWidth = labelWidth;
+            if (note is not null)
+            {
+                bool hasNote = firstLine && row.Note is { Length: > 0 };
+                note.Visible = hasNote;
+                if (hasNote)
+                {
+                    // In row_button, which has the row's full width.
+                    UiPlace.At(note, _rowWidth - NoteWidth - 8f, 0f, NoteWidth, _rowHeight, _rowWidth, _rowHeight);
+                    note.Text = TextFit.Fit(row.Note!, NoteWidth, _charWidth);
+                    note.ForegroundColor = row.NoteColour ?? Theme.TextFaint;
+                    textWidth = labelWidth - NoteWidth - 8f;
+                }
+            }
             if (window.Find<ILabel>("row_label") is { } label)
             {
-                label.SetSize(labelWidth, Theme.RowHeight);
-                label.Text = TextFit.Fit(text, labelWidth, _charWidth);
+                label.SetSize(textWidth, _rowHeight);
+                label.Text = TextFit.Fit(text, textWidth, _charWidth);
                 label.ForegroundColor = row.Colour;
             }
-            if (button is not null)
-            {
-                if (row.Selectable)
-                    button.Clicked += () => OnRowClicked(index);
-                if (row.Tooltip is { } tooltip)
-                    _tooltips.Add(PanelTooltip.Attach(button, tooltip));
-            }
-
-            _rowControls.Add(new Row(frame, window, highlight, button, index));
-            Own(frame);
-            Own(window);
-            Own(button);
-            Own(highlight);
-            Own(stripe);
-            Own(window.Find<ILabel>("row_label"));
+            Finish(new Row(frame, window, highlight, button, index), row);
         }
+    }
+
+    private void Finish(Row made, ListRow row)
+    {
+        if (made.Button is { } button)
+        {
+            if (row.Selectable)
+                button.Clicked += () => OnRowClicked(made.Entry);
+            if (row.Tooltip is { } tooltip)
+                _tooltips.Add(PanelTooltip.Attach(button, tooltip));
+        }
+        _rowControls.Add(made);
+    }
+
+    /// <summary>Places a control of a row by its top left corner.</summary>
+    private void PutInRow(IUiControl? control, float left, float top, float width, float height)
+    {
+        if (control is null) return;
+        UiPlace.At(control, left, top, width, height, _rowWidth, _rowHeight);
+    }
+
+    /// <summary>Fills a ListRowModifier.ui: the modifier, and its range at the right end.</summary>
+    private void FillModifier(IUiWindow window, ListRow row, string text)
+    {
+        PutInRow(window.Find<IUiControl>("row_line"), 0f, _rowHeight - 2f, _rowWidth, 2f);
+        window.Find<IUiControl>("row_bar")?.SetSize(5f, _rowHeight - 2f);
+        ILabel? label = window.Find<ILabel>("row_label"), note = window.Find<ILabel>("row_note");
+        float noteWidth = row.Note is { Length: > 0 } n ? TextFit.LineWidth(n, "SmallNormal") + 8f : 0f;
+        var (textWidth, noteLeft) = ModifierRoom(_rowWidth - 2 * TallInset, noteWidth);
+        if (label is not null)
+        {
+            PutInRow(label, TallInset, 0f, textWidth, _rowHeight);
+            label.Text = TextFit.FitLine(text, textWidth, _charWidth);
+            label.ForegroundColor = row.Colour;
+        }
+        if (note is not null)
+        {
+            note.Visible = noteWidth > 0f;
+            if (note.Visible)
+            {
+                PutInRow(note, TallInset + noteLeft, 0f, noteWidth, _rowHeight);
+                note.Text = row.Note!;
+                note.ForegroundColor = row.NoteColour ?? Theme.TextFaint;
+            }
+        }
+    }
+
+    private const float NoteGap = 12f;
+
+    /// <summary>Splits a modifier's row: the note at the end, the text in what is left.</summary>
+    public static (float Text, float Note) ModifierRoom(float width, float note) =>
+        (width - note - (note > 0f ? NoteGap : 0f), width - note);
+
+    /// <summary>Fills a ListRowCard.ui: a centred line of the item, or the rule between two of its parts.</summary>
+    private void FillCard(IUiWindow window, ListRow row, string text)
+    {
+        ILabel? label = window.Find<ILabel>("row_label"), caps = window.Find<ILabel>("row_caps");
+        IUiControl? rule = window.Find<IUiControl>("row_rule");
+        if (rule is not null) rule.Visible = row.Rule;
+        if (label is not null) label.Visible = !row.Rule && !row.Caps;
+        if (caps is not null) caps.Visible = !row.Rule && row.Caps;
+        PutInRow(rule, 40f, _rowHeight / 2f - 1f, _rowWidth - 80f, 2f);
+        ILabel? shown = row.Caps ? caps : label;
+        PutInRow(shown, CardInset, 0f, _rowWidth - 2 * CardInset, _rowHeight);
+        if (shown is null) return;
+        shown.Text = text;
+        shown.ForegroundColor = row.Colour;
+    }
+
+    /// <summary>Fills a ListRowTall.ui: a heading, or an icon, a text and a note, with a line under the entry.</summary>
+    private IUiWindow? FillTall(IUiWindow window, ListRow row, string text, bool first, bool last)
+    {
+        void At(IUiControl? control, float left, float top, float width, float height) => PutInRow(control, left, top, width, height);
+
+        IUiControl? line = window.Find<IUiControl>("row_line"), headerLine = window.Find<IUiControl>("row_header_line");
+        ILabel? label = window.Find<ILabel>("row_label"), header = window.Find<ILabel>("row_header"), note = window.Find<ILabel>("row_note");
+        At(line, 0f, _rowHeight - 2f, _rowWidth, 2f);
+        At(headerLine, 0f, _rowHeight - 2f, _rowWidth, 2f);
+        if (line is not null) line.Visible = !row.Header && last;
+        if (headerLine is not null) headerLine.Visible = row.Header;
+        if (label is not null) label.Visible = !row.Header;
+        if (header is not null) header.Visible = row.Header;
+
+        float left = row.Icon is null ? TallInset : IconInset;
+        string noteText = first ? row.Note ?? string.Empty : string.Empty;
+        float charWidth = row.Header ? TextFit.SmallCaps : _charWidth;
+        var (textWidth, noteWidth) = NoteRoom(_rowWidth - left - TallInset, TextFit.Width(text, charWidth) + 20f,
+            noteText.Length == 0 ? 0f : TextFit.LineWidth(noteText, "SmallNormal") + 8f);
+        ILabel? shown = row.Header ? header : label;
+        // The heading sits low in its row, on its line.
+        At(shown, left, row.Header ? 10f : 0f, textWidth, row.Header ? _rowHeight - 12f : _rowHeight);
+        if (shown is not null)
+        {
+            shown.Text = TextFit.FitLine(text, textWidth, charWidth);
+            shown.ForegroundColor = row.Colour;
+        }
+        if (note is not null)
+        {
+            note.Visible = noteWidth > 0f && noteText.Length > 0;
+            if (note.Visible)
+            {
+                At(note, left + textWidth, 0f, noteWidth, _rowHeight);
+                note.Text = TextFit.FitLine(noteText, noteWidth, TextFit.Small);
+                note.ForegroundColor = row.NoteColour ?? Theme.TextFaint;
+            }
+        }
+        if (row.Icon is { } icon && first && window.Find<IUiControl>("row_icon") is { } square)
+        {
+            square.Visible = true;
+            At(square, TallInset, (_rowHeight - IconSize) / 2f, IconSize, IconSize);
+            if (icon.Art is not { Length: > 0 } art) return null;
+            var (w, h) = ItemArtView.Fit(icon.Width, icon.Height, IconSize - 4f, IconSize - 4f);
+            return ItemArt.Show(square, art, w, h);
+        }
+        return null;
+    }
+
+    /// <summary>Splits a row between its text and its note, right-aligned in what the text leaves; a note with hardly
+    /// any room left is dropped.</summary>
+    public static (float Text, float Note) NoteRoom(float width, float textNeeds, float noteNeeds)
+    {
+        float left = width - textNeeds;
+        return noteNeeds <= 0f || left < Math.Min(noteNeeds, 100f) ? (width, 0f) : (textNeeds, left);
     }
 
     /// <summary>One line of native state (handles, rects, ranges) for the log, to debug how the list draws.</summary>
@@ -258,7 +485,7 @@ public sealed class ScrollingList : IDisposable
     public void OnFrame()
     {
         // Not pushed to the game as its range (see SetRows); only for where the list may settle.
-        float maxTop = Math.Max(0f, LineCount * Theme.RowHeight - _height);
+        float maxTop = Math.Max(0f, LineCount * _rowHeight - _height);
 
         if (_rowControls.Count < _lines.Count)
             BuildLines(RowsPerFrame);
@@ -267,7 +494,6 @@ public sealed class ScrollingList : IDisposable
         // was clamped short of where it went, and settling on the clamped position crept the list back up.
         _ = _scroll.MaxScrollOffset;
         UpdateHitArea();
-        Dropdowns.CloseIfHovering(_owned);
 
         if (_pendingFrames > 0)
         {
@@ -285,7 +511,7 @@ public sealed class ScrollingList : IDisposable
         int notches = Interlocked.Exchange(ref _pendingNotches, 0);
         if (notches != 0)
         {
-            float target = RowSnap.Settle(_settledTop, _settledTop + Math.Sign(notches), Theme.RowHeight, maxTop,
+            float target = RowSnap.Settle(_settledTop, _settledTop + Math.Sign(notches), _rowHeight, maxTop,
                 Math.Abs(notches) * RowsPerNotch);
             MoveTo(target, _scroll.ScrollOffset);
             return;
@@ -340,12 +566,12 @@ public sealed class ScrollingList : IDisposable
         // made the list crawl on its own.
         if (RowSnap.IsOwnStop(offset, _ownOffset))
         {
-            _settledTop = RowSnap.Accept(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f);
+            _settledTop = RowSnap.Accept(_settledTop, top, _rowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f);
             return;
         }
 
         // A move that was not the list's (the scrollbar): settle on the nearest row, at least one in its direction.
-        MoveTo(RowSnap.Settle(_settledTop, top, Theme.RowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f), offset);
+        MoveTo(RowSnap.Settle(_settledTop, top, _rowHeight, maxTop, tolerance: _unitsPerOffset + 0.5f), offset);
     }
 
     /// <summary>
@@ -375,7 +601,7 @@ public sealed class ScrollingList : IDisposable
     {
         CameraState camera = _context.Game.Camera.GetState();
         UiRect rect = _scroll.Rect;
-        _hitArea = camera.ViewportHeight > 0f && _scroll.Visible && rect.Width > 0f && rect.Height > 0f
+        _hitArea = OnScreen && _page == ShownPage && camera.ViewportHeight > 0f && _scroll.Visible && rect.Width > 0f && rect.Height > 0f
             ? new HitArea(rect.X, rect.Y, rect.Width, rect.Height, CameraState.VirtualUiHeight / camera.ViewportHeight)
             : null;
     }
@@ -388,10 +614,10 @@ public sealed class ScrollingList : IDisposable
     public void ScrollTo(int index)
     {
         if (index < 0 || index >= _rows.Count) return;
-        float top = _firstLine[index] * Theme.RowHeight;
-        if (top < _settledTop || top + Theme.RowHeight > _settledTop + _height)
+        float top = _firstLine[index] * _rowHeight;
+        if (top < _settledTop || top + _rowHeight > _settledTop + _height)
         {
-            ScrollToTop(MathF.Floor((top - _height / 3f) / Theme.RowHeight) * Theme.RowHeight);
+            ScrollToTop(MathF.Floor((top - _height / 3f) / _rowHeight) * _rowHeight);
         }
     }
 
@@ -401,13 +627,13 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Scrolls so the content starts this far down, as far as there are rows.</summary>
     public void ScrollToTop(float top)
     {
-        float maxTop = Math.Max(0f, LineCount * Theme.RowHeight - _height);
+        float maxTop = Math.Max(0f, LineCount * _rowHeight - _height);
         _settledTop = Math.Clamp(top, 0f, maxTop);
         // Right after SetRows the game's range is still the old rows': clamped now, so finish it in OnFrame.
         // Rounded like MoveTo: the game keeps the offset as a whole number.
         _pendingScroll = MathF.Round(_settledTop / _unitsPerOffset);
         _pendingFrames = 10;
-        _pendingLines = Math.Min(_lines.Count, (int)MathF.Ceiling((_settledTop + _height) / Theme.RowHeight));
+        _pendingLines = Math.Min(_lines.Count, (int)MathF.Ceiling((_settledTop + _height) / _rowHeight));
         _scrollToUnmeasured = !_scaleKnown;
         _scroll.SetScrollOffset(_pendingScroll);
         _ownOffset = _scroll.ScrollOffset;
@@ -438,20 +664,13 @@ public sealed class ScrollingList : IDisposable
         {
             foreach (Row row in _rowControls)
             {
+                row.Art?.Close(); // before the row it is in
                 row.Window.Close();
                 row.Frame.Destroy();
             }
         }
         _rowControls.Clear();
         _lines.Clear();
-        _owned.Clear();
-        Own(_scroll);
-        Own(_scroll.ContentContainer);
-    }
-
-    private void Own(IUiControl? control)
-    {
-        if (control is not null && control.NativeHandle != 0) _owned.Add(control.NativeHandle);
     }
 
     public void Dispose()

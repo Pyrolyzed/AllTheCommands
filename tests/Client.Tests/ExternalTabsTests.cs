@@ -48,6 +48,16 @@ public class ExternalTabsTests
     }
 
     [Fact]
+    public void PublishText_IsAPlainTupleOtherModsCanRead_AndGoesWithTheHost()
+    {
+        ExternalTabs.PublishText(_ => "55", (_, _) => { });
+        var (read, _) = Assert.IsType<ValueTuple<Func<ITextBox, string>, Action<ITextBox, string>>>(ExternalTabs.Registry()["text"]);
+        Assert.Equal("55", read(null!));
+        ExternalTabs.WithdrawHost();
+        Assert.False(ExternalTabs.Registry().ContainsKey("text"));
+    }
+
+    [Fact]
     public void Descriptors_OrderedByModId()
     {
         Tabs()["test.zz"] = Tab("Z");

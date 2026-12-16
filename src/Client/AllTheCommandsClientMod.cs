@@ -93,11 +93,13 @@ public sealed class AllTheCommandsClientMod : IClientMod
 
         TextBoxText.Initialize(context);
         Dropdowns.Initialize(context);
+        ItemArt.Initialize(context);
         PanelTooltip.Initialize(context);
 #if DEBUG
         _probe = UiProbe.CreateIfEnabled(context);
 #endif
         ExternalTabs.PublishHost(ShowExternalStatus);
+        ExternalTabs.PublishText(TextBoxText.Read, TextBoxText.Write);
         // An area change closes the window, as it closes the game's own panels.
         context.Game.Lifecycle.AreaLeft += OnAreaChanged;
         context.Game.Lifecycle.AreaEntered += OnAreaChanged;
@@ -131,6 +133,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         _probe = null;
 #endif
         Dropdowns.Shutdown();
+        ItemArt.Shutdown();
         PanelTooltip.Shutdown();
         _client = null;
         _foulborn = null;
@@ -259,7 +262,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
         // Leaving the game (character select, login) frees the game UI the window is mounted in, and a rebuilt UI hangs
         // the HUD under a new root; either way drop the window without touching it: a parent check would read freed
         // memory and could pass. Without a HUD (loading) leave the window alone until it is back. All of this before
-        // Dropdowns.OnFrame, which reads the window's combo boxes.
+        // Dropdowns.OnFrame, which reads the open drop-down's place.
         if (_window is { } window)
         {
             switch (window.CheckMount())
@@ -267,7 +270,7 @@ public sealed class AllTheCommandsClientMod : IClientMod
                 case PanelHost.Mount.Gone:
                     _window = null;
                     _closeWhenBack = false;
-                    Dropdowns.Reset(); // its combos are freed with the window
+                    Dropdowns.Reset(); // its drop-downs are freed with the window
                     window.Abandon();
                     return;
                 case PanelHost.Mount.Unknown:
