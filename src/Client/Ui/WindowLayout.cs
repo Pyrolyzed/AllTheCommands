@@ -26,7 +26,8 @@ public sealed record WindowLayout(string Suffix, float Window, float SourcePanel
     /// <summary>Picks the layout for a window about to open; an unknown screen width gets the wide one.</summary>
     public static void Choose(float? screenWidth) => Current = screenWidth is { } width ? For(width) : Wide;
 
-    public const float TabsHeight = 1288f;
+    public const float WindowHeight = 1450f;
+    public const float TabsHeight = 1298f;
     /// <inheritdoc cref="Tab"/>
     public const float TabHeight = 1224f;
 

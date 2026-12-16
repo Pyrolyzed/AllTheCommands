@@ -150,7 +150,7 @@ public sealed class SelectedAffixEditor : IDisposable
     {
         if (Selected is not { } mod)
         {
-            UiBits.Set(_range, _draft?.HasItem == true ? "Select a modifier to edit its values" : "Choose an item first", WindowLayout.Current.ModifierWidth, TextFit.Small, Theme.TextMuted);
+            UiBits.Set(_range, _draft?.HasItem == true ? "Select a modifier to edit its values" : "Choose an item first", WindowLayout.Current.ModifierWidth - 340f, TextFit.Small, Theme.TextMuted);
             _values.Write(string.Empty);
             return;
         }
@@ -161,7 +161,7 @@ public sealed class SelectedAffixEditor : IDisposable
         });
         string why = (mod.Empowered ? " (empowered)" : "") + (_draft!.VolatileScales(mod) ? " (Volatile Vaal)" : "")
             + (_draft.Free ? " (free: any value)" : "");
-        UiBits.Set(_range, $"Range: {string.Join(" | ", ranges)}{why}", WindowLayout.Current.ModifierWidth, TextFit.Small, Theme.Text);
+        UiBits.Set(_range, $"Range: {string.Join(" | ", ranges)}{why}", WindowLayout.Current.ModifierWidth - 340f, TextFit.Small, Theme.Text);
         _values.Write(string.Join(" ", mod.Values.Select(v => v.ToString(CultureInfo.InvariantCulture))));
         if (_removeCaption is not null) _removeCaption.Text = mod.Role == FoulbornRole.Mutated ? "Restore" : "Remove";
         if (_fractureCaption is not null) _fractureCaption.Text = mod.Fractured ? "Unfracture" : "Fracture";

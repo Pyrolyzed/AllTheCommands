@@ -18,7 +18,7 @@ begin Frame
 		begin Label
 			id = free_caption;
 			location = 0, 0;
-			size = 56, 44;
+			size = 66, 44;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
@@ -28,7 +28,7 @@ begin Frame
 
 		begin Frame
 			id = free_switch;
-			location = 60, 2;
+			location = 70, 2;
 			size = 120, 40;
 			background_colour = argb( 255, 7, 5, 5 );
 			pixel_border_colour = rgb( 156, 45, 45 );
@@ -98,7 +98,7 @@ begin Frame
 
 		begin Frame
 			id = toolbar_rule_0;
-			location = 186, 4;
+			location = 196, 4;
 			size = 1, 36;
 			mouse_enabled = false;
 			background_colour = argb( 255, 90, 32, 35 );
@@ -106,8 +106,8 @@ begin Frame
 
 		begin Label
 			id = preset_caption;
-			location = 190, 0;
-			size = 92, 44;
+			location = 202, 0;
+			size = 98, 44;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.SmallNormalSC;
@@ -117,14 +117,14 @@ begin Frame
 
 		begin Frame
 			id = preset_host;
-			location = 290, 4;
+			location = 302, 4;
 			size = 470, 36;
 			pixel_border_colour = rgb( 156, 45, 45 );
 		end
 
 		begin Frame
 			id = preset_name_box_edge;
-			location = 770, 2;
+			location = 782, 2;
 			size = 440, 40;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
@@ -133,7 +133,7 @@ begin Frame
 
 		begin TextBox
 			id = preset_name_box;
-			location = 770, 2;
+			location = 782, 2;
 			size = 440, 40;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
@@ -145,7 +145,7 @@ begin Frame
 
 		begin Button
 			id = preset_save_button;
-			location = 1220, 0;
+			location = 1232, 0;
 			size = 100, 44;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -176,7 +176,7 @@ begin Frame
 
 		begin Button
 			id = preset_load_button;
-			location = 1326, 0;
+			location = 1338, 0;
 			size = 100, 44;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -207,7 +207,7 @@ begin Frame
 
 		begin Button
 			id = preset_delete_button;
-			location = 1432, 0;
+			location = 1444, 0;
 			size = 110, 44;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;
@@ -238,7 +238,7 @@ begin Frame
 
 		begin Button
 			id = preset_copy_button;
-			location = 1548, 0;
+			location = 1560, 0;
 			size = 100, 44;
 			mouse_enabled = true;
 			draw_mode = DrawModeStretched;

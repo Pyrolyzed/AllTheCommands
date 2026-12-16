@@ -11,7 +11,7 @@ namespace AllTheCommands.Client.Tests;
 /// <summary>Holds the .ui files (tools/gen_ui.py) to the sizes the code uses, and every control inside its parent.</summary>
 public sealed partial class WindowLayoutTests
 {
-    private sealed record Box(string Id, float X, float Y, float Width, float Height, Box? Parent);
+    private sealed record Box(string Id, float X, float Y, float Width, float Height, Box? Parent, string Font = "", string Text = "");
 
     public static TheoryData<string> Layouts => new("Wide", "Compact");
 
@@ -39,7 +39,8 @@ public sealed partial class WindowLayoutTests
             float[] Pair(string key) => p.TryGetValue(key, out string? v) && v.Contains(',')
                 ? [.. v.Split(',').Select(n => float.Parse(n, CultureInfo.InvariantCulture))] : [0f, 0f];
             float[] at = Pair("location"), size = Pair("size");
-            var box = new Box(p["id"], at[0], at[1], size[0], size[1], parents.Peek());
+            var box = new Box(p["id"], at[0], at[1], size[0], size[1], parents.Peek(), p.GetValueOrDefault("font", ""),
+                p.GetValueOrDefault("text", "").Trim('"'));
             boxes.Add(box);
             parents.Push(box);
         }
@@ -68,6 +69,33 @@ public sealed partial class WindowLayoutTests
                     && b.X + b.Width <= b.Parent!.Width && b.Y + b.Height <= b.Parent.Height, $"{path}: {b.Id} leaves {b.Parent!.Id}");
     }
 
+    /// <summary>A 3.29 label too narrow for its text wraps it: "Searc / h" in 2.5.0.</summary>
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public void Every_caption_fits_on_its_line(string name)
+    {
+        var narrow = new List<string>();
+        foreach (string path in new[] { AllTheCommandsProtocol.PanelUiPath, AllTheCommandsProtocol.GmTabUiPath, AllTheCommandsProtocol.FoulbornTabUiPath })
+            foreach (Box b in Read(Layout(name).Ui(path)).Where(b => b.Text.Length > 0 && b.Font.Length > 0))
+                if (TextFit.LineWidth(b.Text, b.Font["Fonts.".Length..]) is var needed && needed > b.Width)
+                    narrow.Add($"{b.Id}: \"{b.Text}\" needs {needed:0}, has {b.Width}");
+        Assert.Empty(narrow);
+    }
+
+    /// <summary>Widths read off screenshots of the game: never less than what a text took, nor far more.</summary>
+    [Theory]
+    [InlineData("Item code", "SmallNormalSC", 115f)]
+    [InlineData("Add to item", "SmallNormalSC", 137f)]
+    [InlineData("name or /command", "SmallNormalSC", 231f)]
+    [InlineData("Search", "NormalSC", 85f)]
+    [InlineData("Category", "NormalSC", 118f)]
+    [InlineData("CHOOSE A UNIQUE", "NormalSC", 237f)]
+    [InlineData("0.0000951%", "NormalSC", 134f)]
+    [InlineData("All The Commands", "LargeSC", 341f)]
+    [InlineData("Badge of the Brotherhood", "Normal", 324f)]
+    public void Line_width_is_what_the_game_draws(string text, string font, float measured) =>
+        Assert.InRange(TextFit.LineWidth(text, font), measured, measured * 1.2f);
+
     [Theory]
     [MemberData(nameof(Layouts))]
     public void Sibling_ids_are_unique(string name)
@@ -90,8 +118,13 @@ public sealed partial class WindowLayoutTests
         }
 
         List<Box> panel = Read(at.Ui(AllTheCommandsProtocol.PanelUiPath));
-        Is(panel, "all_the_commands_panel", at.Window, 1440f);
+        Is(panel, "all_the_commands_panel", at.Window, WindowLayout.WindowHeight);
         Is(panel, "tabs_host", at.Inner, WindowLayout.TabsHeight);
+        for (int i = 0; i < TabStrip.Most; i++)
+        {
+            Is(panel, $"tab_page_{i}", at.Inner - 2 * TabStrip.PageInset, TabStrip.PageHeight);
+            Assert.Contains(panel, b => b.Id == $"tab_{i}_button" && b.Height == TabStrip.ButtonHeight);
+        }
         Is(panel, "status_label", at.StatusWidth, 34f);
 
         List<Box> gm = Read(at.Ui(AllTheCommandsProtocol.GmTabUiPath));

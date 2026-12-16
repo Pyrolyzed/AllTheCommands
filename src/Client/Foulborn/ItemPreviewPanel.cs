@@ -257,13 +257,16 @@ public sealed class ItemPreviewPanel : IDisposable
 
     public void Status(string text, string colour) => UiBits.Set(_status, text, WindowLayout.Current.PreviewWidth, TextFit.Small, colour);
 
+    /// <summary>gen_ui.py: preview_header, left of the item's art.</summary>
+    private static float HeaderWidth => WindowLayout.Current.PreviewWidth - 96f;
+
     /// <summary>The item exactly as the server built it.</summary>
     public void Show(FbItemPreview preview)
     {
         _preview = preview;
         string rarityColour = FoulbornColours.ForRarity(preview.Rarity);
-        UiBits.Set(_name, Title(preview), WindowLayout.Current.PreviewWidth, TextFit.Normal * 1.3f, rarityColour, tip: false);
-        UiBits.Set(_base, preview.BaseName, WindowLayout.Current.PreviewWidth, TextFit.Normal, rarityColour, tip: false);
+        UiBits.Set(_name, Title(preview), HeaderWidth, TextFit.Normal * 1.3f, rarityColour, tip: false);
+        UiBits.Set(_base, preview.BaseName, HeaderWidth, TextFit.Normal, rarityColour, tip: false);
         string quality = preview.Quality > 0 ? $" | Quality +{preview.Quality}%" : "";
         UiBits.Set(_props, $"Item Level {preview.ItemLevel}{quality}", WindowLayout.Current.PreviewWidth, TextFit.Small, FoulbornColours.Property, tip: false);
         var flags = new List<string>();

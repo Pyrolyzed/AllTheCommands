@@ -29,6 +29,9 @@ public sealed record DetailFlow(float ParametersTitle, float Parameters, float R
     public const float TallPreview = 450f;
     public const float Bar = 56f;
     public const float ExecuteTop = 1014f;
+    /// <summary>The server's replies: the space above and below them, a line, the well's own edge, and the most lines.</summary>
+    public const float RepliesGap = 20f, ReplyLine = 32f, ReplyInset = 12f;
+    public const int ReplyLines = 24;
 
     /// <param name="descriptionLines">Lines the description takes.</param>
     /// <param name="parameters">Parameter rows shown.</param>
@@ -49,4 +52,17 @@ public sealed record DetailFlow(float ParametersTitle, float Parameters, float R
         float previewTitle = y + 8f, preview = previewTitle + Heading;
         return new DetailFlow(title, rows, caption, rollRows, warning, previewTitle, preview, preview + (tall ? TallPreview : Well));
     }
+
+    /// <summary>The replies fill what the command leaves free: under the result (or the preview while there is none) down
+    /// to Execute; with no command chosen, from the description to the panel's foot. No lines: too little room.</summary>
+    public RepliesPlace Replies(bool result, bool execute)
+    {
+        float title = !execute ? PreviewTitle : Result + (result ? Bar : 0f) + RepliesGap, well = title + Heading;
+        float height = (execute ? ExecuteTop - RepliesGap : PanelHeight - Inset) - well;
+        int lines = (int)((height - 2 * ReplyInset) / ReplyLine);
+        return new RepliesPlace(title, well, height, lines < 3 ? 0 : Math.Min(lines, ReplyLines));
+    }
 }
+
+/// <summary>Where the replies are in detail_panel, and how many lines show (0: none).</summary>
+public readonly record struct RepliesPlace(float Title, float Well, float Height, int Lines);

@@ -19,6 +19,30 @@ public static class TextFit
     public static float Width(string text, float charWidth) =>
         text.Sum(c => "fijlrtI1.,:;'|!/[]()- ".Contains(c) ? 0.75f : 1f) * charWidth;
 
+    /// <summary>The room one line of <paramref name="text"/> takes in a font of a .ui ("NormalSC" for Fonts.NormalSC), a
+    /// little more than the game draws (measured on screenshots; WindowLayoutTests has the samples). In small caps a
+    /// capital is wider than a letter, and M, W and % are wider than both.</summary>
+    public static float LineWidth(string text, string font) => font switch
+    {
+        "SmallNormalSC" => Caps(text, 15f),
+        "NormalSC" => Caps(text, 15.5f),
+        "LargeSC" => Caps(text, 22f),
+        "SmallNormal" => Width(text, Small) * 1.04f,
+        _ => Width(text, Normal),
+    };
+
+    private static float Caps(string text, float unit) => unit * text.Sum(c => c switch
+    {
+        'I' => 0.6f,
+        'M' or 'W' => 1.5f,
+        'm' or 'w' or '%' => 1.4f,
+        >= 'A' and <= 'Z' or '&' => 1.2f,
+        >= '0' and <= '9' => 0.95f,
+        ' ' or 'i' or '\'' or '.' or ',' or ':' or ';' or '!' or '|' or '(' or ')' or '[' or ']' => 0.5f,
+        '/' or '-' or 'j' => 0.6f,
+        _ => 1f,
+    });
+
     /// <summary>The text whole when it fits by <see cref="Width"/>, otherwise cut like <see cref="Fit"/>.</summary>
     public static string FitLine(string text, float width, float charWidth) =>
         Width(text, charWidth) <= width ? text : Fit(text, width, charWidth);

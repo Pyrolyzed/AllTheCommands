@@ -35,6 +35,8 @@ public sealed class GmCommandsTab : ITabPage
 
     private IReadOnlyList<CommandEntry> _entries = [];
     /// <summary>The commands the list shows; null while it shows a message instead.</summary>
+    /// <summary>gen_ui.py: search_box.</summary>
+    private const float SearchWidth = 488f;
     private IReadOnlyList<CommandInfo>? _shownCommands;
     /// <summary>What each row of the list is; empty while it shows a message.</summary>
     private List<CommandRow> _rows = [];
@@ -353,7 +355,7 @@ public sealed class GmCommandsTab : ITabPage
     /// <summary>gen_ui.py: search_box is 506 wide.</summary>
     private void ShowPlaceholder()
     {
-        if (_searchPlaceholder is not null) _searchPlaceholder.Visible = TextFit.LeavesHint(_searchSeen, _searchPlaceholder.Text, 506f);
+        if (_searchPlaceholder is not null) _searchPlaceholder.Visible = TextFit.LeavesHint(_searchSeen, _searchPlaceholder.Text, SearchWidth);
     }
 
     private void ClearSearch()

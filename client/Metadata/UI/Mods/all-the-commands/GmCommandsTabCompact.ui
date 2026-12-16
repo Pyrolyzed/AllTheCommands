@@ -20,7 +20,7 @@ begin Frame
 		begin Label
 			id = search_caption;
 			location = 18, 20;
-			size = 84, 48;
+			size = 104, 48;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
@@ -30,8 +30,8 @@ begin Frame
 
 		begin Frame
 			id = search_box_edge;
-			location = 108, 20;
-			size = 506, 48;
+			location = 126, 20;
+			size = 488, 48;
 			mouse_enabled = false;
 			background_colour = argb( 255, 7, 5, 5 );
 			pixel_border_colour = rgb( 156, 45, 45 );
@@ -39,8 +39,8 @@ begin Frame
 
 		begin TextBox
 			id = search_box;
-			location = 108, 20;
-			size = 506, 48;
+			location = 126, 20;
+			size = 488, 48;
 			font = Fonts[ "TextBox" ].Normal;
 			caret_colour = Colours.White;
 			foreground_colour = rgb( 255, 246, 238 );
@@ -51,8 +51,8 @@ begin Frame
 
 		begin Label
 			id = search_placeholder;
-			location = 394, 20;
-			size = 206, 48;
+			location = 350, 20;
+			size = 250, 48;
 			auto_size = false;
 			text_align = MiddleRight;
 			font = Fonts.SmallNormalSC;
@@ -103,7 +103,7 @@ begin Frame
 		begin Label
 			id = category_caption;
 			location = 780, 20;
-			size = 110, 48;
+			size = 134, 48;
 			auto_size = false;
 			text_align = MiddleLeft;
 			font = Fonts.NormalSC;
@@ -113,7 +113,7 @@ begin Frame
 
 		begin BasicButton
 			id = category_button;
-			location = 896, 20;
+			location = 920, 20;
 			size = 424, 48;
 			mouse_enabled = true;
 			background_colour = argb( 255, 7, 5, 5 );
@@ -3460,6 +3460,322 @@ begin Frame
 			end
 		end
 
+		begin Label
+			id = replies_title;
+			location = 24, 242;
+			size = 826, 34;
+			auto_size = false;
+			text_align = MiddleLeft;
+			font = Fonts.NormalSC;
+			foreground_colour = rgb( 255, 122, 92 );
+			outline_colour = rgb( 0, 0, 0 );
+			text = "Server replies";
+		end
+
+		begin Frame
+			id = replies_title_rule;
+			location = 24, 280;
+			size = 826, 2;
+			mouse_enabled = false;
+			background_colour = argb( 255, 156, 45, 45 );
+		end
+
+		begin Frame
+			id = replies_well;
+			location = 24, 298;
+			size = 826, 796;
+			background_colour = argb( 255, 7, 5, 5 );
+			pixel_border_colour = rgb( 90, 32, 35 );
+
+			begin Label
+				id = reply_line_0;
+				location = 16, 12;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_1;
+				location = 16, 44;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_2;
+				location = 16, 76;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_3;
+				location = 16, 108;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_4;
+				location = 16, 140;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_5;
+				location = 16, 172;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_6;
+				location = 16, 204;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_7;
+				location = 16, 236;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_8;
+				location = 16, 268;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_9;
+				location = 16, 300;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_10;
+				location = 16, 332;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_11;
+				location = 16, 364;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_12;
+				location = 16, 396;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_13;
+				location = 16, 428;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_14;
+				location = 16, 460;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_15;
+				location = 16, 492;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_16;
+				location = 16, 524;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_17;
+				location = 16, 556;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_18;
+				location = 16, 588;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_19;
+				location = 16, 620;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_20;
+				location = 16, 652;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_21;
+				location = 16, 684;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_22;
+				location = 16, 716;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+
+			begin Label
+				id = reply_line_23;
+				location = 16, 748;
+				size = 794, 32;
+				visible = false;
+				auto_size = false;
+				text_align = MiddleLeft;
+				font = Fonts.Normal;
+				foreground_colour = rgb( 196, 174, 164 );
+				text = "";
+			end
+		end
+
 		begin Button
 			id = execute_button;
 			location = 508, 1014;
@@ -4005,7 +4321,7 @@ begin Frame
 
 	begin Frame
 		id = category_popup;
-		location = 896, 70;
+		location = 920, 70;
 		size = 424, 622;
 		visible = false;
 		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;

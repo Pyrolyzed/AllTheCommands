@@ -50,7 +50,7 @@ In game, open the window from the HUD menu (**All The Commands** row) or with it
 
 ## Look (2.4.0)
 
-- The whole window is black and red: black panels, dark red borders, red-orange headings and a red accent for the main action of each tab (Execute, Generate item) and for what is selected. Item text keeps the game's own colours.
+- The whole window is black and red: black panels, dark red borders, red-orange headings and a red accent for the main action of each tab (Execute, Generate item) and for what is selected. The tabs are the window's own (2.6.0), as the game's tabs are always bronze; it shows at most 10. Item text keeps the game's own colours.
 - The window has its own images (2.2.0): a frame with a red gem in each corner, a dark grained surface, buttons that light up under the mouse and sink when pressed, fading red rules and gems on the panel titles. `tools/gen_ui_art.py` draws them and lists them in `mod.json` (`spritePatches`), which the installer merges into the game's sprite list; its header says how to encode the texture.
 - Long lists turn pages with numbered buttons (`< 1 2 3 ... 9 >`) instead of a scrollbar, and each page holds exactly the rows that fit, so no row is ever cut off.
 - Choices of two or three options are switches (Free `Off | On`, `Unique items | Item bases`, a GM parameter with 2-3 values).
@@ -65,6 +65,7 @@ In game, open the window from the HUD menu (**All The Commands** row) or with it
 - Three columns: the commands, the chosen command, and the suggestions for its parameter. A command without suggestions shows Quick access there: the last 10 commands you ran (a click puts one back with its values, it does not run it) and the others of its category.
 - Item suggestions (2.4.0) show the item's inventory art, with uniques in their own colour, and can be narrowed to uniques or base items.
 - Preview shows exactly what Execute will send, or what is still missing, and the result shows in a green or red bar right under it. Hover a result too long for the bar to read all of it; the full reply is also in chat.
+- **Server replies** (2.6.0) fills the space between the result and Execute: the commands run from the window with what the server answered, newest first. It gives way to a command that needs the room.
 - Parameters are set in text boxes, switches and dropdowns. Item, monster, area, gem, stat, NPC and quest flag fields suggest values from the server's catalogues.
 - Unique and radius jewels have a roll editor for choosing each modifier's value.
 - Destructive commands (passive reset, kill, despawn, etc.) need a second click.

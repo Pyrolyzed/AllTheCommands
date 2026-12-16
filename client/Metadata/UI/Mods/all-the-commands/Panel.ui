@@ -6,8 +6,8 @@
 begin Frame
 	id = all_the_commands_panel;
 	aspect_mode = scaley;
-	size = 2400, 1440;
-	min_size = 2400, 1440;
+	size = 2400, 1450;
+	min_size = 2400, 1450;
 	auto_size = false, true;
 	float = centre;
 	y = 40;
@@ -76,8 +76,505 @@ begin Frame
 
 		begin Frame
 			id = tabs_host;
-			size = 2364, 1288;
-			pixel_border_colour = rgb( 90, 32, 35 );
+			size = 2364, 1298;
+
+			begin Button
+				id = tab_0_button;
+				location = 11, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_0_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_0_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_0_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_1_button;
+				location = 245, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_1_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_1_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_1_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_2_button;
+				location = 479, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_2_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_2_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_2_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_3_button;
+				location = 713, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_3_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_3_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_3_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_4_button;
+				location = 947, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_4_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_4_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_4_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_5_button;
+				location = 1182, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_5_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_5_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_5_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_6_button;
+				location = 1416, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_6_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_6_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_6_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_7_button;
+				location = 1650, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_7_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_7_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_7_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_8_button;
+				location = 1884, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_8_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_8_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_8_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Button
+				id = tab_9_button;
+				location = 2118, 0;
+				size = 180, 46;
+				visible = false;
+				mouse_enabled = true;
+				draw_mode = DrawModeStretched;
+				normal_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonNormal";
+				hover_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonHover";
+				pressed_image = "Art/2DArt/UIImages/Mods/all-the-commands/ButtonPressed";
+
+				begin Frame
+					id = tab_9_edge;
+					location = 0, 0;
+					size = 180, 46;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 90, 32, 35 );
+				end
+
+				begin Frame
+					id = tab_9_highlight;
+					location = 0, 0;
+					size = 180, 46;
+					visible = false;
+					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
+					mouse_enabled = false;
+					pixel_border_colour = rgb( 255, 90, 69 );
+				end
+
+				begin Label
+					id = tab_9_label;
+					location = 0, 0;
+					size = 180, 46;
+					auto_size = false;
+					text_align = MiddleCentre;
+					font = Fonts.NormalSC;
+					foreground_colour = rgb( 224, 207, 198 );
+					mouse_enabled = false;
+					text = "";
+				end
+			end
+
+			begin Frame
+				id = tabs_line;
+				location = 11, 50;
+				size = 2342, 2;
+				mouse_enabled = false;
+				background_colour = argb( 255, 156, 45, 45 );
+			end
+
+			begin Frame
+				id = tab_page_0;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_1;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_2;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_3;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_4;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_5;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_6;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_7;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_8;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
+
+			begin Frame
+				id = tab_page_9;
+				location = 11, 60;
+				size = 2342, 1238;
+				visible = false;
+			end
 		end
 
 		begin Frame

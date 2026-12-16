@@ -14,7 +14,7 @@ from pathlib import Path
 DIR = Path(__file__).resolve().parent.parent / 'client/Metadata/UI/Mods/all-the-commands'
 ROW = 36                      # Theme.RowHeight
 TALL = 50                     # Theme.TallRowHeight
-WINDOW_H, TABS_H, TAB_H = 1440, 1288, 1224
+WINDOW_H, TABS_H, TAB_H = 1450, 1298, 1224
 
 # window, source column, preview column, command list, suggestions: the rest of each tab goes to its middle column
 LAYOUTS = {'': (2400, 560, 746, 560, 610), 'Compact': (1960, 440, 606, 480, 500)}
@@ -293,7 +293,16 @@ def panel(W, suffix):
     end()
     stacked('header_divider', inner - 20, 4, 'float = centre;', skin('Rule'), 'margin = 0, 4, 0, 12;')
     end()
-    stacked('tabs_host', inner, TABS_H, f'pixel_border_colour = {EDGE};')
+    # Our own tabs (TabStrip has the same sizes): the game's TabContainer draws them in bronze and cannot be recoloured.
+    stacked('tabs_host', inner, TABS_H)
+    for i in range(10):                         # TabStrip.Most; code sizes and places those in use
+        with image_button(f'tab_{i}_button', 11 + i * (inner - 22) // 10, 0, 180, 46, 'Button', hidden=True):
+            frame(f'tab_{i}_edge', 0, 0, 180, 46, None, EDGE, mouse='false').leaf()
+            frame(f'tab_{i}_highlight', 0, 0, 180, 46, None, ACCENT_BRIGHT, hidden=True, mouse='false', art=skin('PrimaryNormal')).leaf()
+            label(f'tab_{i}_label', 0, 0, 180, 46, '', NORMALSC, MUTED, 'MiddleCentre', passive=True)
+    frame('tabs_line', 11, 50, inner - 22, 2, 'argb( 255, 156, 45, 45 )', mouse='false').leaf()
+    for i in range(10):
+        frame(f'tab_page_{i}', 11, 60, inner - 22, TABS_H - 60, hidden=True).leaf()
     end()
     stacked('footer_bar', inner, 34, 'margin = 0, 8, 0, 0;')
     status = inner - 600
@@ -324,13 +333,13 @@ def gm_tab(W, LW, SW, suffix):
     TOP, H = 106, TAB_H - 106                           # DetailFlow.PanelHeight
     with tab_root('gm_tab_root', R):
         with card('toolbar', 0, 0, R, 88):
-            label('search_caption', 18, 20, 84, 48, 'Search', NORMALSC, MUTED)
-            textbox('search_box', 108, 20, 506, 48)
-            placeholder('search_placeholder', 394, 20, 206, 48, 'name or /command')
+            label('search_caption', 18, 20, 104, 48, 'Search', NORMALSC, MUTED)
+            textbox('search_box', 126, 20, 488, 48)       # GmCommandsTab.SearchWidth
+            placeholder('search_placeholder', 350, 20, 250, 48, 'name or /command')
             button('clear_search_button', 624, 20, 120, 48, 'Clear', font=SMALLSC)
             group_rule('toolbar_rule', 762, 18, 52)
-            label('category_caption', 780, 20, 110, 48, 'Category', NORMALSC, MUTED)
-            picker('category_button', 'category', 896, 20, 424, 48, 'All categories')
+            label('category_caption', 780, 20, 134, 48, 'Category', NORMALSC, MUTED)
+            picker('category_button', 'category', 920, 20, 424, 48, 'All categories')
             label('result_count_label', R - 518, 20, 500, 48, '', NORMALSC, MUTED, 'MiddleRight')
         with card('list_panel', 0, TOP, LW, H):
             heading('list_title', 24, 24, LW - 48, 'Commands')
@@ -385,6 +394,11 @@ def gm_tab(W, LW, SW, suffix):
                     label(f'preview_line_{i}', 8, 4 + 26 * i, I - 16, 26, '', SMALL, TEXT)
             label('result_label', 24, 720, I, 56, '', NORMAL, MUTED)
             result_bar('result_bar', 24, 720, I, 56, NORMAL)
+            # What the server answered, from the result down to Execute (DetailFlow.Replies).
+            heading('replies_title', 24, 242, I, 'Server replies')
+            with frame('replies_well', 24, 298, I, 796, WELL, EDGE):
+                for i in range(24):             # DetailFlow.ReplyLines
+                    label(f'reply_line_{i}', 16, 12 + 32 * i, I - 32, 32, '', NORMAL, FAINT, hidden=True)
             button('execute_button', 24 + I - 342, H - 104, 342, 80, 'Execute', True, NORMALSC, gems=76)
         # One of the two is shown: the suggestions of a lookup parameter, else the quick list.
         with card('suggestions_card', R - SW, TOP, SW, H):
@@ -400,7 +414,7 @@ def gm_tab(W, LW, SW, suffix):
             heading('quick_title', 24, 24, SW - 48, 'Quick access')
             frame('quick_host', 24, 76, SW - 40, 19 * TALL).leaf()      # CommandDetailView.QuickListRows
         # Tall enough for every category and the root's last child, so it draws over the panels below it.
-        with popup('category_popup', 896, 70, 424, 17 * ROW + 10):
+        with popup('category_popup', 920, 70, 424, 17 * ROW + 10):
             frame('category_popup_host', 0, 5, 424, 17 * ROW).leaf()
     save(f'GmCommandsTab{suffix}.ui', 'GM Commands tab layout.')
 
@@ -411,12 +425,12 @@ def item_tab(W, S, P, suffix):
     with tab_root('fb_tab_root', R):
         with frame('toolbar', 0, 0, R, 44):
             # Free mode: any modifier on any item, any number of them, any value (the server skips the rules).
-            label('free_caption', 0, 0, 56, 44, 'Free', colour=GOLD)
-            switch('free_switch', 60, 2, 120, 40, ('Off', 'On'))     # FoulbornCreatorTab.FreeSwitchWidth
-            group_rule('toolbar_rule_0', 186, 4, 36)
-            host, name = (470, 440) if R > 2000 else (310, 260)
-            x = 190
-            label('preset_caption', x, 0, 92, 44, 'Preset', colour=GOLD)
+            label('free_caption', 0, 0, 66, 44, 'Free', colour=GOLD)
+            switch('free_switch', 70, 2, 120, 40, ('Off', 'On'))     # FoulbornCreatorTab.FreeSwitchWidth
+            group_rule('toolbar_rule_0', 196, 4, 36)
+            host, name = (470, 440) if R > 2000 else (310, 250)
+            x = 202
+            label('preset_caption', x, 0, 98, 44, 'Preset', colour=GOLD)
             x += 100
             combo_host('preset_host', x, 4, host)
             x += host + 10

@@ -156,6 +156,11 @@ public sealed class ScrollingList : IDisposable
     /// it then leaves the mouse wheel to the list shown in its place.</summary>
     public bool OnScreen { get; set; } = true;
 
+    /// <summary>The window's tab on screen. A list made while another one was shown is on a hidden page.</summary>
+    public static int ShownPage { get; set; }
+
+    private readonly int _page = ShownPage;
+
     /// <summary>Visual rows (an entry wrapped over several rows counts each).</summary>
     private int LineCount => _lines.Count;
 
@@ -500,7 +505,7 @@ public sealed class ScrollingList : IDisposable
     {
         CameraState camera = _context.Game.Camera.GetState();
         UiRect rect = _scroll.Rect;
-        _hitArea = OnScreen && camera.ViewportHeight > 0f && _scroll.Visible && rect.Width > 0f && rect.Height > 0f
+        _hitArea = OnScreen && _page == ShownPage && camera.ViewportHeight > 0f && _scroll.Visible && rect.Width > 0f && rect.Height > 0f
             ? new HitArea(rect.X, rect.Y, rect.Width, rect.Height, CameraState.VirtualUiHeight / camera.ViewportHeight)
             : null;
     }

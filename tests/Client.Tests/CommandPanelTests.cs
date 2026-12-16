@@ -138,4 +138,46 @@ public sealed class CommandPanelTests
         Assert.Empty(QuickRows.Build([], [], null));
         Assert.Equal([item.Title, level.Title], QuickRows.Build([], [item, level], null).Where(r => r.Entry is not null).Select(r => r.Text));
     }
+
+    /// <summary>Between the preview and Execute a short command left half the panel empty: the server's replies fill it.</summary>
+    [Fact]
+    public void Replies_fill_the_room_down_to_execute_and_give_way_to_a_long_command()
+    {
+        DetailFlow gold = DetailFlow.Lay(1, 1, -1, 0, false);
+        RepliesPlace quiet = gold.Replies(result: false, execute: true), answered = gold.Replies(result: true, execute: true);
+        Assert.Equal(DetailFlow.ExecuteTop - DetailFlow.RepliesGap, quiet.Well + quiet.Height);
+        Assert.Equal(quiet.Well + quiet.Height, answered.Well + answered.Height);
+        Assert.True(answered.Title >= gold.Result + DetailFlow.Bar);
+        Assert.InRange(quiet.Lines, 10, DetailFlow.ReplyLines);
+        Assert.Equal(0, DetailFlow.Lay(3, 6, -1, 0, false).Replies(result: true, execute: true).Lines);
+        Assert.Equal(0, DetailFlow.Lay(3, 1, -1, 0, true).Replies(result: false, execute: true).Lines);
+        Assert.True(DetailFlow.Lay(1, 0, -1, 0, false).Replies(result: false, execute: false).Lines <= DetailFlow.ReplyLines);
+    }
+
+    [Fact]
+    public void Replies_are_newest_first_wrapped_and_cut_to_the_room()
+    {
+        var log = new ReplyLog();
+        log.Add("/gold 5", true, ["Added 5 gold."]);
+        log.Add("/nope", false, ["Unknown command."]);
+        Assert.Equal([("/nope", ReplyKind.Command), ("Unknown command.", ReplyKind.Failed), ("/gold 5", ReplyKind.Command), ("Added 5 gold.", ReplyKind.Done)],
+            log.Lines(10, 40));
+        Assert.Equal(2, log.Lines(3, 40).Count); // no room for /gold 5's reply
+        Assert.Equal(["/nope", "Unknown", "command."], log.Lines(3, 10).Select(l => l.Text));
+        for (int i = 0; i < 50; i++) log.Add($"/gold {i}", true, ["ok"]);
+        Assert.Equal(ReplyLog.Kept * 2, log.Lines(1000, 40).Count);
+    }
+
+    [Fact]
+    public void Tabs_stand_side_by_side_as_wide_as_their_names()
+    {
+        string[] titles = ["GM Commands", "Item Creator", "Smart Atlas", "Vaalforged Drop"];
+        var places = TabStrip.Lay(titles, 1924f);
+        Assert.Equal(titles.Length, places.Count);
+        Assert.All(titles.Zip(places), p => Assert.True(p.Second.Width >= TextFit.LineWidth(p.First, "NormalSC")));
+        Assert.All(places.Zip(places.Skip(1)), p => Assert.Equal(p.First.X + p.First.Width + TabStrip.Gap, p.Second.X));
+        // Too many for the strip: narrower, all still inside it.
+        var many = TabStrip.Lay([.. Enumerable.Repeat("Vaalforged Drop", TabStrip.Most)], 1924f);
+        Assert.True(many[^1].X + many[^1].Width <= 1924f);
+    }
 }

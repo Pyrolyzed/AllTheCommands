@@ -105,6 +105,11 @@ public sealed class CommandDetailView : IDisposable
     /// <summary>Kept while the game runs: closing the window frees this view.</summary>
     private static readonly RecentCommands Recent = new();
     private readonly ScrollingList _quick;
+    /// <summary>Kept like <see cref="Recent"/>.</summary>
+    private static readonly ReplyLog Replies = new();
+    private readonly IUiControl _repliesTitle, _repliesRule, _repliesWell;
+    private readonly ILabel[] _replyLines = new ILabel[DetailFlow.ReplyLines];
+    private bool _resultShown;
     private IReadOnlyList<QuickRow> _quickRows = [];
     private IReadOnlyList<CommandEntry> _commands = [];
     /// <summary>The quick list's row clicked; opened on the next frame, as that rebuilds the list and frees the row.</summary>
@@ -138,6 +143,10 @@ public sealed class CommandDetailView : IDisposable
         _paramsCaption = root.Require<ILabel>("params_caption");
         _result = root.Require<ILabel>("result_label");
         _resultBar = new ResultBar(root, "result_bar", TextWidth, TextFit.Normal);
+        _repliesTitle = root.Require<IUiControl>("replies_title");
+        _repliesRule = root.Require<IUiControl>("replies_title_rule");
+        _repliesWell = root.Require<IUiControl>("replies_well");
+        for (int i = 0; i < _replyLines.Length; i++) _replyLines[i] = root.Require<ILabel>($"reply_line_{i}");
         _execute = root.Require<IButton>("execute_button");
         _executeLabel = root.Require<ILabel>("execute_label");
         _executeGems[0] = root.Find<IUiControl>("execute_button_gem_left");
@@ -438,6 +447,29 @@ public sealed class CommandDetailView : IDisposable
         At(_previewPanel, flow.Preview, DetailFlow.TallPreview);
         At(_result, flow.Result, DetailFlow.Bar);
         _resultBar.Place(DetailFlow.Inset, flow.Result, TextWidth, DetailFlow.Bar, TextWidth + 2 * DetailFlow.Inset, DetailFlow.PanelHeight);
+
+        RepliesPlace replies = flow.Replies(_resultShown, execute: _entry is not null);
+        _repliesTitle.Visible = _repliesRule.Visible = _repliesWell.Visible = replies.Lines > 0;
+        if (replies.Lines == 0) return;
+        At(_repliesTitle, replies.Title, 34f);
+        At(_repliesRule, replies.Title + 38f, 2f);
+        At(_repliesWell, replies.Well, replies.Height);
+        float lineWidth = TextWidth - 32f;
+        var lines = Replies.Lines(replies.Lines, TextFit.Chars(lineWidth, TextFit.Normal));
+        for (int i = 0; i < _replyLines.Length; i++)
+        {
+            bool empty = lines.Count == 0 && i == 0, used = i < lines.Count || empty;
+            _replyLines[i].Visible = used;
+            if (!used) continue;
+            UiPlace.At(_replyLines[i], 16f, DetailFlow.ReplyInset + i * DetailFlow.ReplyLine, lineWidth, DetailFlow.ReplyLine, TextWidth, replies.Height);
+            _replyLines[i].Text = empty ? "Nothing yet. Run a command." : lines[i].Text;
+            _replyLines[i].ForegroundColor = empty ? Theme.TextFaint : lines[i].Kind switch
+            {
+                ReplyKind.Command => Theme.AccentBright,
+                ReplyKind.Failed => Theme.Error,
+                _ => Theme.Text,
+            };
+        }
     }
 
     /// <summary>Shows the chat line Execute sends, or what is missing for it, and the hints in the boxes it leaves room in.</summary>
@@ -790,6 +822,8 @@ public sealed class CommandDetailView : IDisposable
     {
         UpdateExecuteState();
         string colour = response.Success ? Theme.Success : Theme.Error;
+        Replies.Add(Recent.All.FirstOrDefault(r => r.Name == response.Command)?.Line ?? $"/{response.Command}", response.Success,
+            response.Replies.Count > 0 ? response.Replies : [response.Message]);
         SetResult(response.Message, colour, response.Replies);
         _main.SetStatus($"/{response.Command}: {(response.Success ? "done" : "failed")}", colour);
         _context.Game.Toasts.Show(
@@ -902,6 +936,9 @@ public sealed class CommandDetailView : IDisposable
             _result.Text = shown.Count > 0 ? shown[0] : string.Empty;
             _result.ForegroundColor = colour;
         }
+
+        _resultShown = message.Length > 0;
+        Arrange(); // the replies make room for the result
 
         _resultTooltip?.Dispose();
         _resultTooltip = null;
