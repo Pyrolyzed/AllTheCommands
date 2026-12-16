@@ -129,6 +129,31 @@ public sealed class CommandPanelTests
         finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
     }
 
+    /// <summary>The next add wrote over a file that could not be read, so the player's whole list was lost.</summary>
+    [Fact]
+    public void Quick_access_that_cannot_be_read_is_not_lost()
+    {
+        string folder = Path.Combine(Path.GetTempPath(), $"atc-quick-{Guid.NewGuid():N}"), path = Path.Combine(folder, "quick-access.json");
+        try
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(path, "not json");
+            Assert.True(new QuickAccess(path).Toggle("gem"));
+            Assert.Equal("not json", File.ReadAllText(path + ".bad"));
+            Assert.Equal(["gem"], new QuickAccess(path).Names);
+
+            // Held by another program: nothing is written, and the list is back once the file can be read.
+            var quick = new QuickAccess(path);
+            using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Delete))
+            {
+                Assert.False(quick.Toggle("item"));
+                Assert.NotNull(quick.LastError);
+            }
+            Assert.Equal(["gem"], quick.Names);
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
+    }
+
     /// <summary>Between the preview and Execute a short command left half the panel empty: the server's replies fill it.</summary>
     [Fact]
     public void Replies_fill_the_room_down_to_execute_and_give_way_to_a_long_command()

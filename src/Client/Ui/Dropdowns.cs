@@ -79,7 +79,9 @@ public static class Dropdowns
 
     private static void OnKey(KeyEventArgs e)
     {
-        if (e.IsDown && e.VirtualKey == 0x1B && _open is not null) _close = true; // VK_ESCAPE
+        if (!e.IsDown || e.VirtualKey != 0x1B || _open is null) return; // VK_ESCAPE
+        _close = true;
+        e.Handled = true; // The game does not know this list, and would open its menu over the window.
     }
 
     /// <summary>Whether a click at (x, y) is outside every one of an open drop-down's areas (none known yet: no).</summary>
