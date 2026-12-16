@@ -14,12 +14,11 @@ namespace DualMod.AllTheCommands.Client.Ui;
 /// <param name="Note">A short tag at the row's right end (on an entry's first line), e.g. "Prefix" or "/item".</param>
 /// <param name="NoteColour">The note's colour; the faint text colour when null.</param>
 /// <param name="Icon">A picture before the text (tall lists only).</param>
-/// <param name="Tag">A bordered word after the text (modifier lists only).</param>
 /// <param name="Rule">A line instead of the text (card lists only).</param>
 /// <param name="Caps">The text in small caps (card lists only).</param>
 public sealed record ListRow(string Text, string Colour, bool Selectable = true, Func<TooltipContent?>? Tooltip = null,
     bool Header = false, string? Note = null, string? NoteColour = null, RowIcon? Icon = null,
-    ModTagInfo? Tag = null, bool Rule = false, bool Caps = false);
+    bool Rule = false, bool Caps = false);
 
 /// <summary>A row's item picture: its art (null: the empty square) and its inventory size.</summary>
 public sealed record RowIcon(string? Art, int Width, int Height);
@@ -58,7 +57,7 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Where the list is on screen, in the 1600-high virtual UI space, with the pixel-to-UI scale.</summary>
     private sealed record HitArea(float X, float Y, float Width, float Height, float UiPerPixel);
 
-    private sealed record Row(IUiControl Frame, IUiWindow Window, IUiControl? Highlight, IButton? Button, int Entry);
+    private sealed record Row(IUiControl Frame, IUiWindow Window, IUiControl? Highlight, IButton? Button, int Entry, IUiWindow? Art = null);
 
     /// <summary>Indent of the lines after an entry's first, when wrapping.</summary>
     private const string Continuation = "   ";
@@ -76,7 +75,7 @@ public sealed class ScrollingList : IDisposable
     private readonly IClientContext _context;
     private readonly IScrollableFrame _scroll;
     private readonly string _idPrefix;
-    private readonly float _width;
+    private float _width;
     private float _height;
     private float _rowWidth;
     private readonly bool _fullWhenItFits;
@@ -99,8 +98,6 @@ public sealed class ScrollingList : IDisposable
     private readonly List<Row> _rowControls = [];
     /// <summary>Every visual row of the list; the first <c>_rowControls.Count</c> of them are made.</summary>
     private readonly List<(ListRow Row, string Text, int Entry)> _lines = [];
-    /// <summary>Native handles of the list's own controls, to tell from the game's hover that no dropdown covers it.</summary>
-    private readonly HashSet<nint> _owned = [];
     private IReadOnlyList<ListRow> _rows = [];
     private int _serial;
     private int _selected = -1;
@@ -177,8 +174,8 @@ public sealed class ScrollingList : IDisposable
     private void OnMouse(MouseEventArgs e)
     {
         if (e.Kind != InputEventKind.Wheel || e.WheelDelta == 0 || _hitArea is not { } area) return;
-        // An open combo dropdown may cover the list; the wheel is the dropdown's then, and the game routes it there.
-        if (Dropdowns.IsOpen) return;
+        // An open drop-down may cover the list; the wheel is the drop-down's own list's then.
+        if (Dropdowns.IsOpen && !InDropdown) return;
         float x = e.X * area.UiPerPixel;
         float y = e.Y * area.UiPerPixel;
         if (x < area.X || x >= area.X + area.Width || y < area.Y || y >= area.Y + area.Height) return;
@@ -192,6 +189,9 @@ public sealed class ScrollingList : IDisposable
     /// <summary>Whether the list is on screen. Off while something around it is hidden, which the list cannot see itself:
     /// it then leaves the mouse wheel to the list shown in its place.</summary>
     public bool OnScreen { get; set; } = true;
+
+    /// <summary>The list is an open drop-down's own.</summary>
+    public bool InDropdown { get; init; }
 
     /// <summary>The window's tab on screen. A list made while another one was shown is on a hidden page.</summary>
     public static int ShownPage { get; set; }
@@ -214,10 +214,15 @@ public sealed class ScrollingList : IDisposable
         row.Note is { Length: > 0 } ? Math.Max(4, rowChars - noteChars) : rowChars;
 
     /// <summary>Makes the list this high, for the rows set next. Its host is the caller's to size, before this.</summary>
-    public void SetHeight(float height)
+    public void SetHeight(float height) => SetSize(_width, height);
+
+    /// <inheritdoc cref="SetHeight"/>
+    public void SetSize(float width, float height)
     {
+        _rowWidth += width - _width;
+        _width = width;
         _height = height;
-        _scroll.SetSize(_width, height);
+        _scroll.SetSize(width, height);
         _scroll.SetPosition(0f, 0f);
     }
 
@@ -297,16 +302,17 @@ public sealed class ScrollingList : IDisposable
             stripe?.SetSize(_rowWidth, _rowHeight);
             if (stripe is not null && row.Selectable && !row.Header && index % 2 == 1) stripe.Visible = true;
             if (highlight is not null && index == _selected) highlight.Visible = true; // selected before this row was made
+            IUiWindow? art = null;
             bool firstLine = i == 0 || _lines[i - 1].Entry != index;
             if (_look != RowLook.Plain)
             {
                 switch (_look)
                 {
-                    case RowLook.Tall: FillTall(window, row, text, firstLine, last: i == _lines.Count - 1 || _lines[i + 1].Entry != index, serial); break;
+                    case RowLook.Tall: art = FillTall(window, row, text, firstLine, last: i == _lines.Count - 1 || _lines[i + 1].Entry != index); break;
                     case RowLook.Modifier: FillModifier(window, row, text); break;
                     default: FillCard(window, row, text); break;
                 }
-                Finish(new Row(frame, window, highlight, button, index), row);
+                Finish(new Row(frame, window, highlight, button, index, art), row);
                 continue;
             }
             ILabel? note = window.Find<ILabel>("row_note");
@@ -331,9 +337,6 @@ public sealed class ScrollingList : IDisposable
                 label.ForegroundColor = row.Colour;
             }
             Finish(new Row(frame, window, highlight, button, index), row);
-            Own(stripe);
-            Own(window.Find<ILabel>("row_label"));
-            Own(note);
         }
     }
 
@@ -347,10 +350,6 @@ public sealed class ScrollingList : IDisposable
                 _tooltips.Add(PanelTooltip.Attach(button, tooltip));
         }
         _rowControls.Add(made);
-        Own(made.Frame);
-        Own(made.Window);
-        Own(made.Button);
-        Own(made.Highlight);
     }
 
     /// <summary>Places a control of a row by its top left corner.</summary>
@@ -358,18 +357,16 @@ public sealed class ScrollingList : IDisposable
     {
         if (control is null) return;
         UiPlace.At(control, left, top, width, height, _rowWidth, _rowHeight);
-        Own(control);
     }
 
-    /// <summary>Fills a ListRowModifier.ui: the modifier, its tag right after it, and its range at the right end.</summary>
+    /// <summary>Fills a ListRowModifier.ui: the modifier, and its range at the right end.</summary>
     private void FillModifier(IUiWindow window, ListRow row, string text)
     {
-        PutInRow(window.Find<IUiControl>("row_line"), 0f, _rowHeight - 1f, _rowWidth, 1f);
+        PutInRow(window.Find<IUiControl>("row_line"), 0f, _rowHeight - 2f, _rowWidth, 2f);
         window.Find<IUiControl>("row_bar")?.SetSize(5f, _rowHeight - 2f);
         ILabel? label = window.Find<ILabel>("row_label"), note = window.Find<ILabel>("row_note");
-        float tagWidth = row.Tag is { } t ? TextFit.LineWidth(t.Text, "SmallNormal") + 20f : 0f;
         float noteWidth = row.Note is { Length: > 0 } n ? TextFit.LineWidth(n, "SmallNormal") + 8f : 0f;
-        var (textWidth, tagLeft, noteLeft) = ModifierRoom(_rowWidth - 2 * TallInset, TextFit.Width(text, _charWidth) + 4f, tagWidth, noteWidth);
+        var (textWidth, noteLeft) = ModifierRoom(_rowWidth - 2 * TallInset, noteWidth);
         if (label is not null)
         {
             PutInRow(label, TallInset, 0f, textWidth, _rowHeight);
@@ -386,30 +383,13 @@ public sealed class ScrollingList : IDisposable
                 note.ForegroundColor = row.NoteColour ?? Theme.TextFaint;
             }
         }
-        if (row.Tag is { } tag && window.Find<IUiControl>($"row_tag_{tag.Kind}") is { } frame)
-        {
-            frame.Visible = true;
-            PutInRow(frame, TallInset + tagLeft, (_rowHeight - TagHeight) / 2f, tagWidth, TagHeight);
-            if (window.Find<ILabel>($"row_tag_{tag.Kind}_label") is { } word)
-            {
-                UiPlace.At(word, 0f, 0f, tagWidth, TagHeight, tagWidth, TagHeight);
-                word.Text = tag.Text;
-            }
-        }
     }
 
-    /// <summary>gen_ui.py: modifier_row's row_tag_*.</summary>
-    private const float TagHeight = 28f;
-    private const float TagGap = 12f;
+    private const float NoteGap = 12f;
 
-    /// <summary>Splits a modifier's row: the text as wide as it needs or as is left, the tag after it, the note at the end.</summary>
-    public static (float Text, float Tag, float Note) ModifierRoom(float width, float textNeeds, float tag, float note)
-    {
-        float note0 = width - note;
-        float left = note0 - (note > 0f ? TagGap : 0f) - (tag > 0f ? tag + TagGap : 0f);
-        float text = Math.Min(textNeeds, left);
-        return (text, text + TagGap, note0);
-    }
+    /// <summary>Splits a modifier's row: the note at the end, the text in what is left.</summary>
+    public static (float Text, float Note) ModifierRoom(float width, float note) =>
+        (width - note - (note > 0f ? NoteGap : 0f), width - note);
 
     /// <summary>Fills a ListRowCard.ui: a centred line of the item, or the rule between two of its parts.</summary>
     private void FillCard(IUiWindow window, ListRow row, string text)
@@ -419,7 +399,7 @@ public sealed class ScrollingList : IDisposable
         if (rule is not null) rule.Visible = row.Rule;
         if (label is not null) label.Visible = !row.Rule && !row.Caps;
         if (caps is not null) caps.Visible = !row.Rule && row.Caps;
-        PutInRow(rule, 40f, _rowHeight / 2f, _rowWidth - 80f, 1f);
+        PutInRow(rule, 40f, _rowHeight / 2f - 1f, _rowWidth - 80f, 2f);
         ILabel? shown = row.Caps ? caps : label;
         PutInRow(shown, CardInset, 0f, _rowWidth - 2 * CardInset, _rowHeight);
         if (shown is null) return;
@@ -428,13 +408,13 @@ public sealed class ScrollingList : IDisposable
     }
 
     /// <summary>Fills a ListRowTall.ui: a heading, or an icon, a text and a note, with a line under the entry.</summary>
-    private void FillTall(IUiWindow window, ListRow row, string text, bool first, bool last, int serial)
+    private IUiWindow? FillTall(IUiWindow window, ListRow row, string text, bool first, bool last)
     {
         void At(IUiControl? control, float left, float top, float width, float height) => PutInRow(control, left, top, width, height);
 
         IUiControl? line = window.Find<IUiControl>("row_line"), headerLine = window.Find<IUiControl>("row_header_line");
         ILabel? label = window.Find<ILabel>("row_label"), header = window.Find<ILabel>("row_header"), note = window.Find<ILabel>("row_note");
-        At(line, 0f, _rowHeight - 1f, _rowWidth, 1f);
+        At(line, 0f, _rowHeight - 2f, _rowWidth, 2f);
         At(headerLine, 0f, _rowHeight - 2f, _rowWidth, 2f);
         if (line is not null) line.Visible = !row.Header && last;
         if (headerLine is not null) headerLine.Visible = row.Header;
@@ -444,7 +424,7 @@ public sealed class ScrollingList : IDisposable
         float left = row.Icon is null ? TallInset : IconInset;
         string noteText = first ? row.Note ?? string.Empty : string.Empty;
         float charWidth = row.Header ? TextFit.SmallCaps : _charWidth;
-        var (textWidth, noteWidth) = NoteRoom(_rowWidth - left - TallInset, TextFit.Width(text, charWidth) + 8f,
+        var (textWidth, noteWidth) = NoteRoom(_rowWidth - left - TallInset, TextFit.Width(text, charWidth) + 20f,
             noteText.Length == 0 ? 0f : TextFit.Width(noteText, TextFit.Small) + 8f);
         ILabel? shown = row.Header ? header : label;
         // The heading sits low in its row, on its line.
@@ -468,14 +448,11 @@ public sealed class ScrollingList : IDisposable
         {
             square.Visible = true;
             At(square, TallInset, (_rowHeight - IconSize) / 2f, IconSize, IconSize);
-            if (icon.Art is not { Length: > 0 } art) return;
-            IPicture picture = _context.Game.Ui.CreatePicture(square, null, $"{_idPrefix}_icon_{serial}");
+            if (icon.Art is not { Length: > 0 } art) return null;
             var (w, h) = ItemArtView.Fit(icon.Width, icon.Height, IconSize - 4f, IconSize - 4f);
-            picture.SetTexture(art, false);
-            picture.SetSize(w, h);
-            picture.SetPosition(0f, 0f); // centred in the square
-            Own(picture);
+            return ItemArt.Show(square, art, w, h);
         }
+        return null;
     }
 
     /// <summary>Splits a row between its text and its note, right-aligned in what the text leaves; a note with hardly
@@ -517,7 +494,6 @@ public sealed class ScrollingList : IDisposable
         // was clamped short of where it went, and settling on the clamped position crept the list back up.
         _ = _scroll.MaxScrollOffset;
         UpdateHitArea();
-        Dropdowns.CloseIfHovering(_owned);
 
         if (_pendingFrames > 0)
         {
@@ -688,20 +664,13 @@ public sealed class ScrollingList : IDisposable
         {
             foreach (Row row in _rowControls)
             {
+                row.Art?.Close(); // before the row it is in
                 row.Window.Close();
                 row.Frame.Destroy();
             }
         }
         _rowControls.Clear();
         _lines.Clear();
-        _owned.Clear();
-        Own(_scroll);
-        Own(_scroll.ContentContainer);
-    }
-
-    private void Own(IUiControl? control)
-    {
-        if (control is not null && control.NativeHandle != 0) _owned.Add(control.NativeHandle);
     }
 
     public void Dispose()

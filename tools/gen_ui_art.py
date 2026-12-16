@@ -21,9 +21,14 @@ ROOT = Path(__file__).resolve().parent.parent
 NAMES = 'Art/2DArt/UIImages/Mods/all-the-commands/'
 TEXTURE = 'Art/Textures/Interface/2D/2DArt/UIImages/Mods/all-the-commands/Ui.dds'
 SIZE = 512
+LINE = 2        # how thick the borders are: a 1-unit line is under a pixel at 1440p and below, and some were not drawn
 GUTTER = 4      # free pixels around a sprite, filled with its own edge, so scaling never mixes in a neighbour
 
 ACCENT, BRIGHT, EDGE = (179, 35, 29), (255, 90, 69), (90, 32, 35)
+
+# The colours gen_ui.py draws borders in; each has its three pieces (LineEdgeCorner, LineEdgeAcross, LineEdgeDown).
+LINES = {'Edge': EDGE, 'Strong': (156, 45, 45), 'Bright': BRIGHT, 'Item': (168, 87, 47), 'Icon': (90, 58, 26),
+         'Done': (63, 138, 58), 'Failed': (138, 58, 42)}
 
 
 def mix(a, b, t):
@@ -199,6 +204,9 @@ def sprites():
             ('BorderLeft', THICK, 64, lambda x, y: edge(x)),
             ('BorderRight', THICK, 64, lambda x, y: edge(THICK - x))):
         yield name, 'clear' if w == h else 'edge', draw(w, h, shade, 4)
+    for name, colour in LINES.items():
+        for piece, w, h in (('Corner', LINE, LINE), ('Across', 64, LINE), ('Down', LINE, 64)):
+            yield f'Line{name}{piece}', 'edge', draw(w, h, lambda x, y, c=colour: (*c, 1.0))
 
 
 def pack():

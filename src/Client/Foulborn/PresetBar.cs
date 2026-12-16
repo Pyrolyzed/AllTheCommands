@@ -11,7 +11,7 @@ public sealed class PresetBar
     private const string None = "(no presets)";
 
     private readonly PresetStore _store;
-    private readonly IComboBox _combo;
+    private readonly DropList _combo;
     private readonly PolledTextBox _name;
 
     /// <summary>Asks the tab for the current configuration under a name, or null with nothing to save.</summary>
@@ -20,10 +20,10 @@ public sealed class PresetBar
     public event Action<FoulbornPreset>? Loaded;
     public event Action<string, string>? Status;
 
-    public PresetBar(IClientContext context, IUiWindow layout, PresetStore store)
+    public PresetBar(IUiWindow layout, DropPopup popup, PresetStore store)
     {
         _store = store;
-        _combo = UiBits.Combo(context.Game.Ui, layout.Require<IUiControl>("preset_host"), "atc_fb_preset_combo", WindowLayout.Current.PresetList, UiBits.ComboHeight, [None]);
+        _combo = new DropList(layout, "preset_host", popup, WindowLayout.Current.PresetList, [None]);
         _name = new PolledTextBox(layout.Require<ITextBox>("preset_name_box"), 48, delay: 1000f)
             .WithHint(layout.Find<ILabel>("preset_name_placeholder"), WindowLayout.Current.PresetName);
         _combo.SelectionChanged += _ => { if (_combo.SelectedText is { } n && n != None) _name.Write(n); };
@@ -45,7 +45,7 @@ public sealed class PresetBar
     private void Fill(string? select)
     {
         var names = _store.All.Select(p => p.Name).ToList();
-        UiBits.Refill(_combo, names.Count == 0 ? [None] : names, select);
+        _combo.Refill(names.Count == 0 ? [None] : names, select);
     }
 
     private void Save(string name)

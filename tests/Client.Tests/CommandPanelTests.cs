@@ -102,41 +102,31 @@ public sealed class CommandPanelTests
         Assert.Equal((500f, 0f), ScrollingList.NoteRoom(500f, 480f, 240f)); // no room worth a note
     }
 
+    /// <summary>Quick access shows what the player chose and nothing else, kept over restarts.</summary>
     [Fact]
-    public void Recent_commands_are_newest_first_without_repeats()
+    public void Quick_access_is_empty_until_the_player_adds_to_it_and_is_saved()
     {
-        var recent = new RecentCommands();
-        recent.Add("gold", "/gold 5", ["5"]);
-        recent.Add("level", "/level 9", ["9"]);
-        recent.Add("gold", "/gold 5", ["5"]);
-        Assert.Equal(["/gold 5", "/level 9"], recent.All.Select(r => r.Line));
-        for (int i = 0; i < 30; i++) recent.Add("gold", $"/gold {i}", [$"{i}"]);
-        Assert.Equal(RecentCommands.Kept, recent.All.Count);
-    }
+        string folder = Path.Combine(Path.GetTempPath(), $"atc-quick-{Guid.NewGuid():N}"), path = Path.Combine(folder, "quick-access.json");
+        try
+        {
+            CommandEntry item = Entry("item"), gem = Entry("gem"), level = Entry("level");
+            var quick = new QuickAccess(path);
+            Assert.Empty(quick.Of([item, gem, level]));
+            Assert.True(quick.Toggle("level"));
+            Assert.True(quick.Toggle("item"));
+            Assert.True(quick.Toggle("gem"));
+            Assert.True(quick.Toggle("item"));
+            Assert.Equal([level, gem], new QuickAccess(path).Of([item, gem, level]));
+            // A command whose mod is off is not shown, and is back with it.
+            Assert.Equal([gem], new QuickAccess(path).Of([item, gem]));
+            Assert.Equal(["level", "gem"], new QuickAccess(path).Names);
 
-    [Fact]
-    public void Quick_list_has_recent_commands_then_others_of_the_category()
-    {
-        CommandEntry item = Entry("item"), gem = Entry("gem"), level = Entry("level");
-        Assert.Equal(item.Category, gem.Category);
-        Assert.NotEqual(item.Category, level.Category);
-        var recent = new RecentCommands();
-        recent.Add("level", "/level 9", ["9"]);
-        recent.Add("gone", "/gone", []); // its mod was turned off
-
-        var rows = QuickRows.Build(recent.All, [item, gem, level], item);
-        Assert.Equal(["Recent", "/level 9", "More in " + item.Category, gem.Title], rows.Select(r => r.Text));
-        Assert.Equal([null, level, null, gem], rows.Select(r => r.Entry));
-        Assert.Equal(["9"], rows[1].Values!);
-        Assert.Null(rows[3].Values);
-    }
-
-    [Fact]
-    public void Quick_list_without_a_command_or_history_lists_every_category_once()
-    {
-        CommandEntry item = Entry("item"), level = Entry("level");
-        Assert.Empty(QuickRows.Build([], [], null));
-        Assert.Equal([item.Title, level.Title], QuickRows.Build([], [item, level], null).Where(r => r.Entry is not null).Select(r => r.Text));
+            File.WriteAllText(path, "not json");
+            var broken = new QuickAccess(path);
+            Assert.Empty(broken.Names);
+            Assert.NotNull(broken.LastError);
+        }
+        finally { if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true); }
     }
 
     /// <summary>Between the preview and Execute a short command left half the panel empty: the server's replies fill it.</summary>

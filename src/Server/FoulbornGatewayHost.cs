@@ -297,7 +297,7 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
             {
                 if (items.Find(baseId) is not { Supported: true } type || _uniqueEntries.ContainsKey(name)) continue;
                 var info = new FbUniqueInfo(name, type.Id, type.Name, type.Class, ClassName(type.Class), mutations,
-                    ArtPath: Art.ForUnique(name, type.Id), Width: type.Width, Height: type.Height);
+                    ArtPath: Art.ForUnique(name, type.Id, definition.VisualIdentityId), Width: type.Width, Height: type.Height);
                 _uniqueEntries[name] = new UniqueEntry(info, definition.Name, definition);
                 list.Add(info);
             }
@@ -341,7 +341,7 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
             if (IsCurrent(items, definition, type, legacy)) { current++; continue; }
             if (_uniqueEntries.ContainsKey(legacy.EntryName)) continue;
             var info = new FbUniqueInfo(legacy.EntryName, type.Id, type.Name, type.Class, ClassName(type.Class),
-                mutationCounts.GetValueOrDefault(definition.Name), Legacy: true, ArtPath: Art.ForUnique(definition.Name, type.Id),
+                mutationCounts.GetValueOrDefault(definition.Name), Legacy: true, ArtPath: Art.ForUnique(definition.Name, type.Id, definition.VisualIdentityId),
                 Width: type.Width, Height: type.Height);
             _uniqueEntries[legacy.EntryName] = new UniqueEntry(info, definition.Name, definition, legacy);
             list.Add(info);
@@ -457,15 +457,18 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
     static ItemArt LoadArt()
     {
         if (!ClientTables.Has("ItemVisualIdentity")) return ItemArt.Empty;
-        var dds = new List<string?>();
+        List<string?> dds = [], identities = [];
         foreach (var row in ClientTables.Table("ItemVisualIdentity"))
+        {
             dds.Add(row.TextOrNull("DDSFile"));
+            identities.Add(row.TextOrNull("Id"));
+        }
         var bases = new List<(string, int?)>();
         if (ClientTables.Has("BaseItemTypes"))
             foreach (var row in ClientTables.Table("BaseItemTypes"))
                 if (row.TextOrNull("Id") is { Length: > 0 } id && row.Has("ItemVisualIdentity"))
                     bases.Add((id, row.IntOrNull("ItemVisualIdentity")));
-        var uniques = new List<(string?, int?)>();
+        List<(string?, int?)> uniques = [], renamed = [];
         if (ClientTables.Has("UniqueStashLayout") && ClientTables.Has("Words"))
         {
             var words = ClientTables.Table("Words");
@@ -474,10 +477,13 @@ public sealed class FoulbornGameCatalog : IFoulbornCatalog
                 string? wordsColumn = row.Has("WordsKey") ? "WordsKey" : row.Has("Words") ? "Words" : null;
                 string? visualColumn = row.Has("ItemVisualIdentityKey") ? "ItemVisualIdentityKey" : row.Has("ItemVisualIdentity") ? "ItemVisualIdentity" : null;
                 if (wordsColumn is null || visualColumn is null || row.IntOrNull(wordsColumn) is not int word) continue;
-                uniques.Add((words.Row(word)?.TextOrNull("Text"), row.IntOrNull(visualColumn)));
+                var named = words.Row(word);
+                uniques.Add((named?.TextOrNull("Text"), row.IntOrNull(visualColumn)));
+                // A renamed unique (Tasalio's Sign, Emperor's Vigilance...) has its present name in Text2.
+                renamed.Add((named?.TextOrNull("Text2"), row.IntOrNull(visualColumn)));
             }
         }
-        return new ItemArt(dds, bases, uniques);
+        return new ItemArt(dds, bases, uniques.Concat(renamed), identities);
     }
 
     static IReadOnlyList<string> Lines(ModCatalog.Mod mod, Func<int, (int Min, int Max)> range) =>

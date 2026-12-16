@@ -106,7 +106,7 @@ public sealed partial class WindowLayoutTests
                 Assert.Equal(group.Count(), group.Select(b => b.Id).Distinct().Count());
     }
 
-    /// <summary>A list or combo made in code is centred in its host, so a host of another size shifts it.</summary>
+    /// <summary>A list made in code is centred in its host, so a host of another size shifts it.</summary>
     [Theory]
     [MemberData(nameof(Layouts))]
     public void Hosts_are_the_size_the_code_gives_what_it_makes_in_them(string name)
@@ -136,7 +136,7 @@ public sealed partial class WindowLayoutTests
         Is(gm, "param_row_0", at.DetailWidth, DetailFlow.ParameterRow);
         Is(gm, "param_choice_host_0", at.ParamWidth, DetailFlow.ComboHeight);
         Is(gm, "param_switch_0", at.ParamWidth, DetailFlow.EditorHeight);
-        Is(gm, "param_input_0", at.ParamWidth, DetailFlow.EditorHeight);
+        Is(gm, "param_input_0_edge", at.ParamWidth, DetailFlow.EditorHeight);
         Is(gm, "suggestions_host", at.SuggestionList, CommandDetailView.SuggestionRows * Theme.TallRowHeight);
         Is(gm, "suggestions_source_host", at.SideWidth, DetailFlow.ComboHeight);
         Is(gm, "suggestions_filter_host", at.SideWidth, DetailFlow.ComboHeight);
@@ -159,15 +159,15 @@ public sealed partial class WindowLayoutTests
         Is(items, "custom_group", at.PreviewWidth, ItemCardFlow.CustomHeight(free: true));
         Is(items, "preview_status", at.PreviewWidth, 48f);
         Is(items, "generate_result_ok", at.PreviewWidth, 48f);
-        Is(items, "rarity_host", at.PreviewHalf, UiBits.ComboHeight);
-        Is(items, "preset_host", at.PresetList, UiBits.ComboHeight);
+        Is(items, "rarity_host", at.PreviewHalf, DropList.Height);
+        Is(items, "preset_host", at.PresetList, DropList.Height);
         Is(items, "source_prev_button", at.SourcePager.Each, at.SourcePager.Height);
         Is(items, "browser_prev_button", at.BrowserPager.Each, at.BrowserPager.Height);
         Is(items, "browser_panel", at.BrowserPager.ParentWidth, at.BrowserPager.ParentHeight);
         Is(items, "editor_panel", at.BrowserPager.ParentWidth, SlotRow.PanelHeight);
         Is(items, "free_switch", at.FreeSwitch, 48f);
         foreach (string host in new[] { "pool_host", "side_host", "tag_host" })
-            Is(items, host, at.FilterWidth, UiBits.ComboHeight);
+            Is(items, host, at.FilterWidth, DropList.Height);
     }
 
     /// <summary>The three columns of GM Commands fill the tab, 18 units apart, under the toolbar; Execute is where DetailFlow ends.</summary>
@@ -229,7 +229,7 @@ public sealed partial class WindowLayoutTests
         List<Box> modifier = Read(AllTheCommandsProtocol.ListRowModifierUiPath), card = Read(AllTheCommandsProtocol.ListRowCardUiPath);
         Assert.Equal(Theme.ModifierRowHeight, modifier.Single(b => b.Id == "row_root").Height);
         Assert.Equal(ItemCardFlow.Row, card.Single(b => b.Id == "row_root").Height);
-        foreach (string id in new[] { "row_button", "row_highlight", "row_bar", "row_line", "row_label", "row_note" }.Concat(ModTag.Kinds.Select(k => $"row_tag_{k}")))
+        foreach (string id in new[] { "row_button", "row_highlight", "row_bar", "row_line", "row_label", "row_note" })
             Assert.Contains(modifier, b => b.Id == id);
         foreach (string id in new[] { "row_button", "row_label", "row_caps", "row_rule" })
             Assert.Contains(card, b => b.Id == id);
@@ -243,6 +243,33 @@ public sealed partial class WindowLayoutTests
         Assert.Equal(ScrollingList.IconSize, row.Single(b => b.Id == "row_icon").Width);
         foreach (string id in new[] { "row_button", "row_highlight", "row_line", "row_label", "row_header", "row_note" })
             Assert.Contains(row, b => b.Id == id);
+    }
+
+    /// <summary>A line one unit thick is under a pixel at most resolutions: where it fell between two it was not drawn.</summary>
+    [Fact]
+    public void No_line_or_border_is_a_single_unit_thick()
+    {
+        string folder = Path.Combine(Client(), "Metadata", "UI", "Mods", "all-the-commands");
+        foreach (string file in Directory.GetFiles(folder, "*.ui"))
+        {
+            string text = File.ReadAllText(file);
+            Assert.DoesNotMatch(@"pixel_border_colour = (?!argb\( 0, 0, 0, 0 \))", text);
+            Assert.DoesNotMatch(@"\bsize = (1, \d+|\d+, 1);", text);
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Layouts))]
+    public void Text_boxes_sit_inside_their_border(string name)
+    {
+        foreach (string path in new[] { AllTheCommandsProtocol.GmTabUiPath, AllTheCommandsProtocol.FoulbornTabUiPath })
+        {
+            List<Box> all = Read(Layout(name).Ui(path));
+            foreach (Box edge in all.Where(b => b.Id.EndsWith("_edge", StringComparison.Ordinal)))
+                if (all.SingleOrDefault(b => b.Parent == edge.Parent && b.Id == edge.Id[..^"_edge".Length]) is { } box)
+                    Assert.Equal((edge.X + BoxEdge.Inset, edge.Y + BoxEdge.Line, edge.Width - 2 * BoxEdge.Inset, edge.Height - 2 * BoxEdge.Line),
+                        (box.X, box.Y, box.Width, box.Height));
+        }
     }
 
     [Theory]

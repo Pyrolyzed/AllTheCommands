@@ -15,9 +15,14 @@ public static class TextFit
     /// <summary>Fonts.NormalSC.</summary>
     public const float NormalCaps = 17f;
 
-    /// <summary>About how wide a text is, for putting something right after it: narrow letters count three quarters.</summary>
-    public static float Width(string text, float charWidth) =>
-        text.Sum(c => "fijlrtI1.,:;'|!/[]()- ".Contains(c) ? 0.75f : 1f) * charWidth;
+    /// <summary>About how wide a text is, for putting something right after it: narrow letters count three quarters, the
+    /// widest one and a quarter.</summary>
+    public static float Width(string text, float charWidth) => text.Sum(c => c switch
+    {
+        'M' or 'W' or '%' => 1.25f,
+        _ when "fijlrtI1.,:;'|!/[]()- ".Contains(c) => 0.75f,
+        _ => 1f,
+    }) * charWidth;
 
     /// <summary>The room one line of <paramref name="text"/> takes in a font of a .ui ("NormalSC" for Fonts.NormalSC), a
     /// little more than the game draws (measured on screenshots; WindowLayoutTests has the samples). In small caps a

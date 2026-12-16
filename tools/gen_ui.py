@@ -3,13 +3,15 @@
     python tools/gen_ui.py
 
 Stock 3.29 controls only, unique sibling ids, no max_length on TextBox (3.29 rejects it), no margin on a Picture inside
-a StackLayout. Lists and combo boxes are made at runtime inside the *_host frames. A caption that does not fit its
+a StackLayout. Lists are made at runtime inside the *_host frames. A caption that does not fit its
 button wraps onto a second line: allow about 14 units a character plus 24.
 
 The images (SKIN) are the mod's own, drawn by tools/gen_ui_art.py and added to the game's sprite list by mod.json. A
 control has an image or a colour behind it, never both. Wells and text boxes stay flat, so text on them reads well.
 """
 from pathlib import Path
+
+from gen_ui_art import LINE, LINES
 
 DIR = Path(__file__).resolve().parent.parent / 'client/Metadata/UI/Mods/all-the-commands'
 ROW = 36                      # Theme.RowHeight
@@ -38,6 +40,8 @@ GOLD, CAPTION, CAPTION2 = HEADING, HEADING, MUTED
 WELL_EDGE, BUTTON_EDGE = EDGE, EDGE
 SMALL, SMALLSC, NORMAL, NORMALSC, LARGESC = ('Fonts.SmallNormal', 'Fonts.SmallNormalSC', 'Fonts.Normal',
                                              'Fonts.NormalSC', 'Fonts.LargeSC')
+
+BOX_INSET = 6                 # BoxEdge.Inset: a text box's text off its border
 
 SKIN = 'Art/2DArt/UIImages/Mods/all-the-commands/'     # gen_ui_art.py: NAMES
 
@@ -89,6 +93,14 @@ def skin(name, how='stretch'):
     return f'background = "{SKIN}{name}", {how};'
 
 
+def border(colour):
+    """The lines that put a border of one of LINES' colours inside a frame, as the stock escape menu has its own. Images
+    and not pixel_border_colour: that line is one unit, which at most resolutions is under a pixel and partly not drawn."""
+    name = next(n for n, c in LINES.items() if colour == f'rgb( {c[0]}, {c[1]}, {c[2]} )')
+    pieces = ('Corner', 'Across', 'Corner', 'Down', 'Down', 'Corner', 'Across', 'Corner')
+    return 'border = normal, ' + ', '.join(f'"{SKIN}Line{name}{piece}"' for piece in pieces) + ';', 'border_position = inside;'
+
+
 def frame(id, x, y, wd, h, bg=None, edge=None, hidden=False, mouse=None, art=None):
     """bg is a flat colour, art a skin() instead of it."""
     extra = [art] if art else []
@@ -97,7 +109,7 @@ def frame(id, x, y, wd, h, bg=None, edge=None, hidden=False, mouse=None, art=Non
     if bg:
         extra.append(f'background_colour = {bg};')
     if edge:
-        extra.append(f'pixel_border_colour = {edge};')
+        extra += border(edge)
     return block('Frame', id, x, y, wd, h, *extra, hidden=hidden)
 
 
@@ -105,9 +117,9 @@ def card(id, x, y, wd, h):
     return frame(id, x, y, wd, h, None, EDGE, art=skin('Panel', 'tile'))
 
 
-def push(id, x, y, wd, h, bg, edge, hidden=False):
-    return block('BasicButton', id, x, y, wd, h, 'mouse_enabled = true;', f'background_colour = {bg};',
-                 f'pixel_border_colour = {edge};', hidden=hidden)
+def push(id, x, y, wd, h, bg, hidden=False):
+    """A flat button; its border is the {id}_edge frame the caller puts in it."""
+    return block('BasicButton', id, x, y, wd, h, 'mouse_enabled = true;', f'background_colour = {bg};', hidden=hidden)
 
 
 def image_button(id, x, y, wd, h, art, hidden=False):
@@ -132,27 +144,38 @@ def button(id, x, y, wd, h, text, primary=False, font=SMALLSC, gems=None, lit=Fa
 
 def picker(id, prefix, x, y, wd, h, text):
     """A button that opens a list: its value and an arrow."""
-    with push(id, x, y, wd, h, WELL, EDGE_STRONG):
+    with push(id, x, y, wd, h, WELL):
+        frame(f'{id}_edge', 0, 0, wd, h, None, EDGE_STRONG, mouse='false').leaf()
         label(f'{prefix}_value', 10, 0, wd - 44, h, text, NORMAL, BRIGHT, passive=True)
         frame(f'{prefix}_arrow', wd - 30, (h - 20) // 2, 20, 20, mouse='false', art=skin('Arrow')).leaf()
 
 
 def textbox(id, x, y, wd, h, hidden=False):
-    # A TextBox (and a ComboBox) clips its own border away where its edge falls between two pixels, so the same border
-    # is drawn on a frame behind it. Code that hides a box on its own hides its _edge too.
+    # The box and its border are a frame behind a see-through TextBox, whose own border would be a unit thick. Code that
+    # moves or hides a box does the same with its _edge (BoxEdge.Place).
     frame(f'{id}_edge', x, y, wd, h, WELL, EDGE_STRONG, hidden=hidden, mouse='false').leaf()
-    block('TextBox', id, x, y, wd, h, 'font = Fonts[ "TextBox" ].Normal;', 'caret_colour = Colours.White;',
-          f'foreground_colour = {BRIGHT};', f'background_colour = {WELL};', f'pixel_border_colour = {EDGE_STRONG};',
-          'text = "";', hidden=hidden).leaf()
+    none = 'argb( 0, 0, 0, 0 )'
+    block('TextBox', id, x + BOX_INSET, y + LINE, wd - 2 * BOX_INSET, h - 2 * LINE, 'font = Fonts[ "TextBox" ].Normal;',
+          'caret_colour = Colours.White;', f'foreground_colour = {BRIGHT};', f'background_colour = {none};',
+          f'pixel_border_colour = {none};', 'text = "";', hidden=hidden).leaf()
 
 
-def combo_host(id, x, y, wd, h=46, hidden=False):    # UiBits.ComboHeight
-    """Where the code makes a ComboBox of exactly this size; the border is the one the ComboBox draws (see textbox)."""
-    frame(id, x, y, wd, h, None, EDGE_STRONG, hidden=hidden).leaf()
+def choice(id, x, y, wd, h=46, hidden=False):    # DropList.Height
+    """A drop-down (DropList): the native ComboBox has a brown border and arrow that cannot be recoloured. Its list opens
+    in the tab's drop_popup."""
+    with frame(id, x, y, wd, h, hidden=hidden):
+        picker(f'{id}_button', id, 0, 0, wd, h, '')
 
 
 def popup(id, x, y, wd, h):
     return frame(id, x, y, wd, h, None, EDGE_STRONG, hidden=True, mouse='true', art=skin('Panel', 'tile'))
+
+
+def drop_popup():
+    """Where every drop-down of the tab opens (DropPopup sizes and places it); one of the root's last children."""
+    with popup('drop_popup', 0, 0, 400, ROW + 10):
+        for i in range(5):                      # DropFlow.MostColumns
+            frame(f'drop_popup_host_{i}', 5, 5, 390, ROW).leaf()
 
 
 PAGER_BUTTONS = 7  # PagerView's buttons: PageStrip never needs more
@@ -186,7 +209,8 @@ def switch(id, x, y, wd, h, options, hidden=False, font=SMALL):
     with frame(id, x, y, wd, h, WELL, EDGE_STRONG, hidden=hidden):
         for i, text in enumerate(options):
             ox, ow = wd * i // len(options), wd * (i + 1) // len(options) - wd * i // len(options)
-            with push(f'{id}_{i}_button', ox, 0, ow, h, 'argb( 0, 0, 0, 0 )', EDGE):
+            with push(f'{id}_{i}_button', ox, 0, ow, h, 'argb( 0, 0, 0, 0 )'):
+                frame(f'{id}_{i}_edge', 0, 0, ow, h, None, EDGE_STRONG, mouse='false').leaf()
                 frame(f'{id}_{i}_highlight', 0, 0, ow, h, None, ACCENT_BRIGHT, hidden=True, mouse='false',
                       art=skin('PrimaryNormal')).leaf()
                 label(f'{id}_{i}_label', 0, 0, ow, h, text, font, MUTED, 'MiddleCentre', passive=True)
@@ -198,8 +222,8 @@ TITLE_ROOM = 80  # StepBadge.TitleRoom: what a numbered title's badge and gem ta
 
 
 def group_rule(id, x, y, h):
-    """A 1-unit vertical line between groups of a toolbar."""
-    frame(id, x, y, 1, h, 'argb( 255, 90, 32, 35 )', mouse='false').leaf()
+    """A vertical line between groups of a toolbar."""
+    frame(id, x, y, LINE, h, 'argb( 255, 90, 32, 35 )', mouse='false').leaf()
 
 
 def title(id, x, y, wd, text, number, rule=True, ornament=True, h=34):
@@ -346,6 +370,8 @@ def gm_tab(W, LW, SW, suffix):
             C = I - N                                   # WindowLayout.ParamWidth
             frame('category_chip', 24, 24, 200, 30, None, EDGE_STRONG, hidden=True, mouse='false').leaf()
             label('detail_category', 24, 24, 200, 30, colour=HEADING, align='MiddleCentre')
+            # Puts the open command in Quick access, or takes it out (QuickAccess).
+            button('quick_toggle_button', 24 + I - 340, 16, 340, 42, 'Add to Quick access')
             label('detail_title', 24, 62, I, 50, 'Choose a command', LARGESC, HEADING, outline=True)
             # Coloured pieces (PieceLine): the code lays out what it uses, left to right.
             with frame('usage_well', 24, 120, I, 56, WELL, EDGE):
@@ -361,7 +387,7 @@ def gm_tab(W, LW, SW, suffix):
                     label(f'param_hint_{i}', 0, 34, N - 20, 26, '', SMALLSC, FAINT)
                     textbox(f'param_input_{i}', N, 8, C, 48)
                     placeholder(f'param_placeholder_{i}', N + C - 314, 8, 300, 48, 'pick from suggestions')
-                    combo_host(f'param_choice_host_{i}', N, 10, C, 44, hidden=True)
+                    choice(f'param_choice_host_{i}', N, 10, C, 44, hidden=True)
                     switch(f'param_switch_{i}', N, 8, C, 48, ('', '', ''), hidden=True, font=SMALLSC)
             # Under the first parameter: only commands with a single one have rolls or a long-text preview.
             label('rolls_caption', 24, 356, I, 26, colour=CAPTION)
@@ -370,7 +396,8 @@ def gm_tab(W, LW, SW, suffix):
                 with frame(f'roll_row_{i}', 24, 390 + 40 * i, I, 36, hidden=True):
                     label(f'roll_label_{i}', 0, 0, one, 36, '', SMALL, TEXT)
                     label(f'roll_full_{i}', 0, 0, I, 36, '', SMALL, MUTED, hidden=True)
-                    with push(f'roll_pick_{i}', 0, 0, one, 36, WELL, BUTTON_EDGE, hidden=True):
+                    with push(f'roll_pick_{i}', 0, 0, one, 36, WELL, hidden=True):
+                        frame(f'roll_pick_edge_{i}', 0, 0, one, 36, None, BUTTON_EDGE, mouse='false').leaf()
                         label(f'roll_pick_text_{i}', 8, 0, one - 34, 36, '', SMALL, BRIGHT, passive=True)
                         label(f'roll_pick_arrow_{i}', one - 26, 0, 22, 36, '>', align='MiddleCentre', colour=GOLD, passive=True)
                     textbox(f'roll_value_{i}_0', I - 184, 0, 90, 36, hidden=True)
@@ -399,16 +426,19 @@ def gm_tab(W, LW, SW, suffix):
             textbox('suggestions_search', 24, 78, SW - 48, 48)
             placeholder('suggestions_placeholder', SW - 24 - 114, 78, 100, 48, 'search')
             label('suggestions_hint', 24, 134, SW - 48, 44, '', SMALL, MUTED)
-            combo_host('suggestions_source_host', 24, 134, SW - 48, 44, hidden=True)
-            combo_host('suggestions_filter_host', 24, 134, SW - 48, 44, hidden=True)
+            choice('suggestions_source_host', 24, 134, SW - 48, 44, hidden=True)
+            choice('suggestions_filter_host', 24, 134, SW - 48, 44, hidden=True)
             frame('suggestions_host', 24, 188, SW - 40, 16 * TALL).leaf()  # CommandDetailView.SuggestionRows
             pager('sugg', 24, H - 68, SW - 48, 44, 56)                  # WindowLayout.SuggestionPager
         with card('quick_card', R - SW, TOP, SW, H):
             heading('quick_title', 24, 24, SW - 48, 'Quick access')
             frame('quick_host', 24, 76, SW - 40, 19 * TALL).leaf()      # CommandDetailView.QuickListRows
+            for i, text in enumerate(('Your own list of commands.', 'Open a command and click', 'Add to Quick access.')):
+                label(f'quick_empty_{i}', 24, 96 + 36 * i, SW - 48, 36, text, NORMAL, MUTED)
         # Tall enough for every category and the root's last child, so it draws over the panels below it.
         with popup('category_popup', 920, 70, 424, 17 * ROW + 10):
             frame('category_popup_host', 0, 5, 424, 17 * ROW).leaf()
+        drop_popup()
     save(f'GmCommandsTab{suffix}.ui', 'GM Commands tab layout.')
 
 
@@ -429,7 +459,7 @@ def item_tab(W, S, P, suffix):
             label('preset_caption', x + 18, 20, 98, 48, 'Preset')
             x += 120
             host, name = (380, 498) if wide else (250, 248)     # WindowLayout.PresetList, PresetName
-            combo_host('preset_host', x, 21, host)
+            choice('preset_host', x, 21, host)
             x += host + 8
             textbox('preset_name_box', x, 20, name, 48)
             placeholder('preset_name_placeholder', x + name - 184, 20, 170, 48, 'preset name')
@@ -462,9 +492,9 @@ def item_tab(W, S, P, suffix):
         with card('browser_panel', S + 18, TOP, M, 602):
             title('browser_title', 24, 24, 240, 'Add modifiers', 2, rule=I, ornament=False)
             label('browser_hint', 320, 24, I - 296, 34, '', SMALLSC, MUTED, 'MiddleRight')
-            combo_host('pool_host', lx, 76, half)
-            combo_host('side_host', rx, 76, half)
-            combo_host('tag_host', lx, 128, half)
+            choice('pool_host', lx, 76, half)
+            choice('side_host', rx, 76, half)
+            choice('tag_host', lx, 128, half)
             textbox('browser_search_box', rx, 128, half, 46)
             placeholder('browser_search_placeholder', rx + half - 114, 128, 100, 46, 'search')
             frame('browser_list_host', 24, 186, I + 8, 8 * MOD).leaf()      # AffixBrowser.PageSize
@@ -507,7 +537,7 @@ def item_tab(W, S, P, suffix):
                 label('preview_base', 8, 46, C - 16, 32, '', NORMALSC, UNIQUE, 'MiddleCentre')
             for i in range(4):                          # "Item Level:" "86" "Quality:" "+20%": one colour a label
                 label(f'preview_prop_{i}', cx + 4 + i * 60, 164, 60, 34, '', SMALL, TEXT, hidden=True)
-            frame('preview_props_rule', cx + 44, 199, C - 88, 1, ITEM_RULE, hidden=True, mouse='false').leaf()
+            frame('preview_props_rule', cx + 44, 198, C - 88, LINE, ITEM_RULE, hidden=True, mouse='false').leaf()
             frame('preview_list_host', cx + 4, 208, C - 8, 32).leaf()
             with frame('custom_group', 24, 286, I, 78):
                 label('custom_caption', 0, 0, I, 28, 'Turn Free on to type and change modifiers', SMALL, MUTED)
@@ -524,7 +554,7 @@ def item_tab(W, S, P, suffix):
                 textbox('quality_box', 372, 48, 80, 46)
                 button('apply_props_button', 462, 48, I - 462, 46, 'Apply')
                 # Rarity (base items) and the Volatile Vaal Orb (uniques) share a place: only one of them is shown.
-                combo_host('rarity_host', lx, 104, half)
+                choice('rarity_host', lx, 104, half)
                 button('volatile_button', lx, 104, half, 46, 'Volatile: off')
                 button('corrupt_button', rx, 104, half, 46, 'Corrupted: no')
             # Free mode only: the item's Vestigial and Foulborn flags, set by hand; props_group moves up for them.
@@ -540,6 +570,7 @@ def item_tab(W, S, P, suffix):
         with popup('class_popup', 24, TOP + 242, 1210, 16 * ROW + 10):
             for i in range(4):
                 frame(f'class_popup_host_{i}', 5 + i * 300, 5, 300, 16 * ROW).leaf()
+        drop_popup()
     save(f'FoulbornTab{suffix}.ui', 'Item Creator tab layout.')
 
 
@@ -559,10 +590,10 @@ def tall_row():
     """A row of the GM Commands lists: thin lines between the rows, a category's heading in small caps, an item's icon."""
     with block('Frame', 'row_root', 0, 0, 400, TALL, 'propagate_properties = false;'):
         with block('BasicButton', 'row_button', 0, 0, 400, TALL, 'mouse_enabled = true;', 'background_colour = argb( 0, 0, 0, 0 );'):
-            frame('row_line', 0, TALL - 1, 400, 1, 'argb( 255, 58, 24, 27 )', mouse='false').leaf()
+            frame('row_line', 0, TALL - LINE, 400, LINE, 'argb( 255, 58, 24, 27 )', mouse='false').leaf()
             frame('row_header_line', 0, TALL - 2, 400, 2, 'argb( 255, 90, 32, 35 )', hidden=True, mouse='false').leaf()
-            with frame('row_highlight', 0, 0, 400, TALL - 1, 'argb( 255, 122, 24, 20 )', hidden=True, mouse='false'):
-                frame('row_bar', 0, 0, 5, TALL - 1, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
+            with frame('row_highlight', 0, 0, 400, TALL - LINE, 'argb( 255, 122, 24, 20 )', hidden=True, mouse='false'):
+                frame('row_bar', 0, 0, 5, TALL - LINE, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
             frame('row_icon', 16, 7, 36, 36, 'argb( 255, 42, 26, 16 )', 'rgb( 90, 58, 26 )', hidden=True, mouse='false').leaf()
             label('row_label', 16, 0, 380, TALL, '', NORMAL, TEXT, passive=True)
             label('row_header', 16, 10, 380, TALL - 12, '', SMALLSC, HEADING, passive=True, hidden=True)
@@ -571,19 +602,13 @@ def tall_row():
 
 
 def modifier_row():
-    """A row of the Item Creator's modifier lists: the modifier, its tag in a border of its colour, its range."""
+    """A row of the Item Creator's modifier lists: the modifier and its range."""
     with block('Frame', 'row_root', 0, 0, 400, MOD, 'propagate_properties = false;'):
         with block('BasicButton', 'row_button', 0, 0, 400, MOD, 'mouse_enabled = true;', 'background_colour = argb( 0, 0, 0, 0 );'):
-            frame('row_line', 0, MOD - 1, 400, 1, 'argb( 255, 58, 24, 27 )', mouse='false').leaf()
+            frame('row_line', 0, MOD - LINE, 400, LINE, 'argb( 255, 58, 24, 27 )', mouse='false').leaf()
             with frame('row_highlight', 0, 0, 400, MOD - 2, 'argb( 255, 122, 24, 20 )', hidden=True, mouse='false'):
                 frame('row_bar', 0, 0, 5, MOD - 2, 'argb( 255, 255, 90, 69 )', mouse='false').leaf()
             label('row_label', 16, 0, 200, MOD, '', NORMAL, TEXT, passive=True)
-            for kind, edge, colour in (                 # ModTag.Kinds
-                    ('prefix', 'rgb( 58, 88, 140 )', 'rgb( 127, 176, 255 )'), ('suffix', 'rgb( 63, 122, 58 )', 'rgb( 155, 227, 143 )'),
-                    ('implicit', 'rgb( 140, 80, 36 )', UNIQUE), ('fractured', 'rgb( 138, 122, 64 )', 'rgb( 232, 210, 122 )'),
-                    ('foulborn', 'rgb( 104, 78, 150 )', FOULBORN)):
-                with frame(f'row_tag_{kind}', 230, (MOD - 28) // 2, 100, 28, WELL, edge, hidden=True, mouse='false'):
-                    label(f'row_tag_{kind}_label', 0, 0, 100, 28, '', SMALL, colour, 'MiddleCentre', passive=True)
             label('row_note', 300, 0, 90, MOD, '', SMALL, FAINT, 'MiddleRight', passive=True, hidden=True)
     save('ListRowModifier.ui', 'one modifier in a ScrollingList (see ListRow.ui).')
 
@@ -592,7 +617,7 @@ def card_row():
     """A centred line of the item card, or the rule between two of its parts."""
     with block('Frame', 'row_root', 0, 0, 400, CARD, 'propagate_properties = false;'):
         with block('BasicButton', 'row_button', 0, 0, 400, CARD, 'mouse_enabled = true;', 'background_colour = argb( 0, 0, 0, 0 );'):
-            frame('row_rule', 40, CARD // 2, 320, 1, ITEM_RULE, hidden=True, mouse='false').leaf()
+            frame('row_rule', 40, CARD // 2 - 1, 320, LINE, ITEM_RULE, hidden=True, mouse='false').leaf()
             label('row_label', 8, 0, 384, CARD, '', NORMAL, TEXT, 'MiddleCentre', passive=True)
             label('row_caps', 8, 0, 384, CARD, '', NORMALSC, TEXT, 'MiddleCentre', passive=True, hidden=True)
     save('ListRowCard.ui', 'one line of the item card (see ListRow.ui).')

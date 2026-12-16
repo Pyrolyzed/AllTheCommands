@@ -33,7 +33,8 @@ begin Frame
 			visible = false;
 			background = "Art/2DArt/UIImages/Mods/all-the-commands/RowSelected", stretch;
 			mouse_enabled = false;
-			pixel_border_colour = rgb( 255, 90, 69 );
+			border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+			border_position = inside;
 
 			begin Frame
 				id = row_bar;

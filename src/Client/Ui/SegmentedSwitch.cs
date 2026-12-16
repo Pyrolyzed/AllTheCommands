@@ -4,13 +4,13 @@ namespace DualMod.AllTheCommands.Client.Ui;
 
 /// <summary>
 /// A row of 2–3 options where exactly one is on, written by tools/gen_ui.py's <c>switch(id, ...)</c>:
-/// <c>{id}_{i}_button</c> with <c>_label</c> and <c>_highlight</c> per slot, inside <c>{id}</c>. The options in use are
+/// <c>{id}_{i}_button</c> with <c>_label</c> and <c>_highlight</c> and <c>_edge</c> per slot, inside <c>{id}</c>. The options in use are
 /// spread over the switch's width; the rest are hidden.
 /// </summary>
 public sealed class SegmentedSwitch
 {
     private readonly IUiControl? _root;
-    private readonly (IButton? Button, ILabel? Label, IUiControl? Highlight)[] _slots;
+    private readonly (IButton? Button, ILabel? Label, IUiControl? Highlight, IUiControl? Edge)[] _slots;
     private readonly float _room, _height;
     private readonly (float Left, float Top, float ParentWidth, float ParentHeight)? _place;
     private float _width;
@@ -30,7 +30,7 @@ public sealed class SegmentedSwitch
         _root = layout.Find<IUiControl>(id);
         _room = _width = width;
         _height = height;
-        _slots = new (IButton?, ILabel?, IUiControl?)[slots];
+        _slots = new (IButton?, ILabel?, IUiControl?, IUiControl?)[slots];
         for (int i = 0; i < slots; i++)
         {
             int slot = i;
@@ -43,7 +43,8 @@ public sealed class SegmentedSwitch
                     Paint();
                     Changed?.Invoke(slot);
                 };
-            _slots[i] = (button, layout.Find<ILabel>($"{id}_{i}_label"), layout.Find<IUiControl>($"{id}_{i}_highlight"));
+            _slots[i] = (button, layout.Find<ILabel>($"{id}_{i}_label"), layout.Find<IUiControl>($"{id}_{i}_highlight"),
+                layout.Find<IUiControl>($"{id}_{i}_edge"));
         }
     }
 
@@ -65,7 +66,7 @@ public sealed class SegmentedSwitch
         var parts = Spread(_width, _count);
         for (int i = 0; i < _slots.Length; i++)
         {
-            var (button, label, highlight) = _slots[i];
+            var (button, label, highlight, edge) = _slots[i];
             bool used = i < _count;
             if (button is not null)
             {
@@ -79,6 +80,7 @@ public sealed class SegmentedSwitch
                 UiPlace.At(label, 0f, 0f, parts[i].Width, _height, parts[i].Width, _height);
                 label.Text = captions[i];
             }
+            if (edge is not null) UiPlace.At(edge, 0f, 0f, parts[i].Width, _height, parts[i].Width, _height);
             if (highlight is not null) UiPlace.At(highlight, 0f, 0f, parts[i].Width, _height, parts[i].Width, _height);
         }
         Paint();
@@ -95,7 +97,7 @@ public sealed class SegmentedSwitch
     {
         for (int i = 0; i < _count; i++)
         {
-            var (_, label, highlight) = _slots[i];
+            var (_, label, highlight, _) = _slots[i];
             bool on = i == Selected;
             if (highlight is not null) highlight.Visible = on;
             if (label is not null) label.ForegroundColor = on ? "rgb(255, 255, 255)" : Theme.TextMuted;

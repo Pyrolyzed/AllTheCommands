@@ -18,8 +18,8 @@ begin Frame
 
 		begin Frame
 			id = row_rule;
-			location = 40, 16;
-			size = 320, 1;
+			location = 40, 15;
+			size = 320, 2;
 			visible = false;
 			mouse_enabled = false;
 			background_colour = argb( 255, 92, 48, 28 );

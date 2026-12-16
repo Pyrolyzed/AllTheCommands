@@ -1,5 +1,4 @@
 using DualMod.AllTheCommands.Client.Ui;
-using LocalExile.Client.Sdk;
 using LocalExile.Client.Sdk.Engine;
 
 namespace DualMod.AllTheCommands.Client.Foulborn;
@@ -13,15 +12,13 @@ public sealed class ItemArtView : IDisposable
     /// <summary>One inventory cell, in UI units.</summary>
     public const float Cell = 70f;
 
-    private readonly IClientContext _context;
     private readonly IUiControl? _host;
     private readonly float _width, _height;
-    private IPicture? _picture;
+    private IUiWindow? _art;
     private string? _shown;
 
-    public ItemArtView(IClientContext context, IUiControl layout, float width, float height)
+    public ItemArtView(IUiControl layout, float width, float height)
     {
-        _context = context;
         _host = layout.Find<IUiControl>("preview_art_host");
         _width = width;
         _height = height;
@@ -33,12 +30,9 @@ public sealed class ItemArtView : IDisposable
         _host.Visible = path is not null;
         if (path is null || path == _shown) return;
         _shown = path;
-        _picture ??= _context.Game.Ui.CreatePicture(_host, null, "atc_fb_item_art");
+        _art?.Close();
         var (w, h) = Fit(cellsWide, cellsHigh, _width, _height);
-        _picture.SetTexture(path, false);
-        _picture.SetSize(w, h);
-        // A control made in code sits centred in its parent; (0, 0) keeps it there.
-        _picture.SetPosition(0f, 0f);
+        _art = ItemArt.Show(_host, path, w, h);
     }
 
     /// <summary>The art's size: <see cref="Cell"/> per inventory cell (at least one), shrunk to the box keeping its shape.</summary>
@@ -51,7 +45,8 @@ public sealed class ItemArtView : IDisposable
 
     public void Dispose()
     {
-        // The layout's own teardown frees the picture with its host; only drop the reference.
-        _picture = null;
+        // Closed while its host is still there (the window closes after its pages are disposed).
+        if (!UiTeardown.GameUiFreed) _art?.Close();
+        _art = null;
     }
 }

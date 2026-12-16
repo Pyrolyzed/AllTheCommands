@@ -24,7 +24,7 @@ public sealed class AffixBrowser : IDisposable
     private readonly FoulbornClient _client;
     private readonly ScrollingList _list;
     private readonly PolledTextBox _search;
-    private readonly IComboBox _poolCombo, _sideCombo, _tagCombo;
+    private readonly DropList _poolCombo, _sideCombo, _tagCombo;
     private readonly ILabel? _hint, _addCaption;
     private readonly IUiControl? _sideHost;
 
@@ -61,19 +61,18 @@ public sealed class AffixBrowser : IDisposable
     /// <summary>Raised with the chosen modifier and its pool when the player adds it.</summary>
     public event Action<FbModInfo, string>? AddRequested;
 
-    public AffixBrowser(IClientContext context, FoulbornClient client, IUiWindow layout)
+    public AffixBrowser(IClientContext context, FoulbornClient client, IUiWindow layout, DropPopup popup)
     {
         _client = client;
-        IUiService ui = context.Game.Ui;
         _hint = layout.Find<ILabel>("browser_hint");
         _addCaption = UiBits.CaptionOf(layout, "browser_add_button");
         _sideHost = layout.Find<IUiControl>("side_host");
 
-        _poolCombo = UiBits.Combo(ui, layout.Require<IUiControl>("pool_host"), "atc_fb_pool_combo", WindowLayout.Current.FilterWidth, UiBits.ComboHeight, ["-"]);
+        _poolCombo = new DropList(layout, "pool_host", popup, WindowLayout.Current.FilterWidth, ["-"]);
         _poolCombo.SelectionChanged += _ => { _tags = []; Reload(0, force: true); };
-        _sideCombo = UiBits.Combo(ui, layout.Require<IUiControl>("side_host"), "atc_fb_side_combo", WindowLayout.Current.FilterWidth, UiBits.ComboHeight, Sides);
+        _sideCombo = new DropList(layout, "side_host", popup, WindowLayout.Current.FilterWidth, Sides);
         _sideCombo.SelectionChanged += _ => Reload(0, force: true);
-        _tagCombo = UiBits.Combo(ui, layout.Require<IUiControl>("tag_host"), "atc_fb_tag_combo", WindowLayout.Current.FilterWidth, UiBits.ComboHeight, [AllTags]);
+        _tagCombo = new DropList(layout, "tag_host", popup, WindowLayout.Current.FilterWidth, [AllTags]);
         _tagCombo.SelectionChanged += _ => Reload(0, force: true);
 
         _search = new PolledTextBox(layout.Require<ITextBox>("browser_search_box"), 64)
@@ -111,7 +110,7 @@ public sealed class AffixBrowser : IDisposable
             if (draft.Free)
                 _pools = [(FoulbornPool.AnyExplicit, "ALL mods: explicit"), (FoulbornPool.AnyImplicit, "ALL mods: implicit"),
                     (FoulbornPool.AnyEnchant, "ALL mods: enchant"), (FoulbornPool.AnyScourge, "ALL mods: scourge"), .. _pools];
-            UiBits.Refill(_poolCombo, [.. _pools.Select(p => p.Label)], null);
+            _poolCombo.Refill([.. _pools.Select(p => p.Label)], null);
             _tags = [];
         }
         Reload(0, force: newItem);
@@ -193,7 +192,7 @@ public sealed class AffixBrowser : IDisposable
         {
             string? keep = _pendingTag ?? _tagCombo.SelectedText;
             _tags = [.. response.Tags];
-            UiBits.Refill(_tagCombo, [AllTags, .. _tags], keep);
+            _tagCombo.Refill([AllTags, .. _tags], keep);
             // Reopened on a category: its list is asked for now that the category is in the picker.
             if (_pendingTag is { } pending)
             {
@@ -206,7 +205,7 @@ public sealed class AffixBrowser : IDisposable
             }
         }
         var rows = _mods.Select(m => new ListRow(m.Lines.Count == 0 ? m.Id : string.Join(" / ", m.Lines), Theme.Text,
-            Tooltip: () => Tooltip(m), Tag: ModTag.OfPool(Pool, m))).ToList();
+            Tooltip: () => Tooltip(m))).ToList();
         if (rows.Count == 0)
             rows.Add(new ListRow(Pool == FoulbornPool.Corrupted && _draft is { Corrupted: false, Volatile: false }
                 ? "Corrupt the item first" : "Nothing matches (or it would clash with the item)", Theme.TextFaint, Selectable: false));

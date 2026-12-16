@@ -31,6 +31,10 @@ public sealed class TextFitTests
         Assert.True(TextFit.Width(Text, TextFit.Normal) >= Text.Length * 660f / 52f);
     }
 
+    /// <summary>2.7.0 gave "God Mode" 124 units in a list row and the game wrapped it.</summary>
+    [Fact]
+    public void A_capital_M_counts_as_wide() => Assert.True(TextFit.Width("God Mode", TextFit.Normal) + 20f > 135f);
+
     [Fact]
     public void ShortTextIsKept() => Assert.Equal("type to search", TextFit.Fit("type to search", 20));
 

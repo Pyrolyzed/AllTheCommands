@@ -124,8 +124,7 @@ public sealed class GmCommandsTab : ITabPage
         _searchPlaceholder = _layout.Find<ILabel>("search_placeholder");
         ShowPlaceholder();
 
-        // A native ComboBox drops down only a few rows and scrolls the rest, so the category picker is a button that
-        // opens a panel listing every category at once.
+        // The category picker is a button that opens a panel listing every category at once.
         _categoryValue = _layout.Find<ILabel>("category_value");
         _categoryPopup = _layout.Find<IUiControl>("category_popup");
         if (_layout.Find<IButton>("category_button") is { } categoryButton)

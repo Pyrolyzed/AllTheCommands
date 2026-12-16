@@ -37,6 +37,14 @@ public sealed class ItemArtTests
     public void Unique_WithoutArt_FallsBackToItsBase() =>
         Assert.Equal("Art/2DItems/Armours/Boots/BootsStr1.dds", Art().ForUnique("Nameless", "Metadata/Items/Armours/Boots/BootsStr1"));
 
+    [Fact]
+    public void Unique_WithAnIdentity_HasThatIdentitysArt()
+    {
+        var art = new ItemArt(Dds, [("Base", 0)], [], ["BootsStr1", "Relic", null]);
+        Assert.Equal(Dds[1], art.ForUnique("The Night Lamp", "Base", "Relic"));
+        Assert.Equal(Dds[0], art.ForUnique("The Night Lamp", "Base", "Unknown"));
+    }
+
     [Theory]
     [InlineData("Metadata/Items/NoArt")]
     [InlineData("Metadata/Items/Broken")]

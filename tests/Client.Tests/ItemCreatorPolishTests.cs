@@ -32,36 +32,6 @@ public sealed class ItemCreatorPolishTests
     [Fact]
     public void Steps_ChosenWithMods() => Assert.Equal((true, true), ItemSteps.Of(RareDraft(("P1", 1))));
 
-    // ---- tags ----
-
-    [Fact]
-    public void Tag_Fractured_WinsOverPrefix()
-    {
-        var mod = new DraftMod(Mod("P1", 1), FoulbornRole.Affix, 0, [10]) { Fractured = true };
-        Assert.Equal(new ModTagInfo("Fractured", Theme.FracturedMod), ModTag.Of(mod));
-    }
-
-    [Fact]
-    public void Tag_Mutated_IsFoulborn() =>
-        Assert.Equal("Foulborn", ModTag.Of(new DraftMod(Mod("M", 3), FoulbornRole.Mutated, 0, [10]))?.Text);
-
-    [Fact]
-    public void Tag_Affix_Generation2_IsSuffix() =>
-        Assert.Equal("Suffix", ModTag.Of(new DraftMod(Mod("S", 2), FoulbornRole.Affix, 0, [10]))?.Text);
-
-    [Fact]
-    public void Tag_OwnImplicit_IsImplicit() =>
-        Assert.Equal("Implicit", ModTag.Of(new DraftMod(Mod("I", 3), FoulbornRole.OwnImplicit, 0, [10]))?.Text);
-
-    [Fact]
-    public void Tag_Original_None() => Assert.Null(ModTag.Of(new DraftMod(Mod("O", 3), FoulbornRole.Original, 0, [10])));
-
-    [Theory]
-    [InlineData(1, "Prefix")]
-    [InlineData(2, "Suffix")]
-    [InlineData(3, null)]
-    public void Tag_OfGeneration(int generation, string? text) => Assert.Equal(text, ModTag.OfGeneration(generation)?.Text);
-
     // ---- slot counters ----
 
     [Fact]

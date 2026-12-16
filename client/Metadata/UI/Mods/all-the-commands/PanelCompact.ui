@@ -94,7 +94,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -104,7 +105,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -136,7 +138,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -146,7 +149,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -178,7 +182,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -188,7 +193,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -220,7 +226,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -230,7 +237,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -262,7 +270,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -272,7 +281,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -304,7 +314,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -314,7 +325,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -346,7 +358,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -356,7 +369,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -388,7 +402,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -398,7 +413,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -430,7 +446,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -440,7 +457,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -472,7 +490,8 @@ begin Frame
 					location = 0, 0;
 					size = 180, 46;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 90, 32, 35 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineEdgeCorner";
+					border_position = inside;
 				end
 
 				begin Frame
@@ -482,7 +501,8 @@ begin Frame
 					visible = false;
 					background = "Art/2DArt/UIImages/Mods/all-the-commands/PrimaryNormal", stretch;
 					mouse_enabled = false;
-					pixel_border_colour = rgb( 255, 90, 69 );
+					border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineBrightCorner";
+					border_position = inside;
 				end
 
 				begin Label
@@ -627,7 +647,8 @@ begin Frame
 		visible = false;
 		background = "Art/2DArt/UIImages/Mods/all-the-commands/Panel", tile;
 		mouse_enabled = false;
-		pixel_border_colour = rgb( 156, 45, 45 );
+		border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineStrongCorner";
+		border_position = inside;
 
 		begin Label
 			id = tooltip_title;

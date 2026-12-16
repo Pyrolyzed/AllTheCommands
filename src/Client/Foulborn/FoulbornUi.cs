@@ -126,9 +126,6 @@ public sealed class PolledTextBox
 /// <summary>Small helpers for the tab's .ui controls.</summary>
 public static class UiBits
 {
-    /// <summary>The Item Creator's combo boxes (gen_ui.py: combo_host).</summary>
-    public const float ComboHeight = 46f;
-
     /// <summary>Shows the whole of a cut label text on hover; set by the tab while it is built, null otherwise.</summary>
     public static CutTextTips? Tips { get; set; }
 
@@ -146,25 +143,4 @@ public static class UiBits
     /// <summary>The caption label inside a .ui button (its id with _label for _button).</summary>
     public static ILabel? CaptionOf(IUiWindow layout, string buttonId) =>
         layout.Find<ILabel>(buttonId.Replace("_button", "_label", StringComparison.Ordinal));
-
-    /// <summary>A combo box filling its host; sizes are given, not read from Rect (a host's Rect is not laid out yet
-    /// while the tab is built).</summary>
-    public static IComboBox Combo(IUiService ui, IUiControl host, string id, float width, float height, IEnumerable<string> items)
-    {
-        IComboBox combo = ui.CreateComboBox(host, id);
-        combo.SetPosition(0f, 0f);
-        combo.SetSize(width, height);
-        foreach (string item in items) combo.AddItem(item);
-        combo.SelectedIndex = 0;
-        Dropdowns.Track(combo);
-        return combo;
-    }
-
-    public static void Refill(IComboBox combo, IReadOnlyList<string> items, string? keep)
-    {
-        combo.ClearItems();
-        foreach (string item in items) combo.AddItem(item);
-        int at = keep is null ? 0 : items.ToList().IndexOf(keep);
-        combo.SelectedIndex = at < 0 ? 0 : at;
-    }
 }

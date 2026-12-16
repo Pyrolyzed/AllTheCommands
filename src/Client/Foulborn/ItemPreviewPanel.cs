@@ -28,7 +28,7 @@ public sealed class ItemPreviewPanel : IDisposable
     private readonly ScrollingList _list;
     private readonly ILabel? _name, _base, _status, _corruptCaption, _generateCaption;
     private readonly PolledTextBox _itemLevel, _quality;
-    private readonly IComboBox _rarity;
+    private readonly DropList _rarity;
     private readonly IUiControl? _rarityHost;
     private readonly List<IDisposable> _tooltips = [];
     /// <summary>"Item Level:", "86", "Quality:", "+20%".</summary>
@@ -78,10 +78,10 @@ public sealed class ItemPreviewPanel : IDisposable
     private const float ArtBoxHeight = ItemCardFlow.ArtHeight - 8f;
     private readonly ItemArtView _art;
 
-    public ItemPreviewPanel(IClientContext context, IUiWindow layout)
+    public ItemPreviewPanel(IClientContext context, IUiWindow layout, DropPopup popup)
     {
         _context = context;
-        _art = new ItemArtView(context, layout, ArtBoxWidth, ArtBoxHeight);
+        _art = new ItemArtView(layout, ArtBoxWidth, ArtBoxHeight);
         _name = layout.Find<ILabel>("preview_name");
         _base = layout.Find<ILabel>("preview_base");
         for (int i = 0; i < _props.Length; i++) _props[i] = layout.Find<ILabel>($"preview_prop_{i}");
@@ -106,7 +106,7 @@ public sealed class ItemPreviewPanel : IDisposable
         _quality = new PolledTextBox(layout.Require<ITextBox>("quality_box"), 2, delay: 0.8f);
         _itemLevel.Settled += _ => ApplyProperties();
         _quality.Settled += _ => ApplyProperties();
-        _rarity = UiBits.Combo(context.Game.Ui, layout.Require<IUiControl>("rarity_host"), "atc_fb_rarity_combo", WindowLayout.Current.PreviewHalf, UiBits.ComboHeight, Rarities);
+        _rarity = new DropList(layout, "rarity_host", popup, WindowLayout.Current.PreviewHalf, Rarities);
         _rarity.SelectionChanged += _ =>
         {
             if (!_refillingRarity) RarityChanged?.Invoke((_rarity.SelectedText ?? "Rare").ToLowerInvariant());
@@ -171,7 +171,7 @@ public sealed class ItemPreviewPanel : IDisposable
         {
             _uniqueOffered = draft.Free;
             _refillingRarity = true;
-            try { UiBits.Refill(_rarity, rarities, null); }
+            try { _rarity.Refill(rarities, null); }
             finally { _refillingRarity = false; }
         }
         int rarity = Array.FindIndex(rarities, r => r.Equals(draft.Rarity, StringComparison.OrdinalIgnoreCase));
@@ -300,7 +300,7 @@ public sealed class ItemPreviewPanel : IDisposable
         string[] texts = preview is null ? [] : ["Item Level:", $"{preview.ItemLevel}", "Quality:", $"+{preview.Quality}%"];
         string[] colours = [FoulbornColours.Property, Theme.Text, FoulbornColours.Property, FoulbornColours.Modifier];
         float[] gaps = [8f, 24f, 8f, 0f];
-        float[] widths = [.. texts.Select(t => TextFit.LineWidth(t, "SmallNormal") + 2f)];
+        float[] widths = [.. texts.Select(t => TextFit.LineWidth(t, "SmallNormal") + 6f)];
         WindowLayout at = WindowLayout.Current;
         float x = ItemCardFlow.Left(at) + (at.CardWidth - widths.Sum() - gaps.Sum()) / 2f;
         for (int i = 0; i < _props.Length; i++)

@@ -10,7 +10,7 @@ namespace DualMod.AllTheCommands.Client.GmCommands;
 /// The GM Commands tab right of the command list. The middle column has the chosen command's name, usage and
 /// description, one editor per parameter (text box, switch or combo box), the command line as it will run, the result
 /// and the Execute button with its confirmation and busy states. The right column has the server's suggestions for a
-/// lookup parameter, or for any other command the quick list (see <see cref="QuickRows"/>).
+/// lookup parameter, or for any other command the quick list (see <see cref="QuickAccess"/>).
 /// </summary>
 public sealed class CommandDetailView : IDisposable
 {
@@ -65,9 +65,10 @@ public sealed class CommandDetailView : IDisposable
     private readonly ILabel _suggestionsHint;
     private readonly ITextBox _suggestionsSearch;
     private readonly IUiControl _sourceHost;
-    private readonly IComboBox _source;
+    private readonly DropList _source;
     private readonly IUiControl _filterHost;
-    private readonly IComboBox _filter;
+    private readonly DropList _filter;
+    private readonly DropPopup _popup;
     private readonly List<int> _sourceSlots = [];
     private bool _sourceSyncing;
     private string _searchSeen = string.Empty;
@@ -103,14 +104,18 @@ public sealed class CommandDetailView : IDisposable
     private List<int> _affixShown = [];
 
     /// <summary>Kept while the game runs: closing the window frees this view.</summary>
-    private static readonly RecentCommands Recent = new();
+    private static readonly QuickAccess Quick = new(QuickAccess.DefaultPath);
     private readonly ScrollingList _quick;
-    /// <summary>Kept like <see cref="Recent"/>.</summary>
+    private readonly ILabel[] _quickEmpty = new ILabel[3];
+    private readonly IUiControl _quickToggle;
+    private readonly ILabel _quickToggleLabel;
+    /// <summary>Kept like <see cref="Quick"/>, with the line last sent for each command.</summary>
+    private static readonly Dictionary<string, string> Sent = [];
     private static readonly ReplyLog Replies = new();
     private readonly IUiControl _repliesTitle, _repliesRule, _repliesWell;
     private readonly ILabel[] _replyLines = new ILabel[DetailFlow.ReplyLines];
     private bool _resultShown;
-    private IReadOnlyList<QuickRow> _quickRows = [];
+    private IReadOnlyList<CommandEntry> _quickRows = [];
     private IReadOnlyList<CommandEntry> _commands = [];
     /// <summary>The quick list's row clicked; opened on the next frame, as that rebuilds the list and frees the row.</summary>
     private int _quickClicked = -1;
@@ -159,18 +164,11 @@ public sealed class CommandDetailView : IDisposable
         _suggestionsSearch = root.Require<ITextBox>("suggestions_search");
         _suggestionsSearch.MaxLength = 64;
         _sourceHost = root.Require<IUiControl>("suggestions_source_host");
-        _source = context.Game.Ui.CreateComboBox(_sourceHost, "suggestions_source");
-        Dropdowns.Track(_source);
-        _source.SetPosition(0f, 0f);
-        _source.SetSize(SuggestionsSourceWidth, DetailFlow.ComboHeight);
+        _popup = new DropPopup(context, root);
+        _source = new DropList(root, "suggestions_source_host", _popup, SuggestionsSourceWidth);
         _source.SelectionChanged += OnSourceChanged;
         _filterHost = root.Require<IUiControl>("suggestions_filter_host");
-        _filter = context.Game.Ui.CreateComboBox(_filterHost, "suggestions_filter");
-        Dropdowns.Track(_filter);
-        _filter.SetPosition(0f, 0f);
-        _filter.SetSize(SuggestionsSourceWidth, DetailFlow.ComboHeight);
-        foreach (var (text, _) in Filters) _filter.AddItem(text);
-        _filter.SelectedIndex = 0;
+        _filter = new DropList(root, "suggestions_filter_host", _popup, SuggestionsSourceWidth, Filters.Select(f => f.Text));
         _filter.SelectionChanged += OnFilterChanged;
         for (int i = 0; i < DescriptionLines; i++)
             _description[i] = root.Require<ILabel>($"desc_line_{i}");
@@ -181,10 +179,7 @@ public sealed class CommandDetailView : IDisposable
         {
             int index = i;
             IUiControl choiceHost = root.Require<IUiControl>($"param_choice_host_{i}");
-            IComboBox combo = context.Game.Ui.CreateComboBox(choiceHost, $"param_choice_{i}");
-            Dropdowns.Track(combo);
-            combo.SetPosition(0f, 0f);
-            combo.SetSize(ParamInputWidth, DetailFlow.ComboHeight);
+            var combo = new DropList(root, $"param_choice_host_{i}", _popup, ParamInputWidth);
             _slots[i] = new ParamSlot(
                 root.Require<IUiControl>($"param_row_{i}"),
                 root.Require<ILabel>($"param_label_{i}"),
@@ -225,7 +220,7 @@ public sealed class CommandDetailView : IDisposable
             IButton pick = root.Require<IButton>($"roll_pick_{i}");
             pick.Clicked += () => BeginAffixPick(index);
             _rollRows[i] = new RollRow(root.Require<IUiControl>($"roll_row_{i}"), root.Require<ILabel>($"roll_label_{i}"),
-                root.Require<ILabel>($"roll_full_{i}"), boxes, edges, pick, root.Require<ILabel>($"roll_pick_text_{i}"),
+                root.Require<ILabel>($"roll_full_{i}"), boxes, edges, pick, root.Require<IUiControl>($"roll_pick_edge_{i}"), root.Require<ILabel>($"roll_pick_text_{i}"),
                 root.Require<ILabel>($"roll_pick_arrow_{i}"));
             _tooltips.Add(PanelTooltip.Attach(_rollRows[i].Label, () => RollTooltip(index)));
             _tooltips.Add(PanelTooltip.Attach(_rollRows[i].Full, () => RollTooltip(index)));
@@ -245,8 +240,13 @@ public sealed class CommandDetailView : IDisposable
             new PagerView(root, "sugg", WindowLayout.Current.SuggestionPager), SuggestionRows);
         _suggestions.RowSelected += OnSuggestionSelected;
         _quick = new ScrollingList(context, root.Require<IUiControl>("quick_host"), "atc_quick", SuggestionsWidth,
-            QuickListRows * Theme.TallRowHeight, scrollbarRoom: ScrollingList.PagedRoom, look: RowLook.Tall);
+            QuickListRows * Theme.TallRowHeight, fullWhenItFits: true, look: RowLook.Tall);
         _quick.RowSelected += row => _quickClicked = row;
+        for (int i = 0; i < _quickEmpty.Length; i++) _quickEmpty[i] = root.Require<ILabel>($"quick_empty_{i}");
+        IButton toggle = root.Require<IButton>("quick_toggle_button");
+        toggle.Clicked += ToggleQuick;
+        _quickToggle = toggle;
+        _quickToggleLabel = root.Require<ILabel>("quick_toggle_label");
 
         _execute.Clicked += OnExecuteClicked;
         _client.ValuesReceived += OnValuesReceived;
@@ -315,8 +315,7 @@ public sealed class CommandDetailView : IDisposable
             slot.Hint.Text = TextFit.Fit(spec.Hint, ParamLabelWidth, TextFit.SmallCaps);
             // A number needs a short box.
             float editor = spec.Kind == ParamKind.Number ? NumberWidth : ParamInputWidth;
-            foreach (IUiControl part in new[] { slot.Input, slot.Edge })
-                UiPlace.At(part, WindowLayout.Current.ParamLabelWidth, DetailFlow.EditorTop, editor, DetailFlow.EditorHeight, TextWidth, DetailFlow.ParameterRow);
+            BoxEdge.Place(slot.Input, slot.Edge, WindowLayout.Current.ParamLabelWidth, DetailFlow.EditorTop, editor, DetailFlow.EditorHeight, TextWidth, DetailFlow.ParameterRow);
             _placeholders[i].Visible = false;
 
             bool isChoice = spec.Kind == ParamKind.Choice;
@@ -384,28 +383,38 @@ public sealed class CommandDetailView : IDisposable
         ShowQuick();
     }
 
-    /// <summary>Fills the right column's quick list. The suggestions, when the command has any, are shown in its place.</summary>
+    /// <summary>Fills Quick access: the commands the player put there. The suggestions, when the command has any, are shown
+    /// in its place.</summary>
     private void ShowQuick()
     {
-        // As many as show at once, so the list never scrolls.
-        _quickRows = [.. QuickRows.Build(Recent.All, _commands, _entry).Take(QuickListRows)];
-        _quick.SetRows([.. _quickRows.Select(row => row.Entry is not { } entry
-            ? new ListRow(row.Text, Theme.Heading, Selectable: false, Header: true)
-            : new ListRow(row.Text, entry.Destructive ? Theme.Warning : Theme.Text,
-                Tooltip: () => TooltipContent.FromLines(entry.Title,
-                    [.. UsageText.Wrap(entry.Description, 56, 4).Select(l => new TooltipLine(l, Theme.Text)),
-                        new TooltipLine(row.Values is null ? entry.ShortUsage : row.Text, Theme.TextMuted)],
-                    titleColor: Theme.Gold),
-                Note: row.Values is null ? "/" + entry.Name : null))]);
+        _quickToggle.Visible = _entry is not null;
+        _quickToggleLabel.Text = _entry is { } open && Quick.Has(open.Name) ? "Remove from Quick access" : "Add to Quick access";
+        _quickRows = Quick.Of(_commands);
+        foreach (ILabel line in _quickEmpty) line.Visible = Quick.Names.Count == 0;
+        _quick.SetRows([.. _quickRows.Select(entry => new ListRow(entry.Title, entry.Destructive ? Theme.Warning : Theme.Text,
+            Tooltip: () => TooltipContent.FromLines(entry.Title,
+                [.. UsageText.Wrap(entry.Description, 56, 4).Select(l => new TooltipLine(l, Theme.Text)),
+                    new TooltipLine(entry.ShortUsage, Theme.TextMuted)],
+                titleColor: Theme.Gold),
+            Note: "/" + entry.Name))], _quickRows.ToList().FindIndex(e => e.Name == _entry?.Name));
     }
 
-    /// <summary>Opens the quick list's clicked command, a recent one with the values it ran with. It is not run.</summary>
+    /// <summary>Puts the open command in Quick access, or takes it out.</summary>
+    private void ToggleQuick()
+    {
+        if (_entry is not { } entry) return;
+        bool saved = Quick.Toggle(entry.Name);
+        ShowQuick();
+        if (!saved) _main.SetStatus(Quick.LastError ?? "Quick access could not be saved.", Theme.Error);
+        else _main.SetStatus(Quick.Has(entry.Name) ? $"{entry.Title} is in Quick access." : $"{entry.Title} is no longer in Quick access.");
+    }
+
+    /// <summary>Opens the quick list's clicked command. It is not run.</summary>
     private void OpenQuick(int index)
     {
-        if (index < 0 || index >= _quickRows.Count || _quickRows[index].Entry is not { } entry) return;
-        string[]? values = _quickRows[index].Values;
+        if (index < 0 || index >= _quickRows.Count) return;
+        CommandEntry entry = _quickRows[index];
         ShowEntry(entry);
-        if (values is not null) RestoreValues(values);
         EntryOpened?.Invoke(entry);
     }
 
@@ -544,6 +553,7 @@ public sealed class CommandDetailView : IDisposable
         }
         _suggestions.OnFrame();
         _quick.OnFrame();
+        _popup.OnFrame();
         // TextChanged never fires for typed text on 3.29 (see TextBoxText), so the visible boxes are polled.
         if (_entry is { } shown)
         {
@@ -790,11 +800,10 @@ public sealed class CommandDetailView : IDisposable
         Started(entry, line);
     }
 
-    /// <summary>Remembers the line just sent, for the quick list.</summary>
+    /// <summary>Remembers the line just sent, for the server's reply.</summary>
     private void Started(CommandEntry entry, string line)
     {
-        Recent.Add(entry.Name, line, Values());
-        ShowQuick();
+        Sent[entry.Name] = line;
         UpdateExecuteState();
     }
 
@@ -822,7 +831,7 @@ public sealed class CommandDetailView : IDisposable
     {
         UpdateExecuteState();
         string colour = response.Success ? Theme.Success : Theme.Error;
-        Replies.Add(Recent.All.FirstOrDefault(r => r.Name == response.Command)?.Line ?? $"/{response.Command}", response.Success,
+        Replies.Add(Sent.GetValueOrDefault(response.Command) ?? $"/{response.Command}", response.Success,
             response.Replies.Count > 0 ? response.Replies : [response.Message]);
         SetResult(response.Message, colour, response.Replies);
         _main.SetStatus($"/{response.Command}: {(response.Success ? "done" : "failed")}", colour);
@@ -1048,9 +1057,10 @@ public sealed class CommandDetailView : IDisposable
         {
             // The button fills the room the value boxes leave; its text is the affix without the words all share.
             float buttonWidth = width - 6f;
-            row.Pick.SetSize(buttonWidth, RollRowHeight);
-            row.PickText.SetSize(buttonWidth - 34f, RollRowHeight);
-            row.PickArrow.SetPosition(buttonWidth - 26f, 0f);
+            UiPlace.At(row.Pick, 0f, 0f, buttonWidth, RollRowHeight, RollFullWidth, RollRowHeight);
+            UiPlace.At(row.PickEdge, 0f, 0f, buttonWidth, RollRowHeight, buttonWidth, RollRowHeight);
+            UiPlace.At(row.PickText, 8f, 0f, buttonWidth - 34f, RollRowHeight, buttonWidth, RollRowHeight);
+            UiPlace.At(row.PickArrow, buttonWidth - 26f, 0f, 22f, RollRowHeight, buttonWidth, RollRowHeight);
             string shown = AffixText.Short(string.Join(" / ", ShownLines(index, mod)), AffixPrefix(mod));
             row.PickText.Text = TextFit.Fit(shown, buttonWidth - 40f, TextFit.Small);
             row.PickText.ForegroundColor = index == _affixRow ? Theme.Gold : Theme.Text;
@@ -1236,16 +1246,18 @@ public sealed class CommandDetailView : IDisposable
         _filter.SelectionChanged -= OnFilterChanged;
         _suggestions.Dispose();
         _quick.Dispose();
+        _popup.Dispose();
         _resultTooltip?.Dispose();
         foreach (IDisposable tooltip in _tooltips) tooltip.Dispose();
         _tooltips.Clear();
     }
 
-    private sealed class RollRow(IUiControl row, ILabel label, ILabel full, ITextBox[] boxes, IUiControl[] edges, IButton pick, ILabel pickText,
+    private sealed class RollRow(IUiControl row, ILabel label, ILabel full, ITextBox[] boxes, IUiControl[] edges, IButton pick, IUiControl pickEdge, ILabel pickText,
         ILabel pickArrow)
     {
         /// <summary>The affix button, shown in place of the label when the modifier has options.</summary>
         public IButton Pick { get; } = pick;
+        public IUiControl PickEdge { get; } = pickEdge;
         public ILabel PickText { get; } = pickText;
         public ILabel PickArrow { get; } = pickArrow;
         /// <summary>The chosen option's index, or -1.</summary>
@@ -1261,7 +1273,7 @@ public sealed class CommandDetailView : IDisposable
         public int[] ValueIndex { get; } = [.. Enumerable.Repeat(-1, RollValuesPerRow)];
     }
 
-    private sealed class ParamSlot(IUiControl row, ILabel label, ILabel hint, ITextBox input, IUiControl edge, IUiControl choiceHost, IComboBox combo)
+    private sealed class ParamSlot(IUiControl row, ILabel label, ILabel hint, ITextBox input, IUiControl edge, IUiControl choiceHost, DropList combo)
     {
         public IUiControl Row { get; } = row;
         public ILabel Label { get; } = label;
@@ -1270,7 +1282,7 @@ public sealed class CommandDetailView : IDisposable
         /// <summary>The border behind the text box.</summary>
         public IUiControl Edge { get; } = edge;
         public IUiControl ChoiceHost { get; } = choiceHost;
-        public IComboBox Combo { get; } = combo;
+        public DropList Combo { get; } = combo;
         /// <summary>The text seen on the last frame; a difference means the player typed.</summary>
         public string LastText { get; set; } = string.Empty;
 

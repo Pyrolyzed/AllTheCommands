@@ -90,7 +90,7 @@ public sealed class SelectedAffixEditor : IDisposable
         if (select is not null) _selected = draft.Mods.IndexOf(select);
         if (_selected >= draft.Mods.Count) _selected = draft.Mods.Count - 1;
         _list.SetRows([.. draft.Mods.Select(m => new ListRow(ModText.Of(m), RowColour(m), Tooltip: () => Tooltip(m),
-            Note: Ranges(m), Tag: ModTag.Of(m)?.Short))], _selected);
+            Note: Ranges(m)))], _selected);
         if (_selected >= 0) _list.ScrollTo(_selected);
         ShowSelected();
     }

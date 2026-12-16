@@ -107,14 +107,11 @@ public sealed class ItemCreatorLayoutTests
     [Theory]
     [InlineData(900f)]
     [InlineData(500f)]
-    public void Modifier_row_fits_its_text_tag_and_range(float width)
+    public void Modifier_row_fits_its_text_and_range(float width)
     {
-        foreach (float text in new[] { 100f, 400f, 2000f })
-        {
-            var (textWidth, chip, note) = ScrollingList.ModifierRoom(width, text, 100f, 80f);
-            Assert.True(textWidth > 0f && textWidth <= text);
-            Assert.True(chip >= textWidth && chip + 100f <= note);
-            Assert.Equal(width, note + 80f);
-        }
+        var (text, note) = ScrollingList.ModifierRoom(width, 80f);
+        Assert.True(text > 0f && text < note);
+        Assert.Equal(width, note + 80f);
+        Assert.Equal((width, width), ScrollingList.ModifierRoom(width, 0f));
     }
 }

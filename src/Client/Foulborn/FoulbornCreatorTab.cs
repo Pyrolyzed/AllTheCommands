@@ -32,6 +32,7 @@ public sealed class FoulbornCreatorTab : ITabPage
     private SelectedAffixEditor? _editor;
     private ItemPreviewPanel? _preview;
     private PresetBar? _presets;
+    private DropPopup? _popup;
     private CutTextTips? _tips;
     private SegmentedSwitch? _modeSwitch, _freeSwitch;
     private StepBadge[] _steps = [];
@@ -89,14 +90,15 @@ public sealed class FoulbornCreatorTab : ITabPage
         _source.UniquePicked += u => { _client.RequestUniqueDetail(u.Name); Say($"Loading {u.Name}...", Theme.TextMuted); };
         _source.BasePicked += b => { _client.RequestBaseDetail(b.Id, _draft.ItemLevel); Say($"Loading {b.Name}...", Theme.TextMuted); };
 
-        _browser = new AffixBrowser(_context, _client, _layout);
+        _popup = new DropPopup(_context, _layout);
+        _browser = new AffixBrowser(_context, _client, _layout, _popup);
         _browser.AddRequested += AddModifier;
 
         _editor = new SelectedAffixEditor(_context, _layout);
         _editor.Changed += DraftChanged;
         _editor.Status += Say;
 
-        _preview = new ItemPreviewPanel(_context, _layout);
+        _preview = new ItemPreviewPanel(_context, _layout, _popup);
         _preview.GenerateClicked += Generate;
         _preview.RefreshClicked += () => RequestPreview(now: true);
         _preview.ResetClicked += () => SwitchMode(_draft.Mode, force: true);
@@ -114,7 +116,7 @@ public sealed class FoulbornCreatorTab : ITabPage
         _preview.PropertiesApplied += ApplyProperties;
         _preview.RarityChanged += ChangeRarity;
 
-        _presets = new PresetBar(_context, _layout, new PresetStore(PresetStore.DefaultPath))
+        _presets = new PresetBar(_layout, _popup, new PresetStore(PresetStore.DefaultPath))
         {
             Capture = name => _draft.HasItem ? _draft.ToPreset(name) : null,
         };
@@ -188,6 +190,7 @@ public sealed class FoulbornCreatorTab : ITabPage
         _editor?.OnFrame(deltaSeconds);
         _preview?.OnFrame(deltaSeconds);
         _presets?.OnFrame(deltaSeconds);
+        _popup?.OnFrame();
         if (_armedText is not null && (_armedFor -= deltaSeconds) <= 0f)
         {
             Disarm();
@@ -914,6 +917,8 @@ public sealed class FoulbornCreatorTab : ITabPage
         _browser?.Dispose();
         _editor?.Dispose();
         _preview?.Dispose();
+        _popup?.Dispose();
+        _popup = null;
         _source = null;
         _browser = null;
         _editor = null;

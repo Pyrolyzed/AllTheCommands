@@ -18,8 +18,8 @@ begin Frame
 
 		begin Frame
 			id = row_line;
-			location = 0, 49;
-			size = 400, 1;
+			location = 0, 48;
+			size = 400, 2;
 			mouse_enabled = false;
 			background_colour = argb( 255, 58, 24, 27 );
 		end
@@ -36,7 +36,7 @@ begin Frame
 		begin Frame
 			id = row_highlight;
 			location = 0, 0;
-			size = 400, 49;
+			size = 400, 48;
 			visible = false;
 			mouse_enabled = false;
 			background_colour = argb( 255, 122, 24, 20 );
@@ -44,7 +44,7 @@ begin Frame
 			begin Frame
 				id = row_bar;
 				location = 0, 0;
-				size = 5, 49;
+				size = 5, 48;
 				mouse_enabled = false;
 				background_colour = argb( 255, 255, 90, 69 );
 			end
@@ -57,7 +57,8 @@ begin Frame
 			visible = false;
 			mouse_enabled = false;
 			background_colour = argb( 255, 42, 26, 16 );
-			pixel_border_colour = rgb( 90, 58, 26 );
+			border = normal, "Art/2DArt/UIImages/Mods/all-the-commands/LineIconCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineIconAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineIconCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineIconDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineIconDown", "Art/2DArt/UIImages/Mods/all-the-commands/LineIconCorner", "Art/2DArt/UIImages/Mods/all-the-commands/LineIconAcross", "Art/2DArt/UIImages/Mods/all-the-commands/LineIconCorner";
+			border_position = inside;
 		end
 
 		begin Label
