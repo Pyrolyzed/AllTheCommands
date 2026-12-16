@@ -94,6 +94,15 @@ public sealed partial class WindowLayoutTests
     [InlineData("0.0000951%", "NormalSC", 134f)]
     [InlineData("All The Commands", "LargeSC", 341f)]
     [InlineData("Badge of the Brotherhood", "Normal", 324f)]
+    [InlineData("Amount", "NormalSC", 101f)]
+    // Modifiers on the item card, where lines with many wide letters ran over the next one (2.8.0).
+    [InlineData("Adds 1 to 80 Chaos Damage to Attacks", "Normal", 486f)]
+    [InlineData("25% increased Movement Speed", "Normal", 399f)]
+    [InlineData("Summoned Skeleton Warriors are", "Normal", 421f)]
+    [InlineData("Permanent and Follow you", "Normal", 339f)]
+    [InlineData("Summon Skeletons cannot Summon", "Normal", 456f)]
+    [InlineData("than 1 Skeleton Warrior", "Normal", 299f)]
+    [InlineData("Turn Free on to type and change modifiers", "SmallNormal", 479f)]
     public void Line_width_is_what_the_game_draws(string text, string font, float measured) =>
         Assert.InRange(TextFit.LineWidth(text, font), measured, measured * 1.2f);
 

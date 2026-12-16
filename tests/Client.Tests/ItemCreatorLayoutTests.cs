@@ -100,7 +100,7 @@ public sealed class ItemCreatorLayoutTests
         IReadOnlyList<string> lines = TextFit.WrapLine(text, 406f, TextFit.Normal);
         Assert.All(lines, l => Assert.True(TextFit.Width(l, TextFit.Normal) <= 406f));
         Assert.Equal(text, string.Join(' ', lines));
-        Assert.Single(TextFit.WrapLine("30% increased Movement Speed", 406f, TextFit.Normal));
+        Assert.Single(TextFit.WrapLine("30% increased Movement Speed", 430f, TextFit.Normal));
         Assert.All(TextFit.WrapLine(new string('m', 90), 406f, TextFit.Normal), l => Assert.True(TextFit.Width(l, TextFit.Normal) <= 406f));
     }
 

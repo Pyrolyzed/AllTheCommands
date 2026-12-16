@@ -311,7 +311,7 @@ public sealed class CommandDetailView : IDisposable
             float nameTop = string.IsNullOrEmpty(spec.Hint) ? 16f : 2f;
             UiPlace.At(slot.Label, 0f, nameTop, ParamLabelWidth, 32f, TextWidth, DetailFlow.ParameterRow);
             if (_required[i] is { } star)
-                UiPlace.At(star, Math.Min(ParamLabelWidth - 10f, TextFit.Width(slot.Label.Text, TextFit.Normal) + 6f), nameTop, 20f, 32f, TextWidth, DetailFlow.ParameterRow);
+                UiPlace.At(star, Math.Min(ParamLabelWidth - 10f, TextFit.LineWidth(slot.Label.Text, "NormalSC") + 8f), nameTop, 20f, 32f, TextWidth, DetailFlow.ParameterRow);
             slot.Hint.Text = TextFit.Fit(spec.Hint, ParamLabelWidth, TextFit.SmallCaps);
             // A number needs a short box.
             float editor = spec.Kind == ParamKind.Number ? NumberWidth : ParamInputWidth;

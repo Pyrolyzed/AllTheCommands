@@ -204,7 +204,7 @@ public sealed class ScrollingList : IDisposable
     /// <summary>The lines an entry shows: one, or with <c>wrap</c> as many as its text needs.</summary>
     public static IReadOnlyList<string> Lines(string text, int rowChars, bool wrap)
     {
-        if (!wrap || text.Length <= rowChars) return [text];
+        if (!wrap || TextFit.Wrap(text, rowChars).Count <= 1) return [text];
         var lines = TextFit.Wrap(text, Math.Max(4, rowChars - Continuation.Length));
         return lines.Count == 0 ? [text] : [lines[0], .. lines.Skip(1).Select(l => Continuation + l)];
     }
@@ -425,7 +425,7 @@ public sealed class ScrollingList : IDisposable
         string noteText = first ? row.Note ?? string.Empty : string.Empty;
         float charWidth = row.Header ? TextFit.SmallCaps : _charWidth;
         var (textWidth, noteWidth) = NoteRoom(_rowWidth - left - TallInset, TextFit.Width(text, charWidth) + 20f,
-            noteText.Length == 0 ? 0f : TextFit.Width(noteText, TextFit.Small) + 8f);
+            noteText.Length == 0 ? 0f : TextFit.LineWidth(noteText, "SmallNormal") + 8f);
         ILabel? shown = row.Header ? header : label;
         // The heading sits low in its row, on its line.
         At(shown, left, row.Header ? 10f : 0f, textWidth, row.Header ? _rowHeight - 12f : _rowHeight);

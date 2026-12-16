@@ -15,14 +15,20 @@ public static class TextFit
     /// <summary>Fonts.NormalSC.</summary>
     public const float NormalCaps = 17f;
 
-    /// <summary>About how wide a text is, for putting something right after it: narrow letters count three quarters, the
-    /// widest one and a quarter.</summary>
-    public static float Width(string text, float charWidth) => text.Sum(c => c switch
+    /// <summary>About how wide a text is in Fonts.Normal or Fonts.SmallNormal, letter by letter. The weights fit 11 lines
+    /// measured on screenshots of 2.8.0 within 6%, on the wide side.</summary>
+    public static float Width(string text, float charWidth) => Units(text) * charWidth;
+
+    private static float Units(string text) => 1.02f * text.Sum(c => c switch
     {
-        'M' or 'W' or '%' => 1.25f,
-        _ when "fijlrtI1.,:;'|!/[]()- ".Contains(c) => 0.75f,
+        'm' or 'M' or 'W' or '%' => 1.6f,
+        'w' => 1.45f,
+        'i' or 'j' or 'l' or 'I' or ' ' or '.' or ',' or ':' or ';' or '\'' or '|' or '!' or '(' or ')' or '[' or ']' => 0.5f,
+        'f' or 'r' or 't' or '1' or '/' or '-' => 0.7f,
+        >= 'A' and <= 'Z' => 1.2f,
+        'b' or 'd' or 'g' or 'h' or 'n' or 'o' or 'p' or 'q' or 'u' => 1.05f,
         _ => 1f,
-    }) * charWidth;
+    });
 
     /// <summary>The room one line of <paramref name="text"/> takes in a font of a .ui ("NormalSC" for Fonts.NormalSC), a
     /// little more than the game draws (measured on screenshots; WindowLayoutTests has the samples). In small caps a
@@ -32,7 +38,7 @@ public static class TextFit
         "SmallNormalSC" => Caps(text, 15f),
         "NormalSC" => Caps(text, 15.5f),
         "LargeSC" => Caps(text, 22f),
-        "SmallNormal" => Width(text, Small) * 1.04f,
+        "SmallNormal" => Width(text, Small) * 1.06f,
         _ => Width(text, Normal),
     };
 
@@ -57,16 +63,22 @@ public static class TextFit
     public static bool LeavesHint(string text, string hint, float boxWidth) =>
         text.Length * Normal + hint.Length * SmallCaps + 40f <= boxWidth;
 
+    /// <summary>The characters a text counts for: its own, or more when its letters are wide.</summary>
+    private static float Takes(string text) => Math.Max(text.Length, Units(text));
+
     /// <summary>How many characters fit in <paramref name="width"/> units.</summary>
     public static int Chars(float width, float charWidth) => Math.Max(4, (int)(width / charWidth));
 
-    /// <summary><paramref name="text"/> cut to <paramref name="maxChars"/> characters, ending in "..." when cut.</summary>
+    /// <summary><paramref name="text"/> cut to <paramref name="maxChars"/> characters, ending in "..." when cut. A text of wide
+    /// letters counts as longer than it is (<see cref="Units"/>).</summary>
     public static string Fit(string? text, int maxChars)
     {
         if (string.IsNullOrEmpty(text)) return string.Empty;
         text = text.ReplaceLineEndings(" ");
-        if (text.Length <= maxChars) return text;
-        return text[..Math.Max(1, maxChars - 3)].TrimEnd() + "...";
+        if (Takes(text) <= maxChars) return text;
+        int keep = Math.Clamp(maxChars - 3, 1, text.Length);
+        while (keep > 1 && Takes(text[..keep]) > maxChars - 3) keep--;
+        return text[..keep].TrimEnd() + "...";
     }
 
     /// <summary><paramref name="text"/> cut to fit a Label <paramref name="width"/> units wide in a font of
@@ -74,7 +86,7 @@ public static class TextFit
     public static string Fit(string? text, float width, float charWidth) => Fit(text, Chars(width, charWidth));
 
     /// <summary><paramref name="text"/> broken into lines of at most <paramref name="maxChars"/> characters, at spaces
-    /// where it can be (a word longer than a line is cut), for showing a long text as several one-line rows.</summary>
+    /// where it can be (a word longer than a line is cut; wide letters count as more than one), for showing a long text as several one-line rows.</summary>
     public static IReadOnlyList<string> Wrap(string? text, int maxChars)
     {
         var lines = new List<string>();
@@ -84,7 +96,7 @@ public static class TextFit
         foreach (string word in text.ReplaceLineEndings(" ").Split(' ', StringSplitOptions.RemoveEmptyEntries))
         {
             string rest = word;
-            if (line.Length > 0 && line.Length + 1 + rest.Length > maxChars)
+            if (line.Length > 0 && Takes($"{line} {rest}") > maxChars)
             {
                 lines.Add(line.ToString());
                 line.Clear();
