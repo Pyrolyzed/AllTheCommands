@@ -56,7 +56,7 @@ In game, open the window from the HUD menu (**All The Commands** row) or with it
 - Choices of two or three options are switches (Free `Off | On`, `Unique items | Item bases`, a GM parameter with 2-3 values).
 - GM Commands: the usage line is coloured (command red, required parts gold, optional parts muted), required parameters have a red `*`, each command in the list shows its `/name`, and a finished command shows in a green or red bar.
 - Borders and lines (2.8.0) are two units thick: a line of one unit is under a pixel at most resolutions, and some were not drawn. Drop-downs are the mod's own and open with every choice in view.
-- Texts (2.8.1) are measured letter by letter with weights fitted to screenshots, so a line of wide letters (m, w) is broken or cut before the game wraps it over the next one.
+- Texts (2.8.1, small capitals 2.8.2) are measured letter by letter with weights fitted to screenshots, so a line of wide letters (m, w) is broken or cut before the game wraps it over the next one.
 - Item Creator (2.7.0): a toolbar and three columns, as GM Commands. Items are listed with their inventory art, which the preview shows too (read from the game's ItemVisualIdentity table). The item's own modifiers show their chosen values in the text and the range at the right. The preview is a card like the game's item tooltip beside the item's art, as tall as the item needs. The steps' badges get a green tick as the item is chosen and given modifiers, boxes count its prefixes, suffixes, fractured and Foulborn modifiers, and Generate ends in a green or red bar. A modifier too long for its row is cut, and hovering it shows all of it.
 - Known limits: a long wrapped suggestion can split across two pages.
 

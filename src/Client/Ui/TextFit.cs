@@ -35,8 +35,8 @@ public static class TextFit
     /// capital is wider than a letter, and M, W and % are wider than both.</summary>
     public static float LineWidth(string text, string font) => font switch
     {
-        "SmallNormalSC" => Caps(text, 15f),
-        "NormalSC" => Caps(text, 15.5f),
+        "SmallNormalSC" => Caps(text, 13.8f),
+        "NormalSC" => Caps(text, 15.3f),
         "LargeSC" => Caps(text, 22f),
         "SmallNormal" => Width(text, Small) * 1.06f,
         _ => Width(text, Normal),
@@ -44,13 +44,19 @@ public static class TextFit
 
     private static float Caps(string text, float unit) => unit * text.Sum(c => c switch
     {
-        'I' => 0.6f,
-        'M' or 'W' => 1.5f,
-        'm' or 'w' or '%' => 1.4f,
-        >= 'A' and <= 'Z' or '&' => 1.2f,
+        'M' or 'W' => 1.7f,
+        'm' or 'w' => 1.55f,
+        '%' => 1.4f,
+        'i' => 0.62f,
+        'I' or ' ' or '\'' or '.' or ',' or ':' or ';' or '!' or '|' or '(' or ')' or '[' or ']' => c == 'I' ? 0.6f : 0.5f,
+        '/' or '-' or 'j' or '>' => 0.65f,
+        '1' => 0.75f,
         >= '0' and <= '9' => 0.95f,
-        ' ' or 'i' or '\'' or '.' or ',' or ':' or ';' or '!' or '|' or '(' or ')' or '[' or ']' => 0.5f,
-        '/' or '-' or 'j' => 0.6f,
+        'C' or 'D' or 'G' or 'H' or 'N' or 'O' or 'Q' or 'U' or 'A' => 1.25f,
+        >= 'A' and <= 'Z' or '&' => 1.05f,
+        'n' or 'o' or 'q' or 'u' => 1.2f,
+        'h' or 'd' or 'g' or 'c' => 1.1f,
+        'e' or 'f' or 'k' or 'l' or 's' or 't' or 'x' or 'z' => 0.9f,
         _ => 1f,
     });
 
